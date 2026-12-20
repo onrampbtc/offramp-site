@@ -4,7 +4,7 @@ import { BreadcrumbJsonLd, FAQJsonLd } from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "About Offramp — Who We Are",
   description:
-    "Learn about Offramp by Onramp — the trusted online gold buyer paying 80%+ of melt value. Free insured shipping, assay on camera, fast payment.",
+    "Learn about Offramp — the trusted online gold buyer paying 80%+ of melt value. Free insured shipping, assay on camera, fast payment.",
   keywords: [
     "about offramp",
     "online gold buyer",
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About Offramp — Who We Are",
     description:
-      "Learn about Offramp by Onramp — the trusted online gold buyer paying 80%+ of melt value.",
+      "Learn about Offramp — the trusted online gold buyer paying 80%+ of melt value.",
     type: "website",
     locale: "en_US",
     siteName: "Offramp",
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About Offramp — Who We Are",
     description:
-      "Learn about Offramp by Onramp — the trusted online gold buyer paying 80%+ of melt value.",
+      "Learn about Offramp — the trusted online gold buyer paying 80%+ of melt value.",
   },
   alternates: { canonical: "https://offrampgold.com/about" },
 };
@@ -35,12 +35,12 @@ const FAQ_ITEMS = [
   {
     question: "Is Offramp a legitimate gold buyer?",
     answer:
-      "Yes. Offramp is operated by Onramp, a registered business. We use precision assay equipment testing under video for full transparency, provide free insured shipping, and pay via bank wire or Bitcoin.",
+      "Yes. Offramp is an independent gold buyer based in Austin, Texas. We use precision assay equipment testing under video for full transparency, provide free insured shipping, and pay via bank wire or Bitcoin.",
   },
   {
     question: "How long has Offramp been in business?",
     answer:
-      "Offramp is built by the team behind Onramp, which has been operating in the precious metals and Bitcoin space. We combine deep industry expertise with modern technology to offer the best gold-selling experience online.",
+      "Offramp is an independent gold buyer based in Austin, Texas. Every piece is assayed on camera, every offer is tied to the live spot price, and you can decline at no cost.",
   },
   {
     question: "Where is Offramp located?",

@@ -48,8 +48,8 @@ export default function BuyGoldPage() {
           </h1>
 
           <p className="mt-8 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
-            Offramp lets you buy physical gold using Bitcoin. Sell BTC through
-            Onramp, receive USD, and purchase gold coins or bars. The two-way
+            Offramp lets you buy physical gold using Bitcoin. Sell BTC on the
+            exchange you use, receive USD, and purchase gold coins or bars. The two-way
             bridge between digital and physical hard money.
           </p>
 
@@ -137,7 +137,7 @@ export default function BuyGoldPage() {
                   ),
                 },
                 {
-                  label: "Onramp",
+                  label: "Your exchange",
                   desc: "Sell BTC, receive USD",
                   icon: (
                     <svg
@@ -410,7 +410,7 @@ export default function BuyGoldPage() {
 
           <p className="mt-8 max-w-3xl mx-auto text-cream-60 font-body text-lg sm:text-xl leading-relaxed">
             Offramp is not a one-way street. Whether you want to convert gold
-            into bitcoin or bitcoin into gold, Offramp and Onramp together form
+            into bitcoin or bitcoin into gold, Offramp is part of
             the two-way bridge between the two greatest stores of value in human
             history.
           </p>

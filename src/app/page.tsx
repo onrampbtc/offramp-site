@@ -38,7 +38,7 @@ const STEPS = [
   {
     n: "03",
     title: "Watch the assay, get paid your way",
-    body: "Every final price comes from a recorded assay. Wire to your bank, or bitcoin via Onramp.",
+    body: "Every final price comes from a recorded assay. Wired to your bank within 48 hours of yes.",
     href: "/how-it-works",
     link: "How it works",
   },
@@ -50,7 +50,7 @@ const COMPARISON_ROWS = [
   { label: "Pressure", pawn: "Decide on the spot", offramp: "48h price lock, decide at home" },
   { label: "Shipping", pawn: "You drive there", offramp: "Free insured kit, $25k coverage" },
   { label: "If you decline", pawn: "Awkward walk out", offramp: "Free return shipping" },
-  { label: "Payment", pawn: "Cash only", offramp: "Wire, or bitcoin via Onramp" },
+  { label: "Payment", pawn: "Cash only", offramp: "Wire to your bank, within 48 hours" },
 ] as const;
 
 export default function HomePage() {

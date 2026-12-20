@@ -1,6 +1,6 @@
 # Offramp — sell gold online or in Austin, TX
 > Photo-based estimates, an assay you can watch on camera, a shared family
-> gold ledger, payment in USD or bitcoin (via Onramp). Payout: 80–90% of melt.
+> gold ledger, payment by wire in USD. Payout: 80–90% of melt.
 
 Key pages:
 - Ask Offramp — photograph your gold, AI reads the hallmarks and returns a provisional range (the final price always comes from the recorded assay): https://offrampgold.com/ask

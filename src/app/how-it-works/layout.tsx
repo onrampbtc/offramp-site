@@ -56,7 +56,7 @@ export default function HowItWorksLayout({
           { question: "How long does the entire process take?", answer: "The kit arrives in 2-3 business days. Assay and offer are completed within 24 hours of receiving your gold. Wire payment reaches your bank within 48 hours after acceptance. Total time is usually 5-7 business days." },
           { question: "What happens if I decline the offer?", answer: "If you decline, Offramp ships your gold back via insured FedEx at no cost. There are never any fees or obligations." },
           { question: "What is professional assay testing?", answer: "assay (X-ray fluorescence) spectrometry is laboratory-grade technology used by refineries, the U.S. Mint, and major gold dealers. It non-destructively analyzes elemental composition to 0.01% accuracy." },
-          { question: "Can I convert my payout to Bitcoin?", answer: "Yes. Through Offramp's partnership with Onramp, you can convert your cash payout directly into Bitcoin at current market rates." },
+          { question: "Can I convert my payout to Bitcoin?", answer: "We pay by wire in US dollars. You can move the payout into bitcoin on the exchange or custodian you already use; we don't take a cut or steer you to a platform." },
         ]}
       />
       {children}

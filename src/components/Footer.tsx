@@ -100,17 +100,7 @@ export function Footer() {
               <p className="font-body text-xs leading-relaxed text-ink-3">
                 © {year} Offramp. Texas precious-metals dealer registration in progress.{" "}
                 <br className="hidden sm:block" />
-                Estimates are informational, not insurance appraisals. Bitcoin payouts
-                powered by{" "}
-                <a
-                  href="https://onrampbitcoin.com"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-ink-2 underline decoration-line-2 underline-offset-2 hover:text-ink"
-                >
-                  Onramp
-                </a>
-                .
+                Estimates are informational, not insurance appraisals.
               </p>
             </div>
 

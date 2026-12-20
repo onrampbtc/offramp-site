@@ -57,7 +57,7 @@ export default function GoldToBitcoinPage() {
           <p className="mt-8 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
             Offramp is the bridge from physical gold to Bitcoin. Sell your
             jewelry, coins, or scrap gold for USD wired to your bank, then
-            convert to BTC through Onramp custody.
+            buy BTC on the platform you trust.
           </p>
 
           {/* CTA */}
@@ -181,8 +181,8 @@ export default function GoldToBitcoinPage() {
                   ),
                 },
                 {
-                  label: "Onramp",
-                  desc: "Bitcoin custody platform",
+                  label: "Your platform",
+                  desc: "Buy bitcoin, take self-custody",
                   icon: (
                     <svg
                       className="h-7 w-7"
@@ -457,7 +457,7 @@ export default function GoldToBitcoinPage() {
               {
                 step: "03",
                 title: "Receive Bitcoin",
-                desc: "Once accepted, your USD is wired to your bank. Convert to Bitcoin through Onramp and take self-custody. Your gold becomes your bitcoin.",
+                desc: "Once accepted, your USD is wired to your bank. Buy bitcoin on the platform you trust and take self-custody. Your gold becomes your bitcoin.",
               },
             ].map((item) => (
               <div

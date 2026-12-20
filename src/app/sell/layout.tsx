@@ -18,7 +18,7 @@ export const metadata: Metadata = {
     "best place to sell gold",
   ],
   openGraph: {
-    title: "Sell Gold Online for Cash | Offramp by Onramp",
+    title: "Sell Gold Online for Cash | Offramp",
     description:
       "Sell your gold jewelry, coins, bullion, and scrap gold online. Free insured shipping, assay on camera, wire payment in 48 hours.",
     type: "website",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Sell Gold Online for Cash | Offramp by Onramp",
+    title: "Sell Gold Online for Cash | Offramp",
     description:
       "Sell your gold jewelry, coins, bullion, and scrap gold online. Free insured shipping, professional assay, wire payment in 48 hours.",
   },

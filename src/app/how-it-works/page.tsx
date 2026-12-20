@@ -72,7 +72,7 @@ const FAQ_ITEMS = [
   {
     question: "Can I convert my payout to Bitcoin instead of cash?",
     answer:
-      "Yes. Through our partnership with Onramp, you can convert your cash payout directly into Bitcoin. The conversion happens at the time of payment so you get current market rates. Visit our Gold to Bitcoin page to learn more about this option.",
+      "We pay by wire in US dollars. Plenty of sellers move the payout straight into bitcoin on the exchange or custodian they already use; our Gold to Bitcoin page walks through how. We don't take a cut or steer you to a platform.",
   },
 ];
 
@@ -327,7 +327,6 @@ export default function HowItWorksPage() {
                       "every piece assayed on camera documentation",
                       "Offer based on exact purity and live spot price",
                       "Wire transfer to your bank within 48 hours",
-                      "Option to convert payout to Bitcoin via Onramp",
                       "Decline with zero fees and free return shipping",
                     ].map((bullet) => (
                       <li key={bullet} className="flex items-start gap-3 text-cream-45">
