@@ -8,6 +8,7 @@ import {
 } from "@/lib/ask";
 import { insertRow, updateRows, isSupabaseConfigured } from "@/lib/supabase";
 import { emailIntake } from "@/lib/notify";
+import { clientIp, emailSpamReason, honeypotTripped, makeLimiter, str } from "@/lib/intake";
 
 // POST /api/ask/lead — email capture at the completion block of /ask.
 // Inserts a leads row + lead_items (with spot_at_estimate) + an ask_events
@@ -17,24 +18,8 @@ export const dynamic = "force-dynamic";
 
 const ALLOWED_BRANDS = ["offramp", "goldbuyer", "goldvsbitcoin"] as const;
 
-// Naive per-IP rate limit (in-memory; fine for Phase A single-region).
-const WINDOW_MS = 60_000;
-const MAX_PER_WINDOW = 5;
-const hits = new Map<string, number[]>();
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (recent.length >= MAX_PER_WINDOW) {
-    hits.set(ip, recent);
-    return true;
-  }
-  recent.push(now);
-  hits.set(ip, recent);
-  // keep the map from growing unbounded
-  if (hits.size > 10_000) hits.clear();
-  return false;
-}
+// Per-IP rate limit keyed on the platform-set client IP (not spoofable XFF).
+const rateLimited = makeLimiter(5);
 
 interface LeadBody {
   email?: unknown;
@@ -46,9 +31,7 @@ interface LeadBody {
 }
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) {
+  if (rateLimited(clientIp(request))) {
     return NextResponse.json(
       { error: "Too many requests — try again in a minute" },
       { status: 429 }
@@ -67,6 +50,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
   }
   const consentMarketing = body.consentMarketing === true;
+  const spam = honeypotTripped(body as Record<string, unknown>) ? "honeypot" : emailSpamReason(email);
+  const receivedAt = new Date().toISOString();
 
   const items: AskItemInput[] = [];
   if (Array.isArray(body.items)) {
@@ -101,7 +86,8 @@ export async function POST(request: Request) {
     consent_marketing: consentMarketing,
     consent_at: consentMarketing ? new Date().toISOString() : null,
     source_property: sourceProperty,
-    zip: typeof body.zip === "string" ? body.zip.slice(0, 10) : null,
+    zip: str(body.zip, 10) || null,
+    persona_hints: { intake: "ask-lead", received_at: receivedAt, status: "new", spam, items: items.length },
   });
   if (!lead.ok || !lead.data || lead.data.length === 0) {
     console.error("Ask lead insert failed:", lead.status);
@@ -146,13 +132,21 @@ export async function POST(request: Request) {
     });
   }
 
-  // Notify the inbox (persistence already done above; email leg env-gated).
-  await emailIntake("ask-lead", {
-    email: body.email,
-    items: items.length,
-    sourceProperty,
-    leadId,
-  });
+  // Notify the owner (persistence done above; email leg env-gated; spam never emailed).
+  if (!spam) {
+    const { spot } = await getSpot();
+    const pieces = items.map((it) => {
+      const r = spot ? estimateItem(it, spot) : null;
+      return `${it.karat} ${it.kind}${it.grams ? ` ${it.grams}g` : ""}${r ? ` ~$${Math.round(r.low)}-${Math.round(r.high)}` : ""}`;
+    });
+    await emailIntake("ask-lead", {
+      email,
+      pieces: pieces.join("; "),
+      zip: str(body.zip, 10),
+      sourceProperty,
+      leadId,
+    });
+  }
 
   return NextResponse.json({ success: true, leadId, itemIds });
 }

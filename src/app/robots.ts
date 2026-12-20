@@ -6,7 +6,10 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: "*",
         allow: "/",
+        disallow: ["/admin", "/api/"],
       },
+      { userAgent: "OAI-SearchBot", allow: "/" },
+      { userAgent: "Perplexity-User", allow: "/" },
       {
         userAgent: "Googlebot",
         allow: "/",

@@ -1,38 +1,87 @@
 import { NextResponse } from "next/server";
-import { upsertContact, isHubSpotConfigured } from "@/lib/hubspot";
+import { upsertContact } from "@/lib/hubspot";
 import { recordIntake } from "@/lib/notify";
+import {
+  clientIp,
+  email as parseEmail,
+  emailSpamReason,
+  honeypotTripped,
+  makeLimiter,
+  phone as parsePhone,
+  str,
+  text,
+  usState,
+  usZip,
+  type SpamReason,
+} from "@/lib/intake";
+
+// POST /api/kit-request — free insured kit request (US only).
+// Every submission is stored; obvious probes are tagged spam and never
+// emailed. Real requests alert the owner and get an acknowledgment.
+
+export const dynamic = "force-dynamic";
+
+const limited = makeLimiter(5);
 
 export async function POST(request: Request) {
+  if (limited(clientIp(request))) {
+    return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
+  }
+
+  let body: Record<string, unknown>;
   try {
-    const body = await request.json();
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
 
-    const { firstName, lastName, email, address, city, state, zip } = body;
+  const firstName = str(body.firstName, 60);
+  const lastName = str(body.lastName, 60);
+  const email = parseEmail(body.email);
+  const address = str(body.address, 160);
+  const city = str(body.city, 80);
+  const state = usState(body.state);
+  const zip = usZip(body.zip);
 
-    // Validate required fields
-    if (!firstName || !lastName || !email || !address || !city || !state || !zip) {
-      return NextResponse.json(
-        { error: "Missing required fields" },
-        { status: 400 }
-      );
-    }
+  if (!firstName || !lastName || !address || !city) {
+    return NextResponse.json({ error: "Please fill in your name and full address." }, { status: 400 });
+  }
+  if (!email) {
+    return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 });
+  }
+  if (!state || !zip) {
+    return NextResponse.json(
+      { error: "Kits ship to US addresses only. Please check your state and 5-digit ZIP." },
+      { status: 400 }
+    );
+  }
 
-    // Basic email validation
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Invalid email address" },
-        { status: 400 }
-      );
-    }
+  const spam: SpamReason = honeypotTripped(body) ? "honeypot" : emailSpamReason(email);
 
-    // Persist + notify hello@ (Supabase always; email once Resend is live).
-    await recordIntake("kit-request", email, {
-      firstName, lastName, address, city, state, zip,
-      goldType: body.goldType ?? null,
-      paymentPreference: body.paymentPreference ?? null,
-    });
+  const payload = {
+    firstName,
+    lastName,
+    phone: parsePhone(body.phone),
+    address,
+    city,
+    state,
+    zip,
+    goldType: str(body.goldType, 80),
+    estimatedWeight: str(body.estimatedWeight, 60),
+    paymentPreference: str(body.paymentPreference, 20),
+    notes: text(body.notes, 1500),
+  };
 
-    // Push into HubSpot (Offramp-Transactions). No-ops gracefully until the
-    // HUBSPOT_PRIVATE_APP_TOKEN env var is set — see onramp-hq/secrets/KEYS-INDEX.md.
+  await recordIntake("kit-request", email, payload, {
+    spam,
+    zip,
+    firstName,
+    acknowledge: true,
+    summary: `${firstName} · ${city}, ${state}${payload.goldType ? ` · ${payload.goldType}` : ""}`,
+  });
+
+  if (!spam) {
+    // HubSpot leg stays dormant until a NEW Offramp-only token exists (never the Onramp portal).
     const crm = await upsertContact({
       email,
       firstname: firstName,
@@ -41,34 +90,12 @@ export async function POST(request: Request) {
       city,
       state,
       zip,
-      // custom contact properties (create these in the HubSpot portal):
-      gold_type: body.goldType,
-      payment_preference: body.paymentPreference,
+      gold_type: payload.goldType,
+      payment_preference: payload.paymentPreference,
       lead_source: "offramp-kit-request",
     });
-
-    if (!crm.ok) {
-      // Don't fail the user's request if CRM is down — log and continue.
-      console.error("Kit request CRM upsert failed:", crm.error);
-    }
-
-    if (!isHubSpotConfigured()) {
-      // Fallback audit log until CRM is wired.
-      console.log("Kit request received (CRM not configured):", {
-        name: `${firstName} ${lastName}`,
-        email,
-        address: `${address}, ${city}, ${state} ${zip}`,
-        goldType: body.goldType,
-        paymentPreference: body.paymentPreference,
-        timestamp: new Date().toISOString(),
-      });
-    }
-
-    return NextResponse.json({ success: true });
-  } catch {
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    if (!crm.ok) console.error("Kit request CRM upsert failed:", crm.error);
   }
+
+  return NextResponse.json({ success: true });
 }

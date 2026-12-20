@@ -1,46 +1,35 @@
 import { NextResponse } from "next/server";
-import { upsertContact, isHubSpotConfigured } from "@/lib/hubspot";
+import { upsertContact } from "@/lib/hubspot";
 import { recordIntake } from "@/lib/notify";
+import { clientIp, email as parseEmail, emailSpamReason, honeypotTripped, makeLimiter, str } from "@/lib/intake";
+
+export const dynamic = "force-dynamic";
+
+const limited = makeLimiter(5);
 
 export async function POST(request: Request) {
-  try {
-    const { email, source } = await request.json();
-
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { error: "Valid email address required" },
-        { status: 400 }
-      );
-    }
-
-    // Persist + notify hello@ (Supabase always; email once Resend is live).
-    await recordIntake(source === "family-vault-waitlist" ? "ledger-waitlist" : "newsletter", email, {
-      source: source ?? "newsletter",
-    });
-
-    // Push into HubSpot. No-ops gracefully until the HUBSPOT_PRIVATE_APP_TOKEN
-    // env var is set — see onramp-hq/secrets/KEYS-INDEX.md.
-    const crm = await upsertContact({
-      email,
-      lead_source: "offramp-newsletter",
-    });
-
-    if (!crm.ok) {
-      console.error("Newsletter CRM upsert failed:", crm.error);
-    }
-
-    if (!isHubSpotConfigured()) {
-      console.log("Newsletter signup (CRM not configured):", {
-        email,
-        timestamp: new Date().toISOString(),
-      });
-    }
-
-    return NextResponse.json({ success: true });
-  } catch {
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+  if (limited(clientIp(request))) {
+    return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
   }
+  let body: Record<string, unknown>;
+  try {
+    body = (await request.json()) as Record<string, unknown>;
+  } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+
+  const email = parseEmail(body.email);
+  if (!email) {
+    return NextResponse.json({ error: "Valid email address required" }, { status: 400 });
+  }
+  const source = str(body.source, 40) || "newsletter";
+  const spam = honeypotTripped(body) ? "honeypot" : emailSpamReason(email);
+
+  await recordIntake(source === "family-vault-waitlist" ? "ledger-waitlist" : "newsletter", email, { source }, { spam });
+
+  if (!spam) {
+    const crm = await upsertContact({ email, lead_source: "offramp-newsletter" });
+    if (!crm.ok) console.error("Newsletter CRM upsert failed:", crm.error);
+  }
+  return NextResponse.json({ success: true });
 }

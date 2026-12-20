@@ -1,57 +1,48 @@
 import { insertRow } from "@/lib/supabase";
+import type { SpamReason } from "@/lib/intake";
 
 /*
-  Intake spine: every form submission (kit, newsletter, vault waitlist,
-  ask lead) is (1) persisted to Supabase and (2) emailed to the inbox.
-  The email leg is env-gated on RESEND_API_KEY and no-ops silently until
-  the Resend account exists — persistence never depends on it.
+  Intake spine: every form submission (kit, inquiry, newsletter, ledger
+  waitlist, ask lead, price alert) is
+    (1) persisted to Supabase (leads + ask_events) — always, spam included,
+    (2) emailed to the owner's inbox with reply-to = the customer, and
+    (3) acknowledged to the customer (kit requests and inquiries only).
+  Steps 2-3 skip anything tagged as spam and are env-gated on RESEND_API_KEY;
+  persistence never depends on them.
+
+  Env: RESEND_API_KEY, RESEND_FROM (verified sender on offrampgold.com),
+  INTAKE_INBOX (comma-separated owner addresses).
 */
 
-const INBOX = process.env.INTAKE_INBOX ?? "hello@offrampgold.com";
-const FROM = process.env.RESEND_FROM ?? "Offramp Intake <intake@offrampgold.com>";
+const INBOX = (process.env.INTAKE_INBOX ?? "hello@offrampgold.com")
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const FROM = process.env.RESEND_FROM ?? "Offramp <hello@offrampgold.com>";
+const PHONE_DISPLAY = "(512) 983-5997";
 
 export function isResendConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY);
 }
 
-export async function persistIntake(
-  type: string,
-  email: string | null,
-  payload: Record<string, unknown>
-): Promise<void> {
-  try {
-    if (email) {
-      await insertRow("leads", {
-        email,
-        consent_marketing: Boolean(payload.consentMarketing) || type === "newsletter",
-        consent_at: new Date().toISOString(),
-        source_property: (payload.sourceProperty as string) ?? "offramp",
-        zip: (payload.zip as string) ?? null,
-        persona_hints: { intake: type, ...payload },
-      });
-    }
-    await insertRow("ask_events", {
-      type: `intake:${type}`,
-      meta: { email, ...payload },
-    });
-  } catch (e) {
-    console.error(`persistIntake(${type}) failed:`, e);
-  }
+const esc = (s: string) =>
+  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+
+export interface EmailInput {
+  to: string[];
+  subject: string;
+  text: string;
+  html?: string;
+  replyTo?: string;
 }
 
-export async function emailIntake(
-  type: string,
-  payload: Record<string, unknown>
-): Promise<void> {
+/** Send through Resend. Returns false (and logs) when not configured or on failure. */
+export async function sendEmail(msg: EmailInput): Promise<boolean> {
   if (!isResendConfigured()) {
-    console.log(`Intake (email pending Resend): [${type}]`, JSON.stringify(payload));
-    return;
+    console.log(`Email (pending Resend) to=${msg.to.join(",")} subject="${msg.subject}"`);
+    return false;
   }
   try {
-    const lines = Object.entries(payload)
-      .filter(([, v]) => v !== null && v !== undefined && v !== "")
-      .map(([k, v]) => `${k}: ${typeof v === "object" ? JSON.stringify(v) : String(v)}`)
-      .join("\n");
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -60,22 +51,158 @@ export async function emailIntake(
       },
       body: JSON.stringify({
         from: FROM,
-        to: [INBOX],
-        subject: `[intake] ${type} — offrampgold.com`,
-        text: `${lines}\n\nreceived: ${new Date().toISOString()}`,
+        to: msg.to,
+        subject: msg.subject.replace(/[\r\n]+/g, " ").slice(0, 160),
+        text: msg.text,
+        html: msg.html,
+        reply_to: msg.replyTo,
       }),
     });
-    if (!res.ok) console.error("Resend intake email failed:", res.status, await res.text());
+    if (!res.ok) {
+      console.error("Resend send failed:", res.status, await res.text());
+      return false;
+    }
+    return true;
   } catch (e) {
-    console.error(`emailIntake(${type}) failed:`, e);
+    console.error("Resend send threw:", e);
+    return false;
   }
 }
 
-/** Persist + notify. Never throws — form success must not depend on plumbing. */
+export function ownerInbox(): string[] {
+  return INBOX;
+}
+
+const LABELS: Record<string, string> = {
+  "kit-request": "Kit request",
+  inquiry: "Photo / note inquiry",
+  "ask-lead": "Saved estimate",
+  newsletter: "Newsletter signup",
+  "ledger-waitlist": "Ledger waitlist",
+  "price-alert": "Price alert",
+};
+
+export interface IntakeOptions {
+  spam?: SpamReason;
+  /** One-line human summary for the subject, e.g. "Alex · Alexandria, MN · Jewelry". */
+  summary?: string;
+  /** Customer first name for the acknowledgment email. */
+  firstName?: string;
+  /** Signed links (photos) to include in the owner email. */
+  links?: string[];
+  /** Send the customer a confirmation (kit requests, inquiries). */
+  acknowledge?: boolean;
+  sourceProperty?: string;
+  zip?: string | null;
+}
+
+/**
+ * Persist + notify. Never throws — a form's success must not depend on plumbing.
+ * Returns the new lead id when an email was supplied and the insert succeeded.
+ */
 export async function recordIntake(
   type: string,
-  email: string | null,
-  payload: Record<string, unknown>
-): Promise<void> {
-  await Promise.all([persistIntake(type, email, payload), emailIntake(type, { email, ...payload })]);
+  customerEmail: string | null,
+  payload: Record<string, unknown>,
+  opts: IntakeOptions = {}
+): Promise<string | null> {
+  const receivedAt = new Date().toISOString();
+  const spam = opts.spam ?? null;
+  let leadId: string | null = null;
+
+  try {
+    if (customerEmail) {
+      const lead = await insertRow("leads", {
+        email: customerEmail,
+        consent_marketing: Boolean(payload.consentMarketing) || type === "newsletter",
+        consent_at: receivedAt,
+        source_property: opts.sourceProperty ?? "offramp",
+        zip: opts.zip ?? null,
+        persona_hints: { intake: type, received_at: receivedAt, status: "new", spam, ...payload },
+      });
+      leadId = lead.ok && lead.data?.[0] ? String(lead.data[0].id) : null;
+    }
+    await insertRow("ask_events", {
+      lead_id: leadId,
+      type: `intake:${type}`,
+      meta: { spam, received_at: receivedAt },
+    });
+  } catch (e) {
+    console.error(`recordIntake persist (${type}) failed:`, e);
+  }
+
+  if (spam) {
+    console.log(`Intake tagged spam (${spam}): [${type}] ${customerEmail ?? ""}`);
+    return leadId;
+  }
+
+  await notifyOwner(type, customerEmail, payload, opts, receivedAt);
+  if (opts.acknowledge && customerEmail) await acknowledgeCustomer(type, customerEmail, opts.firstName);
+  return leadId;
+}
+
+async function notifyOwner(
+  type: string,
+  customerEmail: string | null,
+  payload: Record<string, unknown>,
+  opts: IntakeOptions,
+  receivedAt: string
+) {
+  const label = LABELS[type] ?? type;
+  const rows = Object.entries({ email: customerEmail, ...payload })
+    .filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0))
+    .map(([k, v]) => [k, typeof v === "object" ? JSON.stringify(v) : String(v)] as const);
+
+  const text =
+    `${label} on offrampgold.com\n\n` +
+    rows.map(([k, v]) => `${k}: ${v}`).join("\n") +
+    (opts.links?.length ? `\n\nPhotos (links expire in 7 days):\n${opts.links.join("\n")}` : "") +
+    `\n\nreceived: ${receivedAt}\nReply to this email to answer the customer directly.\nAll intakes: https://offrampgold.com/admin`;
+
+  const html =
+    `<div style="font-family:system-ui,sans-serif;font-size:15px;line-height:1.5;color:#1d2721">` +
+    `<p style="margin:0 0 12px"><b>${esc(label)}</b> on offrampgold.com</p>` +
+    `<table style="border-collapse:collapse">${rows
+      .map(
+        ([k, v]) =>
+          `<tr><td style="padding:4px 12px 4px 0;color:#5b645e;vertical-align:top">${esc(k)}</td><td style="padding:4px 0;white-space:pre-wrap">${esc(v)}</td></tr>`
+      )
+      .join("")}</table>` +
+    (opts.links?.length
+      ? `<p style="margin:16px 0 6px"><b>Photos</b> (links expire in 7 days)</p>${opts.links
+          .map((l, i) => `<p style="margin:0"><a href="${esc(l)}">Photo ${i + 1}</a></p>`)
+          .join("")}`
+      : "") +
+    `<p style="margin:16px 0 0;color:#5b645e;font-size:13px">Reply to this email to answer the customer directly. <a href="https://offrampgold.com/admin">All intakes</a></p></div>`;
+
+  await sendEmail({
+    to: ownerInbox(),
+    subject: `${label}${opts.summary ? `: ${opts.summary}` : ""}`,
+    text,
+    html,
+    replyTo: customerEmail ?? undefined,
+  });
+}
+
+async function acknowledgeCustomer(type: string, to: string, firstName?: string) {
+  const hi = firstName ? `Hi ${firstName},` : "Hi,";
+  const what =
+    type === "kit-request"
+      ? "We received your request for a free insured shipping kit. Before anything ships, we'll reply personally to confirm your address and what you're sending."
+      : "We received your note and any photos you sent. A person, not a bot, will look at them and reply with an honest range.";
+  const text =
+    `${hi}\n\n${what}\n\nYou'll hear from us within one business day. If it's easier to talk, call or text ${PHONE_DISPLAY}.\n\n` +
+    `Nothing is ever bought until you see the assay and accept the offer.\n\n— Offramp\nhttps://offrampgold.com`;
+  await sendEmail({
+    to: [to],
+    subject: type === "kit-request" ? "We got your kit request" : "We got your note",
+    text,
+    replyTo: ownerInbox()[0],
+  });
+}
+
+/** Back-compat for routes that only want the owner email leg. */
+export async function emailIntake(type: string, payload: Record<string, unknown>): Promise<void> {
+  const email = typeof payload.email === "string" ? payload.email : null;
+  await notifyOwner(type, email, payload, {}, new Date().toISOString());
 }
