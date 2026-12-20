@@ -33,10 +33,20 @@ const SECTIONS = [
     body: "Hallmarks, karats, and grams — and live numbers instead of guesses. Every figure comes from today's spot price, shown with the math.",
     links: [
       { href: "/ask", label: "Ask Offramp — photograph it, get a read on the hallmarks" },
+      { href: "/appraise", label: "Send a photo or a note — a person replies with a range" },
       { href: "/gold-calculator", label: "Gold calculator — a range in 60 seconds" },
       { href: "/gold-price", label: "Today's gold price, by karat" },
       { href: "/prices/14k-gold-price-per-gram", label: "14k gold price per gram" },
       { href: "/calculators", label: "All calculators" },
+    ],
+  },
+  {
+    label: "Decide when",
+    title: "Sell now, wait, or split it?",
+    body: "Gold set a record in January 2026, then fell. Today's price against the peak, the World Gold Council's 2027 scenarios applied to your own gold, and a free price alert.",
+    links: [
+      { href: "/learn/is-now-a-good-time-to-sell-gold", label: "Is now a good time to sell gold? (updated daily)" },
+      { href: "/learn/texas-gold-legal-tender", label: "Texas gold and silver legal tender (HB 1056)" },
     ],
   },
   {

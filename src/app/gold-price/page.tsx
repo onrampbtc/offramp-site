@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useGoldPrice } from "@/hooks/useGoldPrice";
 import { GOLD_PRICE_FAQ } from "./faq";
+import { SellNext } from "@/components/SellNext";
 
 /* ------------------------------------------------------------------ */
 /*  Constants                                                          */
@@ -705,6 +706,7 @@ export default function GoldPricePage() {
           ))}
         </div>
       </section>
+      <SellNext source="gold-price" />
     </div>
   );
 }

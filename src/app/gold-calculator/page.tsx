@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useGoldPrice } from "@/hooks/useGoldPrice";
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
+import { SellNext } from "@/components/SellNext";
 
 /* ──────────────────────────── constants ──────────────────────────── */
 
@@ -556,6 +557,7 @@ function CalculatorInner() {
           })}
         </div>
       </section>
+      <SellNext source="gold-calculator" />
     </div>
   );
 }

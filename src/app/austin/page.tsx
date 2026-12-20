@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
+import { InquiryForm } from "@/components/InquiryForm";
 
 export const metadata: Metadata = {
   title: "Sell Gold in Austin, TX | By-Appointment Drop-Off",
@@ -135,6 +136,9 @@ export default function AustinPage() {
           </p>
         </div>
       </div>
+      <section className="mx-auto mt-16 max-w-4xl px-4 sm:px-6 lg:px-8">
+        <InquiryForm page="austin" heading="Not ready to book? Send a photo first" />
+      </section>
     </div>
   );
 }

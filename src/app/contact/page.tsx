@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { InquiryForm } from "@/components/InquiryForm";
 
 export default function ContactPage() {
   return (
@@ -130,6 +131,10 @@ export default function ContactPage() {
           </div>
         </div>
       </section>
+      <section className="mx-auto mt-16 max-w-4xl px-4 sm:px-6 lg:px-8">
+        <InquiryForm page="contact" heading="Or just send us a photo or a note" />
+      </section>
+      <div className="h-16" />
     </>
   );
 }

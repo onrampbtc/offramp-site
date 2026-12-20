@@ -6,6 +6,7 @@ import { AssayLine } from "@/components/AssayLine";
 import { Footer } from "@/components/Footer";
 import { OrganizationJsonLd, WebSiteJsonLd, ServiceJsonLd } from "@/components/JsonLd";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
+import { Analytics } from "@vercel/analytics/next";
 
 const cormorant = Source_Serif_4({
   variable: "--font-cormorant",
@@ -97,7 +98,8 @@ export default function RootLayout({
         <Navigation />
         <main className="min-h-screen">{children}</main>
         <Footer />
-      </body>
+      <Analytics />
+        </body>
     </html>
   );
 }

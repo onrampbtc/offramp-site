@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd, FAQJsonLd, JsonLd } from "@/components/JsonLd";
 import { selectRows, isSupabaseConfigured } from "@/lib/supabase";
+import { SellNext } from "@/components/SellNext";
 
 /*
   /prices/14k-gold-price-per-gram — price-table template instance (spec §9.2).
@@ -291,6 +292,7 @@ export default async function Price14kPage() {
           </Link>
         ))}
       </div>
+      <SellNext source="14k-price" />
     </div>
   );
 }
