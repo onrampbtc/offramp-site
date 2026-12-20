@@ -20,7 +20,7 @@ const KIT_INCLUDES = [
       </svg>
     ),
     title: "Prepaid Insured Mailer",
-    description: "USPS Priority Mail with up to $100,000 in insurance coverage. We pay shipping both ways.",
+    description: "Prepaid FedEx shipping with $25,000 of insurance coverage. We pay shipping both ways. Sending more? Ask us about higher coverage.",
   },
   {
     icon: (
@@ -65,6 +65,7 @@ export default function GetKitPage() {
     estimatedWeight: "",
     paymentPreference: "cash",
     notes: "",
+    company: "",
   });
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -88,10 +89,13 @@ export default function GetKitPage() {
         body: JSON.stringify(formData),
       });
 
-      if (!res.ok) throw new Error("Something went wrong. Please try again.");
+      if (!res.ok) {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
       setSubmitted(true);
-    } catch {
-      setError("Something went wrong. Please try again or call us directly.");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "Something went wrong. Please try again or call (512) 983-5997.");
     } finally {
       setLoading(false);
     }
@@ -119,7 +123,7 @@ export default function GetKitPage() {
             Your Kit Is on the Way
           </h1>
           <p className="mt-4 max-w-md font-body text-lg text-cream-45">
-            Check your email for a confirmation with tracking details. Your insured shipping kit typically arrives within 2-3 business days.
+            We&apos;ll email you within one business day to confirm your address and what you&apos;re sending. Then your insured kit ships, usually arriving in 2-3 business days. Questions sooner? Call or text (512) 983-5997.
           </p>
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
             <Link
@@ -193,7 +197,7 @@ export default function GetKitPage() {
               Request Your Kit
             </h2>
             <p className="mt-2 font-body text-sm text-cream-45">
-              Fill out the form below and we&apos;ll ship your free insured kit within 24 hours.
+              Fill out the form below. We confirm every request personally by email within one business day, then ship your free insured kit.
             </p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-6">
@@ -404,6 +408,14 @@ export default function GetKitPage() {
                 />
               </div>
 
+              {/* Honeypot: hidden from people, tempting to bots */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
+                <label>
+                  Company
+                  <input name="company" tabIndex={-1} autoComplete="off" value={formData.company} onChange={handleChange} />
+                </label>
+              </div>
+
               {/* Error */}
               {error && (
                 <p className="text-sm text-red-400">{error}</p>
@@ -444,19 +456,19 @@ export default function GetKitPage() {
               <svg className="h-4 w-4 text-gold-500" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 1l2.928 6.472L20 8.264l-5.072 4.584L16.18 20 10 16.472 3.82 20l1.252-7.152L0 8.264l7.072-.792z" clipRule="evenodd" />
               </svg>
-              <span className="font-mono text-xs text-cream-45">A+ BBB Rated</span>
+              <span className="font-mono text-xs text-cream-45">Assayed on camera</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg className="h-4 w-4 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
-              <span className="font-mono text-xs text-cream-45">$100k Insured</span>
+              <span className="font-mono text-xs text-cream-45">$25k insured</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg className="h-4 w-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span className="font-mono text-xs text-cream-45">48hr Turnaround</span>
+              <span className="font-mono text-xs text-cream-45">Paid within 48 hours of yes</span>
             </div>
           </div>
         </div>
