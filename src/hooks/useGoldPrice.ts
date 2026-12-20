@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { usePriceSeed } from "@/components/PriceSeedProvider";
 
 interface PriceData {
   goldPerOz: number;
@@ -15,17 +16,20 @@ interface UseGoldPriceReturn {
   isLive: boolean;
 }
 
-// Fallback prices (updated periodically as a safety net)
+// Last-resort fallback, used only when the server could not seed a real price.
 const FALLBACK_GOLD = 2950;
 const FALLBACK_BTC = 88000;
 
 export function useGoldPrice(): UseGoldPriceReturn {
+  // The layout seeds the latest real price (≤1h old) so first paint and
+  // crawlers see a true number; the browser then refreshes every 60s.
+  const seed = usePriceSeed();
   const [prices, setPrices] = useState<PriceData>({
-    goldPerOz: FALLBACK_GOLD,
-    btcPrice: FALLBACK_BTC,
-    timestamp: Date.now(),
+    goldPerOz: seed?.goldPerOz ?? FALLBACK_GOLD,
+    btcPrice: seed?.btcPrice ?? FALLBACK_BTC,
+    timestamp: seed ? Date.parse(seed.asOf) : 0,
   });
-  const [isLive, setIsLive] = useState(false);
+  const [isLive, setIsLive] = useState(Boolean(seed));
   const [lastUpdated, setLastUpdated] = useState("");
 
   const fetchPrices = useCallback(async () => {

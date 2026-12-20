@@ -7,6 +7,8 @@ import { Footer } from "@/components/Footer";
 import { OrganizationJsonLd, WebSiteJsonLd, ServiceJsonLd } from "@/components/JsonLd";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Analytics } from "@vercel/analytics/next";
+import { PriceSeedProvider } from "@/components/PriceSeedProvider";
+import { getPriceSeed } from "@/lib/price-seed";
 
 const cormorant = Source_Serif_4({
   variable: "--font-cormorant",
@@ -78,11 +80,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const seed = await getPriceSeed();
   return (
     <html lang="en">
       <head>
@@ -94,11 +97,13 @@ export default function RootLayout({
         <OrganizationJsonLd />
         <WebSiteJsonLd />
         <ServiceJsonLd />
-        <AssayLine />
-        <Navigation />
-        <main className="min-h-screen">{children}</main>
-        <Footer />
-      <Analytics />
+        <PriceSeedProvider seed={seed}>
+          <AssayLine />
+          <Navigation />
+          <main className="min-h-screen">{children}</main>
+          <Footer />
+        </PriceSeedProvider>
+        <Analytics />
         </body>
     </html>
   );

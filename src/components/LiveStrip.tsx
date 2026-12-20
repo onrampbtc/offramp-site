@@ -23,7 +23,7 @@ export function LiveStrip() {
               aria-hidden="true"
             />
             <span className={isLive ? "text-ember-brt" : "text-panel-mut"}>
-              {isLive ? `Live · ${lastUpdated}` : "Indicative"}
+              {isLive ? (lastUpdated ? `Live · ${lastUpdated}` : "Live") : "Indicative"}
             </span>
           </div>
           <dl className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
