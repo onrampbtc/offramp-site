@@ -3,6 +3,7 @@ import { selectRows, updateRows, isSupabaseConfigured } from "@/lib/supabase";
 import { getSpot } from "@/lib/ask";
 import { isResendConfigured, ownerInbox, sendEmail } from "@/lib/notify";
 import { cronAuthorized } from "@/lib/intake";
+import { runValueUpdates } from "@/lib/ledger-updates";
 
 // Daily (after the spot snapshot): (1) owner digest of the last 24h of real
 // intakes plus the count still marked "new"; (2) price alerts whose target
@@ -96,5 +97,17 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ fresh: fresh.length, unanswered: unanswered.length, digestSent, alertsSent, spot });
+  // Gold Ledger value updates (5% moves, monthly summaries). Run from this
+  // job instead of a third scheduled entry, so the project stays within any
+  // plan limit on scheduled jobs. It only reports counts unless sending is
+  // switched on (see src/lib/ledger-updates.ts).
+  let ledgerUpdates: unknown = null;
+  try {
+    ledgerUpdates = await runValueUpdates();
+  } catch (e) {
+    console.error("daily: ledger value updates failed:", e);
+    ledgerUpdates = { error: "failed" };
+  }
+
+  return NextResponse.json({ fresh: fresh.length, unanswered: unanswered.length, digestSent, alertsSent, spot, ledgerUpdates });
 }

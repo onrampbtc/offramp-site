@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { getSpot } from "@/lib/ask";
 
 /* ──────────────────────────────────────────────────────────────────────
  *  GET /api/prices
@@ -72,6 +73,21 @@ export async function GET() {
   // Fallback for BTC if CoinGecko didn't return it
   if (btcPrice === 0) {
     btcPrice = await fetchBTCFallback();
+  }
+
+  // The live source failed or is rate limited: use the last good value, then
+  // the stored daily price, so the site never shows gold at zero.
+  if (goldPerOz === 0) {
+    if (cache && cache.data.goldPerOz > 0) {
+      goldPerOz = cache.data.goldPerOz;
+    } else {
+      try {
+        const stored = await getSpot();
+        if (stored.spot > 0) goldPerOz = stored.spot;
+      } catch {
+        // leave it at zero; the page keeps the price it was rendered with
+      }
+    }
   }
 
   const response: PriceResponse = { goldPerOz, btcPrice, timestamp: now };

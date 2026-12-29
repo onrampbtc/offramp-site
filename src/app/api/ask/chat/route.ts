@@ -42,6 +42,16 @@ const RESTING =
 const REFUSAL =
   "Our published guides don't cover that yet, so I won't guess. For a price, use the value step. For anything else, the free consult is a person who can answer.";
 
+/**
+ * What kind of reply this is, so the page doesn't have to read the wording:
+ *   answered  from the guides, with sources
+ *   refused   the guides don't cover it (ours, or the model saying so)
+ *   resting   the daily model budget is spent
+ */
+type AnswerStatus = "answered" | "refused" | "resting";
+const statusOf = (answer: string): AnswerStatus =>
+  /^\s*(our|the) published guides (don.t|do not) cover/i.test(answer) ? "refused" : "answered";
+
 // ── simple in-memory rate limit (per server instance) ─────────────────────
 const hits = new Map<string, { count: number; resetAt: number }>();
 function rateLimited(ip: string): boolean {
@@ -87,7 +97,14 @@ interface CorpusHit {
 // Tokens that carry no retrieval signal: pure numbers and quantities kill
 // the strict AND-query ("how much is 3 grams of gold worth" must not demand
 // a literal "3" in a chunk). Karat tokens (14k…) stay — they're content.
-const FTS_NOISE = new Set(["anything", "something", "any", "really", "actually", "much", "many"]);
+// Words people use to ask, which the guides rarely contain. The strict search
+// needs every remaining word to appear, so leaving these in turns an ordinary
+// question ("is it better to pawn or sell?") into a refusal.
+const FTS_NOISE = new Set([
+  "anything", "something", "any", "really", "actually", "much", "many",
+  "better", "best", "good", "bad", "near", "me", "get", "go", "find", "need", "want", "know", "tell",
+  "please", "like", "right", "way", "ok", "okay", "safe", "worth", "today", "now", "currently",
+]);
 function ftsTerms(question: string): string {
   return normalizeQuestion(question)
     .split(" ")
@@ -208,6 +225,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({
       answer: row.answer,
+      status: statusOf(row.answer),
       sources: row.sources ?? [],
       cached: true,
       sessionId,
@@ -238,6 +256,7 @@ export async function POST(request: Request) {
     });
     return NextResponse.json({
       answer: REFUSAL,
+      status: "refused" satisfies AnswerStatus,
       sources: [],
       cached: false,
       sessionId,
@@ -247,7 +266,7 @@ export async function POST(request: Request) {
   // Past the daily model cap: say so, don't call the model. Cached answers above still work.
   if (!isService && (await overModelBudget())) {
     console.warn("chat: daily model budget reached, not calling the model");
-    return NextResponse.json({ answer: RESTING, sources: [], cached: false, sessionId });
+    return NextResponse.json({ answer: RESTING, status: "resting" satisfies AnswerStatus, sources: [], cached: false, sessionId });
   }
 
   // ── 3. grounded answer ─────────────────────────────────────────────────
@@ -285,7 +304,7 @@ export async function POST(request: Request) {
     await insertRow("answer_cache", { normalized_q: normalized, question, answer, sources });
   }
 
-  return NextResponse.json({ answer, sources, cached: false, sessionId });
+  return NextResponse.json({ answer, status: statusOf(answer), sources, cached: false, sessionId });
 }
 
 // GET — suggested-question chips: the most-asked questions that have a

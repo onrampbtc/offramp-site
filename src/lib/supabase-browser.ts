@@ -8,13 +8,10 @@
 // Session lives in localStorage (supabase-js default); magic-link tokens in
 // the URL fragment are picked up by detectSessionInUrl on /ledger.
 //
-// KNOWN LIMIT (V1 beta): the project is on Supabase's built-in SMTP, which
-// rate-limits auth emails to ~2/hour — fine for the friendlies beta only.
-// Production volume unblocks when RESEND_API_KEY exists: in the Supabase
-// dashboard → Authentication → Emails → SMTP Settings, point custom SMTP at
-// Resend (host smtp.resend.com, user "resend", password = the API key),
-// then re-add the 6-digit {{ .Token }} to the magic-link + confirmation
-// templates (template edits are blocked on built-in SMTP).
+// Sign-in options and their dashboard steps: docs/LOGIN-SETUP.md. The email
+// link works on Supabase's built-in mailer (a few emails an hour). The
+// 6-digit code and Google sign-in are built and flagged off until the owner
+// has done those steps.
 
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 

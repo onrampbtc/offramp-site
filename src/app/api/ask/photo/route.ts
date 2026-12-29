@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import {
+  deleteObject,
   isSupabaseConfigured,
   selectRows,
   updateRows,
@@ -117,7 +118,19 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Upload failed" }, { status: 500 });
   }
 
-  await updateRows("lead_items", `id=eq.${itemId}`, { photo_url: path });
+  // Attach it only if the piece is still this lead's, still unclaimed and
+  // still without a photo. Once someone has claimed the piece into their
+  // ledger, the anonymous session that saved it can no longer add to it.
+  // If no row took the photo, the upload is removed again.
+  const attached = await updateRows(
+    "lead_items",
+    `id=eq.${itemId}&lead_id=eq.${leadId}&user_id=is.null&photo_url=is.null`,
+    { photo_url: path }
+  );
+  if (!attached.ok || !attached.data || attached.data.length === 0) {
+    await deleteObject("ask-photos", path);
+    return NextResponse.json({ error: "This piece can no longer take a photo" }, { status: 409 });
+  }
 
   return NextResponse.json({ success: true, path });
 }

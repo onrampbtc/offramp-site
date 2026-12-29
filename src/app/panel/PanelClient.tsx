@@ -37,6 +37,7 @@ type Brand = "offramp" | "goldbuyer" | "goldvsbitcoin";
 
 const PHONE = "(512) 983-5997";
 const PHONE_E164 = "+15129835997";
+const OFFICE = "Office: 500 W 2nd St, Suite 1900, Austin, Texas. By appointment.";
 
 const KARATS = [
   ["10k", "10K"], ["14k", "14K"], ["18k", "18K"], ["22k", "22K"], ["24k", "24K"], ["not-sure", "Not sure"],
@@ -90,7 +91,7 @@ interface Estimate {
   total: Range;
   meltTotal: Range;
 }
-interface Exchange { q: string; a: string; sources: { title: string; url: string }[] }
+interface Exchange { q: string; a: string; sources: { title: string; url: string }[]; status?: "answered" | "refused" | "resting" }
 
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const usd2 = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -216,6 +217,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   const [noteSent, setNoteSent] = useState(false);
   const [notePhotos, setNotePhotos] = useState<string[]>([]);
   const [withEstimatePhotos, setWithEstimatePhotos] = useState(false);
+  const [sure, setSure] = useState(false); // "Start over" asks once before clearing
 
   // ── moving between steps ──
   const setView = useCallback((v: PanelView) => {
@@ -533,7 +535,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       const mine = epoch.current;
       setBusy(true);
       setErr(null);
-      const r = await post<{ answer?: string; sources?: Exchange["sources"]; sessionId?: string; error?: string }>(
+      const r = await post<{ answer?: string; status?: Exchange["status"]; sources?: Exchange["sources"]; sessionId?: string; error?: string }>(
         "/api/ask/chat",
         { question: t, brand, sessionId: session.current ?? undefined }
       );
@@ -541,8 +543,10 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       setBusy(false);
       if (r.data?.sessionId) session.current = r.data.sessionId;
       if (!r.ok || !r.data?.answer) return setErr(r.data?.error ?? "The answer service isn't responding. Try again, or ask a person.");
-      setChat((c) => [...c, { q: t, a: r.data!.answer!, sources: r.data!.sources ?? [] }]);
-      track("panel_question", { site: brand, answered: !isRefusal(r.data!.answer!), sources: (r.data!.sources ?? []).length });
+      // The server says what kind of reply this is; the wording check covers an older server.
+      const status = r.data.status ?? (isRefusal(r.data.answer) ? "refused" : "answered");
+      setChat((c) => [...c, { q: t, a: r.data!.answer!, sources: r.data!.sources ?? [], status }]);
+      track("panel_question", { site: brand, answered: status === "answered", status, sources: (r.data.sources ?? []).length });
       setQ("");
     },
     [brand, busy]
@@ -580,6 +584,14 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
     if (session.current) setLedgerHref(`https://offrampgold.com/ledger?session=${encodeURIComponent(session.current)}`);
     try {
       sessionStorage.setItem("ask-ledger-email", email.trim().toLowerCase());
+    } catch {
+      /* private mode */
+    }
+    // Lets /ledger see that this browser made the save, so it can attach it
+    // without asking. Inside another site's frame this storage is separate
+    // from offrampgold.com's, and the ledger then lists the save to add by hand.
+    try {
+      if (session.current) localStorage.setItem("offramp-ledger-session", session.current);
     } catch {
       /* private mode */
     }
@@ -751,16 +763,18 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   const offerShown = offerRes && offerRes.key === (usingLot ? lotKey : oneKey) ? offerRes : null;
 
   return (
-    <div className="op">
+    <div className={embedded ? "op" : "op op-page"}>
       <header className="op-h">
         <div>
           <div className="op-brand">Offramp</div>
           <div className="op-who">{copy.who}</div>
         </div>
-        {embedded && (
+        {embedded ? (
           <button type="button" className="op-x" aria-label="Close" onClick={close}>
             ×
           </button>
+        ) : (
+          <a className="op-home" href="https://offrampgold.com/">offrampgold.com</a>
         )}
       </header>
 
@@ -972,7 +986,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
 
         {shown === "ask" && (
           <>
-            <h1 className="op-t">Ask away</h1>
+            <h1 className="op-t">Ask a question</h1>
             {chat.length === 0 && (
               <>
                 <p className="op-p">Answered by AI from Offramp&apos;s published guides, with the source shown. Pick one, or type your own.</p>
@@ -984,7 +998,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
               </>
             )}
             {chat.map((x, i) => {
-              const refused = isRefusal(x.a);
+              const refused = x.status ? x.status !== "answered" : isRefusal(x.a);
               const last = i === chat.length - 1;
               return (
                 <div key={i}>
@@ -1048,11 +1062,12 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
               className="op-ask"
               onSubmit={(e) => {
                 e.preventDefault();
+                if (q.trim().length < 3) return setErr("Type your question first.");
                 ask(q);
               }}
             >
               <input className="op-i" type="text" maxLength={400} value={q} placeholder="Your question" aria-label="Your question" onChange={(e) => setQ(e.target.value)} />
-              <button type="submit" className="op-go" disabled={busy || q.trim().length < 3}>{busy ? "…" : "Ask"}</button>
+              <button type="submit" className="op-go" disabled={busy}>{busy ? "…" : "Ask"}</button>
             </form>
             <p className="op-s">
               It can&apos;t predict prices or tell you what to own. It can explain what moves them, or you can work out today&apos;s value.
@@ -1074,6 +1089,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
                 : `You're contacting Offramp, the Austin gold buyer that owns ${brand === "goldbuyer" ? "Gold Buyer" : "Gold vs Bitcoin"}. This is its line.`}{" "}
               A text with a photo of the stamp works too.
             </p>
+            <p className="op-s" style={{ margin: "-6px 0 14px" }}>{OFFICE}</p>
             {bookButton("op-go op-alt", "Book 15 minutes")}
             <hr className="op-hr" />
             {noteSent ? (
@@ -1143,6 +1159,9 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
             <h1 className="op-t">Book 15 minutes</h1>
             <p className="op-p">A free call with Michael at Offramp, in Austin or by phone. No fee, and no requirement to sell.</p>
             {bookButton("op-go", "See open times")}
+            <p className="op-s">
+              Rather talk now? Call or text <a href={`tel:${PHONE_E164}`} target="_top">{PHONE}</a>. {OFFICE}
+            </p>
             {pieces.length > 0 && !saved && (
               <>
                 <p className="op-s">Want your estimate on file for the call? Save it first.</p>
@@ -1196,9 +1215,24 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       </div>
 
       <footer className="op-f">
-        {shown === "home" ? <button type="button" onClick={reset}>Start over</button> : <button type="button" onClick={goBack}>Back</button>}
-        <span>Run by Offramp</span>
-        <button type="button" onClick={() => setView("contact")}>Talk to a person</button>
+        {sure && shown === "home" ? (
+          <>
+            <span className="op-sure" role="alert">Clear everything?</span>
+            <button type="button" onClick={() => { setSure(false); reset(); }}>Yes, clear</button>
+            <button type="button" onClick={() => setSure(false)}>Keep</button>
+          </>
+        ) : (
+          <>
+            {shown === "home" ? (
+              // One tap can't wipe an estimate or a conversation: ask once when there is something to lose.
+              <button type="button" onClick={() => (pieces.length > 0 || chat.length > 0 || note.trim() ? setSure(true) : reset())}>Start over</button>
+            ) : (
+              <button type="button" onClick={goBack}>Back</button>
+            )}
+            <span>Run by Offramp</span>
+            <button type="button" onClick={() => setView("contact")}>Talk to a person</button>
+          </>
+        )}
       </footer>
     </div>
   );
