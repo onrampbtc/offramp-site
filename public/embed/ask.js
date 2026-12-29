@@ -1,5 +1,5 @@
 /*!
- * Offramp panel launcher (v2). One line on any page:
+ * Offramp panel launcher (v3). One line on any page:
  *   <script src="https://offrampgold.com/embed/ask.js"
  *           data-brand="goldbuyer"     (offramp | goldbuyer | goldvsbitcoin)
  *           data-mode="launcher"       (launcher | manual)
@@ -15,6 +15,11 @@
  *     used, or deep into a buyer page). Never on arrival or exit. Dismiss it and it
  *     stays away for 90 days. goldvsbitcoin.org never nudges.
  *   - window.AskOfframp.open(view) / .close() / .setHidden(bool) for hosts.
+ *   - On phones the open sheet locks the page behind it, clears the home
+ *     indicator, and shrinks to the space above the keyboard.
+ *   - Tells the host page what happened with a DOM event, "offramp-panel",
+ *     whose detail is { event, props }. The launcher itself sends nothing
+ *     anywhere; a host that wants the numbers listens and records them.
  * Zero dependencies. Styles are injected once and prefixed.
  */
 (function () {
@@ -37,7 +42,7 @@
   var LABEL = {
     offramp: ["What's yours worth?", "Photo, call or text"],
     goldbuyer: ["Check an offer", "Know the number first"],
-    goldvsbitcoin: ["Ask a question", "Gold, silver, bitcoin"],
+    goldvsbitcoin: ["Ask a question", "Answers with their sources"],
   }[BRAND];
   var NUDGE = {
     calc: ["Got the piece in hand? A photo of the stamp gets you a closer number.", "value"],
@@ -59,7 +64,7 @@
     "." + P + "-nudge{position:fixed;right:20px;bottom:84px;z-index:" + Z + ";box-sizing:border-box;width:280px;max-width:calc(100vw - 40px);padding:14px 40px 14px 16px;border-radius:12px;background:#fff;color:#181D27;box-shadow:0 12px 16px -4px rgba(16,24,40,.14),0 0 0 1px rgba(16,24,40,.1);font:400 14px/1.45 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;cursor:pointer}",
     "." + P + "-nudge button{position:absolute;top:2px;right:2px;width:40px;height:40px;border:0;background:none;color:#717680;font-size:20px;line-height:1;cursor:pointer}",
     "[hidden]." + P + "-btn,[hidden]." + P + "-wrap,[hidden]." + P + "-nudge{display:none}",
-    "@media(max-width:700px){." + P + "-wrap{left:0;right:0;bottom:0;width:100%;max-width:none;height:88vh;height:88dvh;max-height:none;border-radius:16px 16px 0 0}." + P + "-scrim." + P + "-on{display:block}." + P + "-btn{right:14px;bottom:14px}." + P + "-nudge{right:14px;bottom:78px}}",
+    "@media(max-width:700px){." + P + "-wrap{left:0;right:0;bottom:0;width:100%;max-width:none;height:88vh;height:88dvh;max-height:none;border-radius:16px 16px 0 0}." + P + "-scrim." + P + "-on{display:block}." + P + "-wrap{box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom)}." + P + "-btn{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:46px;padding:12px 18px}." + P + "-btn small{display:none}." + P + "-nudge{right:14px;bottom:calc(72px + env(safe-area-inset-bottom))}}",
     "@media print{." + P + "-btn,." + P + "-wrap,." + P + "-nudge,." + P + "-scrim{display:none!important}}",
     calm ? "" : "." + P + "-wrap,." + P + "-nudge{animation:" + P + "-in .2s ease-out}@keyframes " + P + "-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}",
   ].join("");
@@ -69,6 +74,53 @@
 
   var btn = null, wrap = null, frame = null, scrim = null, nudgeEl = null;
   var open = false, hidden = false, opened = false;
+  var openedAt = 0, sentPath = "", lockedOverflow = null;
+  var phone = function () { return window.matchMedia && window.matchMedia("(max-width:700px)").matches; };
+
+  /** Tell the host page what happened. No names, no typed text: only which step and where. */
+  function say(event, props) {
+    try {
+      var detail = { event: event, props: props || {} };
+      detail.props.site = BRAND;
+      detail.props.page = window.location.pathname.slice(0, 120);
+      window.dispatchEvent(new CustomEvent("offramp-panel", { detail: detail }));
+    } catch (e) {}
+  }
+  function post(msg) {
+    try { msg.source = "offramp-launcher"; frame.contentWindow.postMessage(msg, ORIGIN); } catch (e) {}
+  }
+
+  /* On a phone the open sheet is the page: stop the page behind it scrolling,
+     and keep the sheet inside the part of the screen the keyboard leaves. */
+  function lock(on) {
+    var el = document.documentElement;
+    if (on && phone()) {
+      if (lockedOverflow === null) lockedOverflow = el.style.overflow;
+      el.style.overflow = "hidden";
+    } else if (lockedOverflow !== null) {
+      el.style.overflow = lockedOverflow;
+      lockedOverflow = null;
+    }
+  }
+  function fit() {
+    if (!wrap) return;
+    var vv = window.visualViewport;
+    if (!open || !phone() || !vv) { wrap.style.height = ""; wrap.style.bottom = ""; return; }
+    var hiddenBelow = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // Not while the page is pinch-zoomed: the visible area shrinks then too, with no keyboard.
+    if (hiddenBelow > 80 && Math.abs((vv.scale || 1) - 1) < 0.01) {
+      // Keyboard is up: use everything that is still visible.
+      wrap.style.bottom = hiddenBelow + "px";
+      wrap.style.height = Math.round(vv.height) + "px";
+    } else {
+      wrap.style.height = "";
+      wrap.style.bottom = "";
+    }
+  }
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fit);
+    window.visualViewport.addEventListener("scroll", fit);
+  }
 
   function show() {
     if (btn) btn.hidden = hidden || open || MODE === "manual";
@@ -76,8 +128,9 @@
     if (scrim) scrim.className = P + "-scrim" + (open ? " " + P + "-on" : "");
   }
 
-  function openPanel(view) {
+  function openPanel(view, via) {
     dropNudge();
+    var path = window.location.pathname.slice(0, 120);
     var v = typeof view === "string" && /^(value|offer|ask|contact|book)$/.test(view) ? view : "";
     if (!wrap) {
       scrim = document.createElement("div");
@@ -89,18 +142,26 @@
       frame = document.createElement("iframe");
       frame.title = "Offramp panel";
       frame.setAttribute("allow", "camera");
-      frame.src = ORIGIN + "/panel?brand=" + BRAND + "&page=" + encodeURIComponent(window.location.pathname.slice(0, 120)) + (v ? "&view=" + v : "");
+      frame.src = ORIGIN + "/panel?brand=" + BRAND + "&page=" + encodeURIComponent(path) + (v ? "&view=" + v : "");
+      sentPath = path;
       frame.addEventListener("load", function () { if (open) frame.focus(); });
       wrap.appendChild(frame);
       document.body.appendChild(scrim);
       document.body.appendChild(wrap);
-    } else if (v && !open) {
-      // Reopened from a nudge or a page button that asks for a specific step.
-      frame.src = frame.src.replace(/&view=\w+/, "") + "&view=" + v;
+    } else {
+      // Already loaded: ask the panel to move, so nothing the person typed is lost.
+      if (v) post({ type: "view", view: v });
+      if (path !== sentPath) { post({ type: "page", page: path }); sentPath = path; }
+    }
+    if (!open) {
+      openedAt = Date.now();
+      say("panel_opened", { via: typeof via === "string" ? via : "page", view: v || "default", first_open: !opened });
     }
     open = true;
     opened = true;
     show();
+    lock(true);
+    fit();
     try { frame.focus(); } catch (e) {}
   }
 
@@ -108,6 +169,9 @@
     if (!open) return;
     open = false;
     show();
+    lock(false);
+    fit();
+    say("panel_closed", { seconds_open: Math.round((Date.now() - openedAt) / 1000) });
     if (btn && !btn.hidden) btn.focus();
   }
 
@@ -149,11 +213,12 @@
     x.type = "button";
     x.setAttribute("aria-label", "Dismiss");
     x.textContent = "\u00d7";
-    x.addEventListener("click", function (e) { e.stopPropagation(); remember({ dismissed: Date.now() }); dropNudge(); });
+    x.addEventListener("click", function (e) { e.stopPropagation(); remember({ dismissed: Date.now() }); dropNudge(); say("nudge_dismissed", { kind: kind }); });
     nudgeEl.appendChild(x);
-    nudgeEl.addEventListener("click", function () { openPanel(n[1]); });
+    nudgeEl.addEventListener("click", function () { say("nudge_clicked", { kind: kind }); openPanel(n[1], "nudge"); });
     document.body.appendChild(nudgeEl);
     remember({ shown: now });
+    say("nudge_shown", { kind: kind });
   }
 
   function watch() {
@@ -189,16 +254,16 @@
     var sub = document.createElement("small");
     sub.textContent = LABEL[1];
     btn.appendChild(sub);
-    btn.addEventListener("click", function () { openPanel(); });
+    btn.addEventListener("click", function () { openPanel("", "button"); });
     document.body.appendChild(btn);
     show();
     watch();
   }
 
   window.AskOfframp = {
-    open: openPanel,
+    open: function (view) { openPanel(view, "page"); },
     close: closePanel,
-    setHidden: function (h) { hidden = !!h; if (hidden) { dropNudge(); if (open) { open = false; } } show(); },
+    setHidden: function (h) { hidden = !!h; if (hidden) { dropNudge(); if (open) closePanel(); } show(); },
   };
 
   if (document.body) mount();

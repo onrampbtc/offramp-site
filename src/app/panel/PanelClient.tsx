@@ -150,7 +150,9 @@ async function toJpeg(file: File): Promise<string | null> {
   }
 }
 
-export function PanelClient({ brand, page, initialView, explicitView = false }: { brand: Brand; page: string; initialView: PanelView; explicitView?: boolean }) {
+export function PanelClient({ brand, page: firstPage, initialView, explicitView = false }: { brand: Brand; page: string; initialView: PanelView; explicitView?: boolean }) {
+  // The page the visitor is on. The launcher sends a new one when they move without a reload.
+  const [page, setPage] = useState(firstPage);
   const copy = COPY[brand];
   const [view, setViewRaw] = useState<PanelView>(initialView);
   // In the widget iframe (true) or opened directly as a page (false).
@@ -251,6 +253,22 @@ export function PanelClient({ brand, page, initialView, explicitView = false }: 
   useEffect(() => {
     if (err) track("panel_error", { site: brand, view, message: err.slice(0, 80) });
   }, [err, brand, view]);
+
+  // The launcher on the host page can ask for a step or report a new page.
+  // Only the window that frames us is listened to, and only for those two things.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent || window.parent === window) return;
+      const d = e.data as { source?: string; type?: string; view?: string; page?: string } | null;
+      if (!d || d.source !== "offramp-launcher") return;
+      if (d.type === "view" && typeof d.view === "string" && ["value", "offer", "ask", "contact", "book"].includes(d.view)) {
+        setView(d.view as PanelView);
+      }
+      if (d.type === "page" && typeof d.page === "string") setPage(d.page.replace(/[^\w\-./]/g, "").slice(0, 120));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [setView]);
 
   const tell = useCallback((msg: Record<string, string>) => {
     window.parent?.postMessage({ source: "offramp-panel", ...msg }, "*");
