@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { REASON_CHOICES } from "@/lib/reasons";
 
 /*
   The Offramp panel: one decision tree on all three sites.
@@ -165,6 +166,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
   const [saved, setSaved] = useState(false);
   const [ledgerHref, setLedgerHref] = useState("https://offrampgold.com/ledger");
   const [note, setNote] = useState("");
+  const [reason, setReason] = useState("");
+  const [phone, setPhone] = useState("");
   const [noteSent, setNoteSent] = useState(false);
 
   const setView = useCallback((v: PanelView) => {
@@ -351,6 +354,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setErr(null);
     const r = await post<{ success?: boolean; error?: string }>("/api/inquiry", {
       email: email.trim(),
+      phone: phone.trim(),
+      reason,
       note: note.trim(),
       photos,
       page,
@@ -360,7 +365,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setBusy(false);
     if (!r.ok || !r.data?.success) return setErr(r.data?.error ?? "That didn't send. Try again, or call.");
     setNoteSent(true);
-  }, [email, note, pieces, photoB64, page, brand, company]);
+  }, [email, phone, reason, note, pieces, photoB64, page, brand, company]);
 
   const reset = useCallback(() => {
     setPieces([]);
@@ -634,6 +639,19 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                 <label className="op-l">
                   Your email
                   <input className="op-i" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </label>
+                <label className="op-l">
+                  Phone <small>Optional</small>
+                  <input className="op-i" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </label>
+                <label className="op-l">
+                  What can we help with?
+                  <select className="op-i" value={reason} onChange={(e) => setReason(e.target.value)}>
+                    <option value="">Choose one (optional)</option>
+                    {REASON_CHOICES.map((r) => (
+                      <option key={r} value={r}>{r}</option>
+                    ))}
+                  </select>
                 </label>
                 <label className="op-l">
                   What do you have?

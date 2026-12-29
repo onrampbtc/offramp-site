@@ -8,7 +8,8 @@ import {
   type AskItemInput,
 } from "@/lib/ask";
 import { insertRow, updateRows, isSupabaseConfigured } from "@/lib/supabase";
-import { emailIntake } from "@/lib/notify";
+import { emailIntake, markDelivered } from "@/lib/notify";
+import { sendToHubSpot } from "@/lib/hubspot";
 import { clientIp, emailSpamReason, honeypotTripped, makeLimiter, str } from "@/lib/intake";
 
 // POST /api/ask/lead — email capture at the completion block of /ask.
@@ -138,13 +139,25 @@ export async function POST(request: Request) {
       const r = spot ? estimateItem(it, spot) : null;
       return `${it.karat} ${it.kind}${it.grams ? ` ${it.grams}g` : ""}${r ? ` ~$${Math.round(r.low)}-${Math.round(r.high)}` : ""}`;
     });
-    await emailIntake("ask-lead", {
+    const emailed = await emailIntake("ask-lead", {
       email,
       pieces: pieces.join("; "),
       zip: str(body.zip, 10),
       sourceProperty,
       leadId,
     });
+    const inHubSpot = await sendToHubSpot(
+      "ask-lead",
+      email,
+      { pieces: pieces.join("; "), zip: str(body.zip, 10), page: page ?? "" },
+      { site: sourceProperty, leadId }
+    );
+    await markDelivered(
+      leadId,
+      { intake: "ask-lead", received_at: receivedAt, status: "new", spam, items: items.length, page },
+      emailed,
+      inHubSpot
+    );
   }
 
   return NextResponse.json({ success: true, leadId, itemIds });

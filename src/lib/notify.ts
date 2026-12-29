@@ -1,14 +1,18 @@
-import { insertRow } from "@/lib/supabase";
+import { insertRow, updateRows } from "@/lib/supabase";
+import { sendToHubSpot } from "@/lib/hubspot";
 import type { SpamReason } from "@/lib/intake";
 
 /*
   Intake spine: every form submission (kit, inquiry, newsletter, ledger
   waitlist, ask lead, price alert) is
     (1) persisted to Supabase (leads + ask_events) — always, spam included,
-    (2) emailed to the owner's inbox with reply-to = the customer, and
-    (3) acknowledged to the customer (kit requests and inquiries only).
-  Steps 2-3 skip anything tagged as spam and are env-gated on RESEND_API_KEY;
-  persistence never depends on them.
+    (2) emailed to the owner's inbox with reply-to = the customer,
+    (3) acknowledged to the customer (kit requests and inquiries only), and
+    (4) copied to Offramp's HubSpot (src/lib/hubspot.ts), which also emails
+        its own notification to the Offramp mailbox.
+  Steps 2-4 skip anything tagged as spam. 2-3 are env-gated on
+  RESEND_API_KEY, 4 on HUBSPOT_FORM_GUID. Persistence never depends on them.
+  What got through is written back to the lead: owner_emailed_at, hubspot_at.
 
   Env: RESEND_API_KEY, RESEND_FROM (verified sender on offrampgold.com),
   INTAKE_INBOX (comma-separated owner addresses).
@@ -109,6 +113,7 @@ export async function recordIntake(
   const receivedAt = new Date().toISOString();
   const spam = opts.spam ?? null;
   let leadId: string | null = null;
+  const hints = { intake: type, received_at: receivedAt, status: "new", spam, ...payload };
 
   try {
     if (customerEmail) {
@@ -118,7 +123,7 @@ export async function recordIntake(
         consent_at: receivedAt,
         source_property: opts.sourceProperty ?? "offramp",
         zip: opts.zip ?? null,
-        persona_hints: { intake: type, received_at: receivedAt, status: "new", spam, ...payload },
+        persona_hints: hints,
       });
       leadId = lead.ok && lead.data?.[0] ? String(lead.data[0].id) : null;
     }
@@ -136,9 +141,31 @@ export async function recordIntake(
     return leadId;
   }
 
-  await notifyOwner(type, customerEmail, payload, opts, receivedAt);
+  const emailed = await notifyOwner(type, customerEmail, payload, opts, receivedAt);
   if (opts.acknowledge && customerEmail) await acknowledgeCustomer(type, customerEmail, opts.firstName);
+  const inHubSpot = customerEmail
+    ? await sendToHubSpot(type, customerEmail, { ...payload, zip: opts.zip ?? payload.zip }, { site: opts.sourceProperty, leadId })
+    : false;
+  await markDelivered(leadId, hints, emailed, inHubSpot);
   return leadId;
+}
+
+/** Write back to the lead which alerts actually went out, so Supabase shows it. */
+export async function markDelivered(
+  leadId: string | null,
+  hints: Record<string, unknown>,
+  emailed: boolean,
+  inHubSpot: boolean
+): Promise<void> {
+  if (!leadId || (!emailed && !inHubSpot)) return;
+  const at = new Date().toISOString();
+  try {
+    await updateRows("leads", `id=eq.${leadId}`, {
+      persona_hints: { ...hints, ...(emailed ? { owner_emailed_at: at } : {}), ...(inHubSpot ? { hubspot_at: at } : {}) },
+    });
+  } catch (e) {
+    console.error("markDelivered failed:", e);
+  }
 }
 
 async function notifyOwner(
@@ -147,7 +174,7 @@ async function notifyOwner(
   payload: Record<string, unknown>,
   opts: IntakeOptions,
   receivedAt: string
-) {
+): Promise<boolean> {
   const label = LABELS[type] ?? type;
   const rows = Object.entries({ email: customerEmail, ...payload })
     .filter(([, v]) => v !== null && v !== undefined && v !== "" && !(Array.isArray(v) && v.length === 0))
@@ -175,7 +202,7 @@ async function notifyOwner(
       : "") +
     `<p style="margin:16px 0 0;color:#5b645e;font-size:13px">Reply to this email to answer the customer directly. <a href="https://offrampgold.com/admin">All intakes</a></p></div>`;
 
-  await sendEmail({
+  return sendEmail({
     to: ownerInbox(),
     subject: `${label}${opts.summary ? `: ${opts.summary}` : ""}`,
     text,
@@ -202,7 +229,7 @@ async function acknowledgeCustomer(type: string, to: string, firstName?: string)
 }
 
 /** Back-compat for routes that only want the owner email leg. */
-export async function emailIntake(type: string, payload: Record<string, unknown>): Promise<void> {
+export async function emailIntake(type: string, payload: Record<string, unknown>): Promise<boolean> {
   const email = typeof payload.email === "string" ? payload.email : null;
-  await notifyOwner(type, email, payload, {}, new Date().toISOString());
+  return notifyOwner(type, email, payload, {}, new Date().toISOString());
 }

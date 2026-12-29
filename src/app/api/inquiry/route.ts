@@ -83,6 +83,7 @@ export async function POST(request: Request) {
       name,
       phone: parsePhone(body.phone),
       zip,
+      reason: str(body.reason, 80),
       note,
       photos: photoPaths,
       page: str(body.page, 120),

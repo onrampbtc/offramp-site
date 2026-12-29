@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { REASON_CHOICES } from "@/lib/reasons";
 
 /*
   "Send us a photo or a note" — the human door. A seller writes what they
@@ -45,6 +46,7 @@ export function InquiryForm({
   subheading?: string;
 }) {
   const [form, setForm] = useState({ name: "", email: "", phone: "", zip: "", note: "", company: "" });
+  const [reason, setReason] = useState("");
   const [photos, setPhotos] = useState<{ name: string; data: string }[]>([]);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
@@ -75,7 +77,7 @@ export function InquiryForm({
       const res = await fetch("/api/inquiry", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...form, photos: photos.map((p) => p.data), page }),
+        body: JSON.stringify({ ...form, reason, photos: photos.map((p) => p.data), page }),
       });
       const data = (await res.json().catch(() => ({}))) as { error?: string };
       if (!res.ok) throw new Error(data.error || "Something went wrong.");
@@ -130,6 +132,16 @@ export function InquiryForm({
           <input id="inq-zip" className={input} inputMode="numeric" value={form.zip} onChange={set("zip")} autoComplete="postal-code" placeholder="78701" maxLength={10} />
         </label>
       </div>
+
+      <label className="mt-4 block">
+        <span className="mb-1.5 block font-body text-sm text-ink-2">What can we help with?</span>
+        <select id="inq-reason" className={input} value={reason} onChange={(e) => setReason(e.target.value)}>
+          <option value="">Choose one (optional)</option>
+          {REASON_CHOICES.map((r) => (
+            <option key={r} value={r}>{r}</option>
+          ))}
+        </select>
+      </label>
 
       <label className="mt-4 block">
         <span className="mb-1.5 block font-body text-sm text-ink-2">What do you have?</span>

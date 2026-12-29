@@ -86,8 +86,8 @@ export default function PrivacyPage() {
             <ul>
               <li>
                 <strong className="text-cream">Service Providers:</strong>{" "}
-                Trusted third parties who assist with payment processing,
-                shipping, and analytics.
+                Trusted third parties who assist with customer records and
+                email, payment processing, shipping, and analytics.
               </li>
               <li>
                 <strong className="text-cream">Legal Requirements:</strong> When
