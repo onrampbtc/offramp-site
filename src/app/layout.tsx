@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Source_Serif_4, Geist, Geist_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Navigation } from "@/components/Navigation";
 import { AssayLine } from "@/components/AssayLine";
@@ -10,26 +10,28 @@ import { Analytics } from "@vercel/analytics/next";
 import { PriceSeedProvider } from "@/components/PriceSeedProvider";
 import { getPriceSeed } from "@/lib/price-seed";
 import { PanelLauncher } from "@/components/PanelLauncher";
+import { HubSpotTracking } from "@/components/HubSpotTracking";
 
-const cormorant = Source_Serif_4({
+// Fonts are bundled with the site (src/fonts), not fetched from Google at
+// build time: three production builds failed on that download on Dec 29 2026.
+const cormorant = localFont({
+  src: "../fonts/SourceSerif4-latin.woff2",
   variable: "--font-cormorant",
-  subsets: ["latin"],
-  axes: ["opsz"],
-  weight: "variable",
+  weight: "200 900",
   display: "swap",
 });
 
-const sora = Geist({
+const sora = localFont({
+  src: "../fonts/Geist.woff2",
   variable: "--font-sora",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: "100 900",
   display: "swap",
 });
 
-const dmMono = Geist_Mono({
+const dmMono = localFont({
+  src: "../fonts/GeistMono.woff2",
   variable: "--font-dm-mono",
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+  weight: "100 900",
   display: "swap",
 });
 
@@ -105,6 +107,7 @@ export default async function RootLayout({
           <Footer />
         </PriceSeedProvider>
         <PanelLauncher />
+        <HubSpotTracking />
         <Analytics />
         </body>
     </html>

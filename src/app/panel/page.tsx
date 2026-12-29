@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import localFont from "next/font/local";
 import { normalizeBrand } from "@/lib/ask";
 import { PanelClient, type PanelView } from "./PanelClient";
 import "./panel.css";
@@ -13,7 +13,7 @@ import "./panel.css";
   ?page= is the path they were on, ?view= opens a specific step.
 */
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const inter = localFont({ src: "../../fonts/Inter-latin.woff2", variable: "--font-inter", weight: "100 900", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Offramp panel",
