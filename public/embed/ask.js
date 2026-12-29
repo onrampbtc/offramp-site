@@ -55,10 +55,10 @@
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   
   var css = [
-    "." + P + "-btn{position:fixed;right:20px;bottom:20px;z-index:" + Z + ";box-sizing:border-box;display:block;margin:0;padding:11px 20px;min-height:52px;border:0;border-radius:9999px;background:#0E1A2B;color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 16px -4px rgba(16,24,40,.18),0 4px 6px -2px rgba(16,24,40,.08);font:600 15px/1.25 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}",
+    "." + P + "-btn{position:fixed;right:20px;bottom:20px;z-index:" + Z + ";box-sizing:border-box;display:block;margin:0;padding:11px 20px;min-height:52px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:#0E1A2B;color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 16px -4px rgba(16,24,40,.18),0 4px 6px -2px rgba(16,24,40,.08);font:600 15px/1.25 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}",
     "." + P + "-btn small{display:block;font-weight:400;font-size:12.5px;color:#BFC4CC}",
     "." + P + "-btn:hover{background:#25364D}",
-    "." + P + "-btn:focus-visible,." + P + "-nudge button:focus-visible{outline:3px solid #9CBAD2;outline-offset:2px}",
+    "." + P + "-btn:focus-visible,." + P + "-nudge button:focus-visible{outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 6px #25364D}",
     "." + P + "-wrap{position:fixed;right:20px;bottom:20px;z-index:" + (Z + 2) + ";width:392px;max-width:calc(100vw - 24px);height:640px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 48px -12px rgba(16,24,40,.32),0 0 0 1px rgba(16,24,40,.08)}",
     "." + P + "-wrap iframe{display:block;width:100%;height:100%;border:0}",
     "." + P + "-scrim{display:none;position:fixed;inset:0;z-index:" + (Z + 1) + ";background:rgba(14,26,43,.5)}",
