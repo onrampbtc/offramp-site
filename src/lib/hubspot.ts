@@ -16,6 +16,9 @@
   It has "create new contacts" on, reCAPTCHA off (it would block this
   server-side post), and notifies michael@offrampgold.com on each submission.
   HubSpot ignores a field that isn't a contact property; it doesn't reject it.
+  A 200 from HubSpot means "received", not "kept": its spam filter can still
+  quarantine a submission (Forms > this form > Spam). Check there if a lead is
+  in Supabase with hubspot_at set but missing from HubSpot.
 */
 
 const PORTAL = process.env.HUBSPOT_PORTAL_ID ?? "246721963";
@@ -115,7 +118,14 @@ export async function sendToHubSpot(
     ["intake_type", type],
   ];
   let fields: Field[] = pairs.filter(([, v]) => v).map(([n, v]) => ({ objectTypeId: "0-1", name: n, value: v }));
-  const context = { pageUri: `https://${HOSTS[site]}${page || "/"}`, pageName: REASONS[type] ?? type };
+  // HubSpot quarantines a submission whose page is on a domain it doesn't know
+  // ("Unregistered Site Domain"), and still answers 200. Found Dec 29 with a
+  // goldbuyer.io test. So the page is always reported on offrampgold.com, where
+  // this request really comes from; the true site and page are in intake_source.
+  const context = {
+    pageUri: site === "offramp" ? `https://offrampgold.com${page || "/"}` : "https://offrampgold.com/panel",
+    pageName: `${REASONS[type] ?? type} (${HOSTS[site]})`,
+  };
 
   let r = await submit(fields, context);
   if (r.ok) return true;
