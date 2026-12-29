@@ -143,7 +143,7 @@ async function toJpeg(file: File): Promise<string | null> {
   }
 }
 
-export function PanelClient({ brand, page, initialView }: { brand: Brand; page: string; initialView: PanelView }) {
+export function PanelClient({ brand, page, initialView, explicitView = false }: { brand: Brand; page: string; initialView: PanelView; explicitView?: boolean }) {
   const copy = COPY[brand];
   const [view, setViewRaw] = useState<PanelView>(initialView);
   // In the widget iframe (true) or opened directly as a page (false).
@@ -265,8 +265,13 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
       if (!data) return;
       setPieces(saved);
       setEst(data);
+      if (!explicitView && stack.current.length === 0 && viewNow.current !== "ask") {
+        stack.current.push(viewNow.current);
+        viewNow.current = "result";
+        setViewRaw("result");
+      }
     });
-  }, [estimate]);
+  }, [estimate, explicitView]);
   useEffect(() => {
     if (!restored.current) return;
     try {
@@ -586,7 +591,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
             <label className="op-photo">
               <b>{photoUrl ? "Use a different photo" : "Read the stamp from a photo"}</b>
               <span>Optional. The photo goes to an AI model to read the stamp. Offramp doesn&apos;t keep it unless you save.</span>
-              <input className="op-hp" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0] ?? null)} />
+              <input className="op-file" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0] ?? null)} />
             </label>
             {photoUrl && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -632,11 +637,11 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                   </div>
                 </div>
                 <p className="op-p">
-                  A buyer pays a share of this, because testing, refining and their margin come out of it. At 80% that&apos;s{" "}
-                  <b style={{ color: "var(--ink)" }}>{span({ low: melt.low * 0.8, high: melt.high * 0.8 })}</b>; at 90%,{" "}
-                  <b style={{ color: "var(--ink)" }}>{span({ low: melt.low * 0.9, high: melt.high * 0.9 })}</b>. This is an estimate, not an
-                  offer. Testing the piece sets the real number.
+                  A buyer pays a share of this, never all of it: testing, refining and their margin come out. Ask any buyer what share
+                  of melt they pay, then check their offer here. This is an estimate, not an offer. Testing the piece sets the real
+                  number.
                   {unsure && " The range is wide because the karat isn't known yet."}
+                  {pieces.some((x) => x.kind === "coin") && " A coin can be worth more than its gold, so look up the coin itself before selling it for melt."}
                 </p>
               </>
             )}
@@ -671,14 +676,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                 </li>
               ))}
             </ul>
-            <button type="button" className="op-go" onClick={() => setView("save")}>
-              {saved ? "Saved. See next steps" : "Save this estimate"}
-            </button>
-            <button type="button" className="op-go op-alt" onClick={() => setView("value")}>Add another piece</button>
-            <button
-              type="button"
-              className="op-go op-alt"
-              onClick={() => {
+            {(() => {
+              const toOffer = () => {
                 const last = [...pieces].reverse().find((x) => x.grams != null && x.karat !== "not-sure");
                 if (last) {
                   setKarat(last.karat);
@@ -686,11 +685,28 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                   setUnit("g");
                 }
                 setView("offer");
-              }}
-            >
-              Compare an offer I got
-            </button>
-            <button type="button" className="op-go op-alt" onClick={() => setView("contact")}>Talk it through</button>
+              };
+              const click = (action: string, go: () => void) => () => {
+                track("panel_result_click", { action });
+                go();
+              };
+              const main =
+                weighed.length === 0
+                  ? { text: "Add the weight", action: "add_weight", go: () => setView("value") }
+                  : brand === "goldbuyer"
+                    ? { text: "Check an offer against this", action: "offer", go: toOffer }
+                    : { text: saved ? "Saved. See next steps" : "Save this estimate", action: "save", go: () => setView("save") };
+              return (
+                <>
+                  <button type="button" className="op-go" onClick={click(main.action, main.go)}>{main.text}</button>
+                  <div className="op-links">
+                    <button type="button" onClick={click("add_piece", () => setView("value"))}>Add another piece</button>
+                    {main.action !== "offer" && weighed.length > 0 && <button type="button" onClick={click("offer", toOffer)}>Check an offer</button>}
+                    {main.action !== "save" && <button type="button" onClick={click("save", () => setView("save"))}>{saved ? "Saved" : "Save it"}</button>}
+                  </div>
+                </>
+              );
+            })()}
           </>
         )}
 
@@ -745,6 +761,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
               <div key={i}>
                 <p className="op-q">{x.q}</p>
                 <div className="op-a">
+                  <span className="op-ai">AI answer</span>
                   {x.a}
                   {x.sources.length > 0 && !isRefusal(x.a) && (
                     <small>
@@ -798,7 +815,12 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
               <a className="op-go" href={`tel:${PHONE_E164}`} target="_top" onClick={() => track("panel_call_click", { site: brand })}>Call</a>
               <a className="op-go op-alt" href={`sms:${PHONE_E164}`} target="_top" onClick={() => track("panel_text_click", { site: brand })}>Text</a>
             </div>
-            <p className="op-p">This is Offramp&apos;s line in Austin. A text with a photo of the stamp works too.</p>
+            <p className="op-p">
+              {brand === "offramp"
+                ? "This is Offramp's line in Austin."
+                : `You're contacting Offramp, the Austin gold buyer that owns ${brand === "goldbuyer" ? "Gold Buyer" : "Gold vs Bitcoin"}. This is its line.`}{" "}
+              A text with a photo of the stamp works too.
+            </p>
             {embedded ? (
               <button type="button" className="op-go op-alt" onClick={() => { track("panel_book_click", { site: brand }); tell({ type: "go", to: "consult" }); }}>Book 15 minutes</button>
             ) : (
@@ -821,7 +843,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                 <label className="op-photo">
                   <b>{notePhotos.length > 0 ? `${notePhotos.length} photo${notePhotos.length > 1 ? "s" : ""} attached. Add another` : "Add photos"}</b>
                   <span>Up to four. They go to Offramp with your note.</span>
-                  <input className="op-hp" type="file" accept="image/*" multiple onChange={(e) => addNotePhotos(e.target.files)} />
+                  <input className="op-file" type="file" accept="image/*" multiple onChange={(e) => addNotePhotos(e.target.files)} />
                 </label>
                 {notePhotos.length > 0 && (
                   <button type="button" className="op-x2" style={{ marginBottom: 12 }} onClick={() => setNotePhotos([])}>
