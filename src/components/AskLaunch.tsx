@@ -30,9 +30,9 @@ export function AskLaunch() {
           Sell gold for cash
         </Link>
       </div>
-      <p className="mt-2.5 font-body text-xs text-ink-3">
-        ✦ AI-enabled — photograph your gold, get a read in seconds. No account
-        needed.
+      <p className="mt-3 font-body text-sm text-ink-2">
+        Free. No account needed. Questions? Call or text{" "}
+        <a href="tel:+15129835997" className="font-semibold text-ink underline decoration-line-2 underline-offset-4">(512) 983-5997</a>.
       </p>
     </div>
   );

@@ -7,7 +7,8 @@
  *           async></script>
  *
  * What it does
- *   - A small button, bottom right. It never covers the page on arrival.
+ *   - A small button, bottom right. It never covers the page on arrival;
+ *     on a phone it appears after the first scroll.
  *   - Click: a corner panel (a bottom sheet on phones) that loads
  *     offrampgold.com/panel in an iframe. The iframe is created on first
  *     open, so pages that never open it load nothing extra.
@@ -54,10 +55,10 @@
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   
   var css = [
-    "." + P + "-btn{position:fixed;right:20px;bottom:20px;z-index:" + Z + ";box-sizing:border-box;display:block;margin:0;padding:11px 20px;min-height:52px;border:0;border-radius:9999px;background:#0E1A2B;color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 16px -4px rgba(16,24,40,.18),0 4px 6px -2px rgba(16,24,40,.08);font:600 15px/1.25 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}",
+    "." + P + "-btn{position:fixed;right:20px;bottom:20px;z-index:" + Z + ";box-sizing:border-box;display:block;margin:0;padding:11px 20px;min-height:52px;border:1px solid rgba(255,255,255,.22);border-radius:12px;background:#0E1A2B;color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 16px -4px rgba(16,24,40,.18),0 4px 6px -2px rgba(16,24,40,.08);font:600 15px/1.25 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}",
     "." + P + "-btn small{display:block;font-weight:400;font-size:12.5px;color:#BFC4CC}",
     "." + P + "-btn:hover{background:#25364D}",
-    "." + P + "-btn:focus-visible,." + P + "-nudge button:focus-visible{outline:3px solid #9CBAD2;outline-offset:2px}",
+    "." + P + "-btn:focus-visible,." + P + "-nudge button:focus-visible{outline:3px solid #fff;outline-offset:0;box-shadow:0 0 0 6px #25364D}",
     "." + P + "-wrap{position:fixed;right:20px;bottom:20px;z-index:" + (Z + 2) + ";width:392px;max-width:calc(100vw - 24px);height:640px;max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 24px 48px -12px rgba(16,24,40,.32),0 0 0 1px rgba(16,24,40,.08)}",
     "." + P + "-wrap iframe{display:block;width:100%;height:100%;border:0}",
     "." + P + "-scrim{display:none;position:fixed;inset:0;z-index:" + (Z + 1) + ";background:rgba(14,26,43,.5)}",
@@ -75,6 +76,9 @@
   var btn = null, wrap = null, frame = null, scrim = null, nudgeEl = null;
   var open = false, hidden = false, opened = false;
   var openedAt = 0, sentPath = "", lockedOverflow = null;
+  // On a phone the first screen belongs to the page: the button appears once
+  // the visitor has scrolled a little, so it never sits on the page's own buttons.
+  var revealed = true;
   var phone = function () { return window.matchMedia && window.matchMedia("(max-width:700px)").matches; };
 
   /** Tell the host page what happened. No names, no typed text: only which step and where. */
@@ -123,7 +127,7 @@
   }
 
   function show() {
-    if (btn) btn.hidden = hidden || open || MODE === "manual";
+    if (btn) btn.hidden = hidden || open || MODE === "manual" || !revealed;
     if (wrap) wrap.hidden = !open;
     if (scrim) scrim.className = P + "-scrim" + (open ? " " + P + "-on" : "");
   }
@@ -256,6 +260,16 @@
     btn.appendChild(sub);
     btn.addEventListener("click", function () { openPanel("", "button"); });
     document.body.appendChild(btn);
+    if (phone() && document.documentElement.scrollHeight > window.innerHeight + 400 && window.scrollY < 200) {
+      revealed = false;
+      var onFirstScroll = function () {
+        if (window.scrollY < 200) return;
+        window.removeEventListener("scroll", onFirstScroll);
+        revealed = true;
+        show();
+      };
+      window.addEventListener("scroll", onFirstScroll, { passive: true });
+    }
     show();
     watch();
   }

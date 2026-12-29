@@ -87,7 +87,14 @@ interface CorpusHit {
 // Tokens that carry no retrieval signal: pure numbers and quantities kill
 // the strict AND-query ("how much is 3 grams of gold worth" must not demand
 // a literal "3" in a chunk). Karat tokens (14k…) stay — they're content.
-const FTS_NOISE = new Set(["anything", "something", "any", "really", "actually", "much", "many"]);
+// Words people use to ask, which the guides rarely contain. The strict search
+// needs every remaining word to appear, so leaving these in turns an ordinary
+// question ("is it better to pawn or sell?") into a refusal.
+const FTS_NOISE = new Set([
+  "anything", "something", "any", "really", "actually", "much", "many",
+  "better", "best", "good", "bad", "near", "me", "get", "go", "find", "need", "want", "know", "tell",
+  "please", "like", "right", "way", "ok", "okay", "safe", "worth", "today", "now", "currently",
+]);
 function ftsTerms(question: string): string {
   return normalizeQuestion(question)
     .split(" ")
