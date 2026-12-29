@@ -9,7 +9,6 @@ export const metadata: Metadata = {
     "about offramp",
     "online gold buyer",
     "sell gold online",
-    "trusted gold buyer",
   ],
   openGraph: {
     title: "About Offramp — Who We Are",

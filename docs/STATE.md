@@ -15,7 +15,9 @@ Live on main (`17bd4db`):
 
 Not run (owner): migrations `0005`, `0006`, `0007`. The repo is public on GitHub.
 
-In flight: `feat/house-design` (move the site to the house design system, Night Slate palette, as both design reviewers recommended).
+- **House design system is live on all three sites** (`25ec007` here; `6a4e639` in gold-domains): Aileron and Inter, Night Slate palette, light ground. The owner had not picked a palette; both design reviewers chose this one and the panel already used it. Swapping it is a change to the `@theme` block.
+- **`/reviews` showed eight invented reviews, a 4.9 rating and "500+ happy sellers".** Replaced with a plain "no reviews yet" page. Never restore.
+- The answer route returns `status` (answered, refused, resting).
 
 ## 2026-12-29 (merged that morning; kept for the detail): the Gold Ledger home
 
