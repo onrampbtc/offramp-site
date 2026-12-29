@@ -49,6 +49,12 @@ export async function updateRows(table: string, query: string, patch: Row) {
   return rest(`${table}?${query}`, { method: "PATCH", body: JSON.stringify(patch) });
 }
 
+/** DELETE rows matching a PostgREST filter query. Always pass a filter. */
+export async function deleteRows(table: string, query: string) {
+  if (!query.includes("=")) return { ok: false, status: 0, data: null };
+  return rest(`${table}?${query}`, { method: "DELETE" });
+}
+
 /** Call a Postgres function via PostgREST, e.g. rpc("search_ask_corpus", { q, n }). */
 export async function rpc(fn: string, args: Row) {
   return rest(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
@@ -73,6 +79,16 @@ export async function uploadObject(
       "x-upsert": "false",
     },
     body: new Blob([bytes as BlobPart]),
+  });
+  return res.ok;
+}
+
+/** Remove one object from a private bucket (a piece's photo when it is deleted). */
+export async function deleteObject(bucket: string, path: string): Promise<boolean> {
+  if (!url || !serviceKey) return false;
+  const res = await fetch(`${url}/storage/v1/object/${bucket}/${path}`, {
+    method: "DELETE",
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
   });
   return res.ok;
 }
