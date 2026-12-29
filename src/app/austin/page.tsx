@@ -86,7 +86,7 @@ export default function AustinPage() {
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-raise p-6 sm:p-8">
           <h2 className="font-display text-2xl font-semibold text-ink">Book a drop-off</h2>
-          <address className="mt-4 space-y-1 tabular-nums text-sm not-italic text-ink-2">
+          <address className="mt-4 space-y-1 font-body text-base not-italic text-ink-2">
             <p>500 W 2nd St Ste 1900</p>
             <p>Austin, TX 78701</p>
             <p className="text-ink-3">Mon-Fri 9:00-5:00 CT · by appointment</p>

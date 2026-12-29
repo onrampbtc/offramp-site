@@ -403,19 +403,20 @@ function CalculatorInner() {
         </p>
 
         <div className="overflow-x-auto rounded-xl border border-cream-15">
-          <table className="w-full min-w-[560px] text-left">
+          {/* Phones: the payout share moves under the buyer name, so all four facts fit without sideways scrolling. */}
+          <table className="w-full text-left">
             <thead>
               <tr className="border-b border-cream-08 bg-bg-card">
-                <th className="label-caps px-5 py-4">
+                <th className="label-caps px-3 py-4 sm:px-5">
                   Buyer
                 </th>
-                <th className="label-caps px-5 py-4">
+                <th className="label-caps hidden px-5 py-4 sm:table-cell">
                   Typical Payout
                 </th>
-                <th className="label-caps px-5 py-4 text-right">
+                <th className="label-caps px-3 py-4 text-right sm:px-5">
                   Your Gold Value
                 </th>
-                <th className="label-caps px-5 py-4 text-right">
+                <th className="label-caps px-3 py-4 text-right sm:px-5">
                   Difference
                 </th>
               </tr>
@@ -435,16 +436,24 @@ function CalculatorInner() {
                         : "bg-bg-card hover:bg-bg-card-hover"
                     }`}
                   >
-                    <td className="px-5 py-4">
+                    <td className="px-3 py-4 sm:px-5">
                       <span
-                        className={`font-body text-sm font-medium ${
+                        className={`font-body text-sm font-semibold ${
                           isOfframp ? "text-gold-400" : "text-cream"
                         }`}
                       >
                         {b.name}
                       </span>
+                      <span className="block tabular-nums text-sm text-cream-60 sm:hidden">
+                        {(b.low * 100).toFixed(0)}
+                        {b.low !== b.high
+                          ? `\u2013${(b.high * 100).toFixed(0)}`
+                          : ""}
+                        %
+                        {isOfframp && "+"}
+                      </span>
                     </td>
-                    <td className="px-5 py-4">
+                    <td className="hidden px-5 py-4 sm:table-cell">
                       <span className="tabular-nums text-sm text-cream-60">
                         {(b.low * 100).toFixed(0)}
                         {b.low !== b.high
@@ -454,21 +463,22 @@ function CalculatorInner() {
                         {isOfframp && "+"}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-3 py-4 text-right sm:px-5">
                       <span
                         className={`tabular-nums text-base font-medium ${b.accent}`}
                       >
                         {fmtUSD(midPayout)}
                       </span>
                     </td>
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-3 py-4 text-right sm:px-5">
                       {isOfframp ? (
                         <span className="tabular-nums text-sm font-medium text-gold-400">
-                          &mdash;
+                          &ndash;
                         </span>
                       ) : (
                         <span className="tabular-nums text-sm font-medium text-red-400">
-                          {fmtUSD(diff)}
+                          {diff < 0 ? "\u2212" : ""}
+                          {fmtUSD(Math.abs(diff))}
                         </span>
                       )}
                     </td>

@@ -58,7 +58,7 @@
   --color-cream-60: #535862;
   --color-cream-45: #535862;
   --color-cream-35: #535862;
-  --color-cream-25: #717680;       /* 14px and up, on white only */
+  --color-cream-25: #535862;
   --color-cream-15: #D5D7DA;       /* legacy border names */
   --color-cream-10: #E9EAEB;
   --color-cream-08: #E9EAEB;
@@ -91,7 +91,7 @@
   --color-score-green: #0E1A2B;
   --color-red-400: #535862;
   --color-red-500: #535862;
-  --color-yellow-500: #717680;
+  --color-yellow-500: #535862;
   --color-amber-400: #717680;
   --color-orange-500: #535862;
   --color-error: #B42318;          /* form errors only */
@@ -179,10 +179,10 @@ h3, h4 { letter-spacing: -0.01em; }
     margin: 18px 0;
     background: #C0404E;
   }
-  /* The same rule, drawn automatically under any heading that follows a
-     kicker, so every section opens the same way. Skipped where the page
-     already places a .rule itself. */
-  .eyebrow + :is(h1, h2):not(:has(+ .rule))::after {
+  /* The same rule, drawn automatically under a page or section heading that
+     follows a kicker, so every section opens the same way. Small card
+     headings do not get one. Skipped where the page places a .rule itself. */
+  .eyebrow + :is(h1, h2[class*="text-3xl"], h2[class*="text-4xl"], h2[class*="text-5xl"], h2[class*="text-6xl"]):not(:has(+ .rule))::after {
     content: "";
     display: block;
     width: 44px;
