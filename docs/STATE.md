@@ -19,6 +19,15 @@
 
 Reports: `../reports/2026-12-28-content-growth/` (CONTENT-PLAN, SEARCH-CONSOLE-READ, DEALER-OUTREACH-STRATEGY).
 
+## 2026-12-29 (later): intake now reaches Offramp's HubSpot and the Offramp inbox
+
+● Every non-spam intake (kit request, note, saved estimate, newsletter, price alert) is saved to Supabase, then posted to the **Website intake** form in Offramp's own HubSpot (account 246721963, form 6dcbedca-af8a-4373-ae64-25626bdde575). `src/lib/hubspot.ts` → `sendToHubSpot`; no API key, both ids are public. HubSpot creates or updates the contact (name, phone, ZIP, message, `reason_for_inquiry`, `intake_source`, `intake_type`) and emails michael@offrampgold.com. The lead row records `hubspot_at` and `owner_emailed_at` in `persona_hints`.
+● Note forms (site and panel) ask "What can we help with?" (`src/lib/reasons.ts`); the panel note also takes a phone.
+● Verified Dec 29 with a labelled test: site form → `leads` row (hubspot_at set) → HubSpot contact with all fields → notification in the Offramp mailbox.
+▢ **Michael: run `supabase/migrations/0005_intake_inbox.sql`** in the Supabase SQL editor. Adds `leads.created_at`, lets `intake:*` events log, and creates the `leads_inbox` view. Intake works without it.
+▢ Resend is still not configured, so the site's own owner alert and the customer acknowledgment don't send. HubSpot's notification covers the owner alert.
+Form settings that must stay as they are: "create new contacts" on, reCAPTCHA off (it would block the server-side post).
+
 ## Current milestone: **M1 — COMPLETE ✓ (2026-07-10)** → next: M3 money pages
 
 | # | M1 item | Status |
