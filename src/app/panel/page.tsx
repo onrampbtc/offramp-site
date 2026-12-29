@@ -28,11 +28,13 @@ export default async function PanelPage({
   searchParams: Promise<{ brand?: string; page?: string; view?: string }>;
 }) {
   const p = await searchParams;
-  const view = VIEWS.includes(p.view as PanelView) ? (p.view as PanelView) : "home";
+  const brand = normalizeBrand(p.brand);
+  // The editorial site is for reading: its panel opens on questions, not selling.
+  const view = VIEWS.includes(p.view as PanelView) ? (p.view as PanelView) : brand === "goldvsbitcoin" ? "ask" : "home";
   const page = typeof p.page === "string" ? p.page.replace(/[^\w\-./]/g, "").slice(0, 120) : "";
   return (
     <div className={inter.variable}>
-      <PanelClient brand={normalizeBrand(p.brand)} page={page} initialView={view} />
+      <PanelClient brand={brand} page={page} initialView={view} />
     </div>
   );
 }
