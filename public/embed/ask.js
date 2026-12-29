@@ -7,7 +7,8 @@
  *           async></script>
  *
  * What it does
- *   - A small button, bottom right. It never covers the page on arrival.
+ *   - A small button, bottom right. It never covers the page on arrival;
+ *     on a phone it appears after the first scroll.
  *   - Click: a corner panel (a bottom sheet on phones) that loads
  *     offrampgold.com/panel in an iframe. The iframe is created on first
  *     open, so pages that never open it load nothing extra.
@@ -75,6 +76,9 @@
   var btn = null, wrap = null, frame = null, scrim = null, nudgeEl = null;
   var open = false, hidden = false, opened = false;
   var openedAt = 0, sentPath = "", lockedOverflow = null;
+  // On a phone the first screen belongs to the page: the button appears once
+  // the visitor has scrolled a little, so it never sits on the page's own buttons.
+  var revealed = true;
   var phone = function () { return window.matchMedia && window.matchMedia("(max-width:700px)").matches; };
 
   /** Tell the host page what happened. No names, no typed text: only which step and where. */
@@ -123,7 +127,7 @@
   }
 
   function show() {
-    if (btn) btn.hidden = hidden || open || MODE === "manual";
+    if (btn) btn.hidden = hidden || open || MODE === "manual" || !revealed;
     if (wrap) wrap.hidden = !open;
     if (scrim) scrim.className = P + "-scrim" + (open ? " " + P + "-on" : "");
   }
@@ -256,6 +260,16 @@
     btn.appendChild(sub);
     btn.addEventListener("click", function () { openPanel("", "button"); });
     document.body.appendChild(btn);
+    if (phone() && document.documentElement.scrollHeight > window.innerHeight + 400 && window.scrollY < 200) {
+      revealed = false;
+      var onFirstScroll = function () {
+        if (window.scrollY < 200) return;
+        window.removeEventListener("scroll", onFirstScroll);
+        revealed = true;
+        show();
+      };
+      window.addEventListener("scroll", onFirstScroll, { passive: true });
+    }
     show();
     watch();
   }

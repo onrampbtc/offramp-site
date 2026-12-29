@@ -14,11 +14,22 @@ export const metadata: Metadata = {
   payout ticker (needs ≥5 real payouts) and the review line.
 */
 
-const VAULT_PREVIEW_ITEMS = [
-  { name: "Grandma's wedding band", detail: "14k · 4.1 g", range: "$212 – $268", up: true },
-  { name: "Dad's Krugerrand", detail: "1 oz coin", range: "$3,280 – $3,415", up: true },
-  { name: "The charm bracelet", detail: "10k · 22.6 g", range: "$688 – $742", up: false },
+// The sample ledger is arithmetic, like the real one: price per gram of pure
+// gold, times purity, times weight. One sample price keeps every row and the
+// total consistent with each other.
+const SAMPLE_SPOT = 3579; // dollars per troy ounce
+const SAMPLE_PIECES = [
+  { name: "Grandma's wedding band", detail: "14K · 4.1 g", purity: 14 / 24, grams: 4.1 },
+  { name: "Dad's Krugerrand", detail: "1 oz gold coin", purity: 1, grams: 31.1035 },
+  { name: "The charm bracelet", detail: "10K · 22.6 g", purity: 10 / 24, grams: 22.6 },
 ] as const;
+const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
+const VAULT_PREVIEW_ITEMS = SAMPLE_PIECES.map((p) => ({
+  name: p.name,
+  detail: p.detail,
+  value: (SAMPLE_SPOT / 31.1035) * p.purity * p.grams,
+}));
+const SAMPLE_TOTAL = VAULT_PREVIEW_ITEMS.reduce((t, p) => t + p.value, 0);
 
 const STEPS = [
   {
@@ -46,7 +57,7 @@ const STEPS = [
 
 const COMPARISON_ROWS = [
   { label: "Typical payout", pawn: "20–55% of melt", offramp: "80–90% of melt" },
-  { label: "Price basis", pawn: "Verbal estimate", offramp: "an assay you can watch" },
+  { label: "Price basis", pawn: "Verbal estimate", offramp: "An assay you can watch" },
   { label: "Pressure", pawn: "Decide on the spot", offramp: "48h price lock, decide at home" },
   { label: "Shipping", pawn: "You drive there", offramp: "Free insured kit, $25k coverage" },
   { label: "If you decline", pawn: "Awkward walk out", offramp: "Free return shipping" },
@@ -69,15 +80,15 @@ export default function HomePage() {
             <p className="mt-5 max-w-xl font-body text-lg leading-relaxed text-ink-2">
               An honest range in about a minute, no account needed. Then a free
               insured kit or an Austin appointment, an assay you can watch, and
-              payment by wire or bitcoin — with no obligation at any step.
+              payment by wire or bitcoin, with no obligation at any step.
             </p>
             <div className="mt-8">
               <AskLaunch />
             </div>
             <p className="mt-5 font-body text-sm text-ink-3">
-              New — <Link href="/family-vault" className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">the gold ledger</Link>
+              New: <Link href="/ledger" className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">the gold ledger</Link>
               <span className="ml-1 rounded-full border border-line-2 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wide">beta</span>
-              : tech-enabled valuations you can track until you&rsquo;re ready to sell.
+              . Save your pieces and see what the gold in them is worth as the price moves.
             </p>
           </div>
 
@@ -129,8 +140,22 @@ export default function HomePage() {
           Pawn shops price for people who need money today. We price for families
           deciding what an heirloom is worth.
         </p>
-        <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-raise">
-          <table className="w-full min-w-[560px] text-left">
+        {/* Phones: one block per row, so neither column is cut off. */}
+        <dl className="mt-8 divide-y divide-line rounded-xl border border-line bg-raise sm:hidden">
+          {COMPARISON_ROWS.map((row) => (
+            <div key={row.label} className="px-5 py-4">
+              <dt className="font-body text-xs font-semibold uppercase tracking-wide text-ink-2">{row.label}</dt>
+              <dd className="mt-2 font-body text-base text-ink">
+                <span className="font-semibold">Offramp:</span> {row.offramp}
+              </dd>
+              <dd className="mt-1 font-body text-base text-ink-2">
+                <span className="font-semibold">Pawn shop:</span> {row.pawn}
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <div className="mt-8 hidden overflow-x-auto rounded-xl border border-line bg-raise sm:block">
+          <table className="w-full text-left">
             <thead>
               <tr className="border-b border-line">
                 <th className="px-5 py-4 font-body text-xs font-semibold uppercase tracking-wide text-ink-3">
@@ -171,16 +196,16 @@ export default function HomePage() {
             </h2>
             <p className="mt-4 max-w-xl font-body text-base leading-relaxed text-ink-2">
               The inheritance, the pieces from another chapter, the jewelry you
-              never wear — photograph it once and every piece gets an honest,
+              never wear: photograph it once and every piece gets an honest,
               tech-enabled valuation, tracked live against the gold price. Sell
               in one step whenever you&rsquo;re ready. And if the pieces belong
               to more than one of you, invite your family to see the same numbers.
             </p>
             <Link
-              href="/family-vault"
+              href="/ledger"
               className="mt-6 inline-block font-body text-sm font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink"
             >
-              Join the ledger beta
+              Open your ledger
             </Link>
           </div>
 
@@ -188,7 +213,10 @@ export default function HomePage() {
           <div className="rounded-xl border border-line bg-raise p-6">
             <div className="flex items-center justify-between">
               <div>
-                <p className="font-display text-lg font-semibold text-ink">Maya&rsquo;s ledger</p>
+                <p className="font-display text-lg font-semibold text-ink">
+                  Maya&rsquo;s ledger
+                  <span className="ml-2 rounded-full border border-line-2 px-2 py-0.5 align-middle font-body text-xs font-semibold text-ink-2">Sample</span>
+                </p>
                 <p className="font-body text-xs text-ink-3">3 pieces · shared with 3 family members</p>
               </div>
               <div className="flex -space-x-2" aria-hidden="true">
@@ -210,24 +238,18 @@ export default function HomePage() {
                     <p className="truncate font-body text-sm font-medium text-ink">{item.name}</p>
                     <p className="font-mono text-xs text-ink-3">{item.detail}</p>
                   </div>
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-mono text-sm text-ink">{item.range}</span>
-                    <span
-                      className={`font-mono text-xs ${item.up ? "text-teal" : "text-ink-3"}`}
-                      aria-label={item.up ? "trending up" : "steady"}
-                    >
-                      {item.up ? "↑" : "→"}
-                    </span>
-                  </div>
+                  <span className="font-mono text-sm text-ink">{usd(item.value)}</span>
                 </li>
               ))}
             </ul>
 
             <div className="mt-4 flex items-baseline justify-between border-t border-line-2 pt-4">
-              <span className="font-body text-sm text-ink-2">Vault total</span>
-              <span className="font-mono text-lg font-medium text-ink">$4,180 – $4,425</span>
+              <span className="font-body text-sm text-ink-2">Gold content, total</span>
+              <span className="font-mono text-lg font-medium text-ink">{usd(SAMPLE_TOTAL)}</span>
             </div>
-            <p className="mt-3 font-body text-[11px] text-ink-3">Illustrative example</p>
+            <p className="mt-3 font-body text-sm text-ink-2">
+              A made-up example. The gold in each piece at {usd(SAMPLE_SPOT)} an ounce. A buyer pays a share of this.
+            </p>
           </div>
         </div>
       </section>
