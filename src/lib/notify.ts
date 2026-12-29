@@ -11,7 +11,7 @@ import type { SpamReason } from "@/lib/intake";
     (4) copied to Offramp's HubSpot (src/lib/hubspot.ts), which also emails
         its own notification to the Offramp mailbox.
   Steps 2-4 skip anything tagged as spam. 2-3 are env-gated on
-  RESEND_API_KEY, 4 on HUBSPOT_FORM_GUID. Persistence never depends on them.
+  RESEND_API_KEY; 4 needs no key. Persistence never depends on them.
   What got through is written back to the lead: owner_emailed_at, hubspot_at.
 
   Env: RESEND_API_KEY, RESEND_FROM (verified sender on offrampgold.com),

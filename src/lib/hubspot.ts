@@ -7,19 +7,19 @@
     - creates or updates the contact (email, name, phone, reason, details),
     - emails the form's notification list (the Offramp mailbox).
 
-  Off until HUBSPOT_FORM_GUID is set. Supabase stays the source of truth:
-  a failure here never fails the form, and spam is never sent.
+  Supabase stays the source of truth: a failure here never fails the form,
+  and spam is never sent.
 
-  The form in HubSpot needs these fields. The first six exist by default:
-    email, firstname, lastname, phone, zip, message
-    offramp_reason, offramp_intake_type, offramp_source_site,
-    offramp_source_page, offramp_lead_id        (single-line text)
-  A field HubSpot rejects is dropped and the rest is resent, so a missing
-  custom property costs that one field, not the lead.
+  The form is "Website intake" in HubSpot (created Dec 29 2026). Its fields:
+    email, firstname, lastname, phone, zip, message   (HubSpot defaults)
+    reason_for_inquiry, intake_source, intake_type    (custom, single-line)
+  It has "create new contacts" on, reCAPTCHA off (it would block this
+  server-side post), and notifies michael@offrampgold.com on each submission.
+  HubSpot ignores a field that isn't a contact property; it doesn't reject it.
 */
 
 const PORTAL = process.env.HUBSPOT_PORTAL_ID ?? "246721963";
-const FORM = process.env.HUBSPOT_FORM_GUID ?? "";
+const FORM = process.env.HUBSPOT_FORM_GUID ?? "6dcbedca-af8a-4373-ae64-25626bdde575";
 const HOSTS: Record<string, string> = {
   offramp: "offrampgold.com",
   goldbuyer: "goldbuyer.io",
@@ -97,6 +97,7 @@ export async function sendToHubSpot(
     `${reason} · ${HOSTS[site]}${page}`,
     ...details,
     photos ? `photos: ${photos} (open offrampgold.com/admin to see them)` : "",
+    ctx.leadId ? `lead id: ${ctx.leadId}` : "",
   ]
     .filter(Boolean)
     .join("\n")
@@ -109,11 +110,9 @@ export async function sendToHubSpot(
     ["phone", s("phone")],
     ["zip", s("zip")],
     ["message", message],
-    ["offramp_reason", reason],
-    ["offramp_intake_type", type],
-    ["offramp_source_site", HOSTS[site]],
-    ["offramp_source_page", page],
-    ["offramp_lead_id", ctx.leadId ?? ""],
+    ["reason_for_inquiry", reason],
+    ["intake_source", `${HOSTS[site]}${page}`],
+    ["intake_type", type],
   ];
   let fields: Field[] = pairs.filter(([, v]) => v).map(([n, v]) => ({ objectTypeId: "0-1", name: n, value: v }));
   const context = { pageUri: `https://${HOSTS[site]}${page || "/"}`, pageName: REASONS[type] ?? type };
