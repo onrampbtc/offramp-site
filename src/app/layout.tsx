@@ -11,6 +11,7 @@ import { PriceSeedProvider } from "@/components/PriceSeedProvider";
 import { getPriceSeed } from "@/lib/price-seed";
 import { PanelLauncher } from "@/components/PanelLauncher";
 import { HubSpotTracking } from "@/components/HubSpotTracking";
+import { PostHogTracking } from "@/components/PostHogTracking";
 
 // Fonts are bundled with the site (src/fonts), not fetched from Google at
 // build time: three production builds failed on that download on Dec 29 2026.
@@ -108,6 +109,7 @@ export default async function RootLayout({
         </PriceSeedProvider>
         <PanelLauncher />
         <HubSpotTracking />
+        <PostHogTracking />
         <Analytics />
         </body>
     </html>

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { REASON_CHOICES } from "@/lib/reasons";
+import { track } from "@/lib/analytics";
 
 /*
   The Offramp panel: one decision tree on all three sites.
@@ -176,7 +177,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
   }, []);
   useEffect(() => {
     body.current?.scrollTo(0, 0);
-  }, [view]);
+    track("panel_view", { view, site: brand, page });
+  }, [view, brand, page]);
   useEffect(() => {
     let alive = true;
     fetch("/api/ask/chat")
@@ -277,8 +279,9 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setPhotoB64(null);
     setReadNote(null);
     setSaved(false);
+    track("panel_estimate", { site: brand, pieces: next.length, weighed: g > 0, karat, had_photo: Boolean(photoB64) });
     setView("result");
-  }, [grams, pieces, kind, karat, photoB64, estimate, setView]);
+  }, [grams, pieces, kind, karat, photoB64, estimate, setView, brand]);
 
   const checkOffer = useCallback(async () => {
     const g = parseFloat(grams);
@@ -292,7 +295,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     const melt = data?.items[0]?.melt.low;
     if (!melt) return setErr("The live gold price isn't loading right now. Try again in a moment.");
     setOfferRes({ melt, pct: Math.round((o / melt) * 100) });
-  }, [grams, offer, karat, estimate]);
+    track("panel_offer_checked", { site: brand, pct_of_melt: Math.round((o / melt) * 100), karat });
+  }, [grams, offer, karat, estimate, brand]);
 
   const ask = useCallback(
     async (text: string) => {
@@ -308,6 +312,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
       if (r.data?.sessionId) session.current = r.data.sessionId;
       if (!r.ok || !r.data?.answer) return setErr(r.data?.error ?? "Something went wrong. Try again.");
       setChat((c) => [...c, { q: t, a: r.data!.answer!, sources: r.data!.sources ?? [] }]);
+      track("panel_question", { site: brand, answered: (r.data!.sources ?? []).length > 0 });
       setQ("");
     },
     [brand, busy]
@@ -332,6 +337,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setBusy(false);
     if (!r.ok || !r.data?.success) return setErr(r.data?.error ?? "That didn't save. Try again.");
     setSaved(true);
+    track("panel_saved", { site: brand, pieces: pieces.length, wants_updates: alsoNotes });
     if (session.current) setLedgerHref(`https://offrampgold.com/ledger?session=${encodeURIComponent(session.current)}`);
     try {
       sessionStorage.setItem("ask-ledger-email", email.trim().toLowerCase());
@@ -365,6 +371,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setBusy(false);
     if (!r.ok || !r.data?.success) return setErr(r.data?.error ?? "That didn't send. Try again, or call.");
     setNoteSent(true);
+    track("panel_note_sent", { site: brand, reason: reason || "not given", photos: photos.length });
   }, [email, phone, reason, note, pieces, photoB64, page, brand, company]);
 
   const reset = useCallback(() => {
