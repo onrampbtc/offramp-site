@@ -12,7 +12,7 @@
  *     offrampgold.com/panel in an iframe. The iframe is created on first
  *     open, so pages that never open it load nothing extra.
  *   - At most one nudge a week, at a useful moment (after a calculator is
- *     used, deep into a buyer page, or a desktop exit). Dismiss it and it
+ *     used, or deep into a buyer page). Never on arrival or exit. Dismiss it and it
  *     stays away for 90 days. goldvsbitcoin.org never nudges.
  *   - window.AskOfframp.open(view) / .close() / .setHidden(bool) for hosts.
  * Zero dependencies. Styles are injected once and prefixed.
@@ -42,16 +42,12 @@
   var NUDGE = {
     calc: ["Got the piece in hand? A photo of the stamp gets you a closer number.", "value"],
     buyer: ["Already have an offer? See what share of the gold it is.", "offer"],
-    exit: BRAND === "goldbuyer"
-      ? ["Before you go: check any offer against today's gold price.", "offer"]
-      : ["Before you go: see what your gold is worth today. No email needed.", "value"],
   };
 
   var P = "ofp";
   var Z = 2147483000;
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var phone = function () { return window.innerWidth <= 700; };
-
+  
   var css = [
     "." + P + "-btn{position:fixed;right:20px;bottom:20px;z-index:" + Z + ";box-sizing:border-box;display:block;margin:0;padding:11px 20px;min-height:52px;border:0;border-radius:9999px;background:#0E1A2B;color:#fff;text-align:left;cursor:pointer;box-shadow:0 12px 16px -4px rgba(16,24,40,.18),0 4px 6px -2px rgba(16,24,40,.08);font:600 15px/1.25 Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;letter-spacing:0}",
     "." + P + "-btn small{display:block;font-weight:400;font-size:12.5px;color:#BFC4CC}",
@@ -182,12 +178,6 @@
       };
       window.addEventListener("scroll", onScroll, { passive: true });
     }
-    // Desktop exit: the pointer leaves through the top of the window.
-    var arrived = Date.now();
-    document.addEventListener("mouseout", function (e) {
-      if (phone() || e.relatedTarget || e.clientY > 0 || Date.now() - arrived < 15000) return;
-      nudge("exit");
-    });
   }
 
   function mount() {

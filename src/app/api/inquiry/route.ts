@@ -76,7 +76,7 @@ export async function POST(request: Request) {
   }
 
   const zip = usZip(body.zip);
-  await recordIntake(
+  const saved = await recordIntake(
     "inquiry",
     email,
     {
@@ -97,6 +97,13 @@ export async function POST(request: Request) {
       summary: `${name || email}${photoPaths.length ? ` · ${photoPaths.length} photo${photoPaths.length > 1 ? "s" : ""}` : ""}`,
     }
   );
+
+  if (!saved && isSupabaseConfigured()) {
+    return NextResponse.json(
+      { error: "That didn't go through. Please try again, or call (512) 983-5997." },
+      { status: 500 }
+    );
+  }
 
   return NextResponse.json({ success: true, photos: photoPaths.length });
 }

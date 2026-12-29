@@ -84,13 +84,10 @@ textarea.op-i { min-height: 96px; resize: vertical; }
 .op-card { margin: 0 0 14px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
 .op-n { margin: 2px 0 4px; font-weight: 600; font-size: 34px; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .op-bar { position: relative; height: 10px; margin: 14px 0 6px; border-radius: 9999px; background: var(--tint); }
-.op-bar i { position: absolute; top: 0; bottom: 0; left: 80%; width: 10%; border-radius: 9999px; background: var(--main); }
 .op-bar em { position: absolute; top: -4px; width: 3px; height: 18px; border-radius: 2px; background: var(--ink); }
-.op-scale { display: flex; justify-content: space-between; font-size: 11px; color: var(--mut); font-variant-numeric: tabular-nums; }
 .op-rows { margin: 0 0 14px; padding: 0; list-style: none; border-top: 1px solid var(--line); }
 .op-rows li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
 .op-rows b { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.op-ok { color: var(--ok); } .op-warn { color: var(--warn); } .op-bad { color: var(--bad); }
 .op-err { margin: 10px 0 0; font-size: 13.5px; color: var(--bad); }
 
 .op-q { margin: 0 0 8px 40px; padding: 10px 13px; border-radius: 12px 12px 4px 12px; background: var(--deep); color: #fff; font-size: 14.5px; }

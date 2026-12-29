@@ -55,7 +55,9 @@ export async function POST(request: Request) {
   }
 
   const { spot, asOf, source } = await getSpot();
-  if (!spot) {
+  // A daily feed that has missed three days is not a price to quote from.
+  const stale = Date.now() - Date.parse(asOf) > 72 * 3600 * 1000;
+  if (!spot || stale) {
     return NextResponse.json(
       { error: "Spot price unavailable right now" },
       { status: 503 }

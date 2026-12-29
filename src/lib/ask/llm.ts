@@ -23,6 +23,8 @@ export interface VisionRead {
   karat: string | null; // normalized to 10k|14k|18k|22k|24k
   weightHintGrams: { low: number; high: number } | null;
   looksGold: boolean;
+  /** the mark says plated or gold filled (GP, GF, HGE, 1/20...): not solid gold */
+  plated: boolean;
   confidence: number; // 0–1
   note: string | null; // one short human-readable observation
 }
@@ -33,6 +35,14 @@ Respond with ONLY a JSON object, no prose:
 {"kindGuess": "ring|chain|coin|bracelet|dental|other|null", "karatStamp": "the exact stamp text you can read, or null", "karat": "10k|14k|18k|22k|24k|null", "weightHintGrams": {"low": n, "high": n} or null, "looksGold": true|false, "confidence": 0.0-1.0, "note": "one short observation a person would find useful, or null"}
 
 Rules: never invent a stamp you cannot actually read — null with lower confidence is correct. karat must be derived from a visible stamp or clear evidence, else null. weightHintGrams is a rough visual size estimate for this kind of piece, or null. NEVER include any price or dollar value. confidence reflects the karat/kind read, not the photo quality.`;
+
+/**
+ * Marks that mean a gold layer over another metal: 14K GP, 18KGP, 1/20 12K GF,
+ * HGE, RGP, "gold plated", "gold filled", vermeil. The karat in such a mark
+ * describes the layer, so it must never be priced as solid gold.
+ */
+export const PLATED_MARK =
+  /\d\s*kt?\.?\s*(gp|gf|gep|ge|hge|rgp)\b|\b(gp|gf|gep|hge|rgp|kgp)\b|plate|filled|vermeil|bonded|overlay|1\s*\/\s*(5|10|20|40)\b/i;
 
 function normalizeStamp(karat: string | null, stamp: string | null): string | null {
   const map: Record<string, string> = {
@@ -118,10 +128,12 @@ export async function visionRead(
   const parsed = JSON.parse(jsonMatch[0]);
 
   const kinds = ["ring", "chain", "coin", "bracelet", "dental", "other"];
+  const plated =
+    PLATED_MARK.test(String(parsed.karatStamp ?? "")) || PLATED_MARK.test(String(parsed.note ?? ""));
   const read: VisionRead = {
     kindGuess: kinds.includes(parsed.kindGuess) ? parsed.kindGuess : null,
     karatStamp: typeof parsed.karatStamp === "string" ? parsed.karatStamp.slice(0, 24) : null,
-    karat: normalizeStamp(parsed.karat ?? null, parsed.karatStamp ?? null),
+    karat: plated ? null : normalizeStamp(parsed.karat ?? null, parsed.karatStamp ?? null),
     weightHintGrams:
       parsed.weightHintGrams &&
       typeof parsed.weightHintGrams.low === "number" &&
@@ -130,7 +142,8 @@ export async function visionRead(
       parsed.weightHintGrams.high >= parsed.weightHintGrams.low
         ? { low: parsed.weightHintGrams.low, high: parsed.weightHintGrams.high }
         : null,
-    looksGold: Boolean(parsed.looksGold),
+    looksGold: Boolean(parsed.looksGold) && !plated,
+    plated,
     confidence: Math.max(0, Math.min(1, Number(parsed.confidence) || 0)),
     note: typeof parsed.note === "string" ? parsed.note.slice(0, 200) : null,
   };

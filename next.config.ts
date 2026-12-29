@@ -1,6 +1,21 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // The panel is framed by the launcher on our own three sites and nowhere else.
+  async headers() {
+    return [
+      {
+        source: "/panel",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value:
+              "frame-ancestors 'self' https://goldbuyer.io https://www.goldbuyer.io https://goldvsbitcoin.org https://www.goldvsbitcoin.org",
+          },
+        ],
+      },
+    ];
+  },
   // Migration map per docs/BUILD-SPEC.md §3: thin bitcoin-keyword pages 301
   // into /gold-to-bitcoin ("sell gold for bitcoin" = 20 searches/mo; BTC is a
   // differentiator, not an acquisition channel). /blog/* 301s land in M3 when

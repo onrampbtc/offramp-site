@@ -15,6 +15,12 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
   model only reads a stamp from a photo or answers from the guides, and the
   panel says so wherever it does. Nothing is asked for before a number is
   shown. Records stay in Offramp's own database, tagged with site and page.
+
+  Three rules from the Dec 28 review, kept on purpose:
+    - Start blank. No karat is assumed, and a weight is never guessed: with
+      no weight the panel gives a per-gram value, not a total.
+    - A plated or gold-filled mark (14K GP, 1/20 GF) is never priced.
+    - The panel reports numbers. It doesn't call an offer fair or unfair.
 */
 
 export type PanelView = "home" | "value" | "result" | "offer" | "ask" | "contact" | "book" | "save";
@@ -33,7 +39,7 @@ const KINDS = [
 type Step = "value" | "offer" | "ask" | "contact" | "book";
 const STEPS: Record<Step, [string, string]> = {
   value: ["Find out what it's worth", "A photo of the stamp, or karat and weight"],
-  offer: ["Check an offer I got", "See what share of the gold it is"],
+  offer: ["Check an offer I got", "See what share of the gold it comes to"],
   ask: ["Ask a question", "Gold, silver, selling, bitcoin"],
   contact: ["Call or text", "Or send a note with your photos"],
   book: ["Book 15 minutes", "A free call, no requirement to sell"],
@@ -49,7 +55,7 @@ const COPY: Record<Brand, { who: string; title: string; lead: string; order: Ste
   goldbuyer: {
     who: "The company behind Gold Buyer",
     title: "Before you walk in anywhere",
-    lead: "Know what your gold holds, or check whether an offer you already have is fair.",
+    lead: "Know what your gold holds, or see what share of it an offer comes to.",
     order: ["offer", "value", "ask", "contact", "book"],
   },
   goldvsbitcoin: {
@@ -78,6 +84,8 @@ interface Estimate {
 interface Exchange { q: string; a: string; sources: { title: string; url: string }[] }
 
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
+const usd2 = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const perGram = (r: Range) => (r.low.toFixed(2) === r.high.toFixed(2) ? usd2(r.low) : `${usd2(r.low)} to ${usd2(r.high)}`);
 const span = (r: Range) => (Math.round(r.low) === Math.round(r.high) ? usd(r.low) : `${usd(r.low)} to ${usd(r.high)}`);
 const label = (list: readonly (readonly [string, string])[], v: string) => list.find((x) => x[0] === v)?.[1] ?? v;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -126,8 +134,9 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
   const body = useRef<HTMLDivElement>(null);
 
   // the piece being described
-  const [karat, setKarat] = useState("14k");
-  const [kind, setKind] = useState("ring");
+  const [karat, setKarat] = useState("");
+  const [kind, setKind] = useState("");
+  const [plated, setPlated] = useState(false);
   const [grams, setGrams] = useState("");
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoB64, setPhotoB64] = useState<string | null>(null);
@@ -191,7 +200,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
   const estimate = useCallback(
     async (items: Piece[]) => {
       const r = await post<Estimate>(`/api/ask/estimate?brand=${brand}`, {
-        items: items.map(({ kind, karat, grams }) => ({ kind, karat, grams })),
+        items: items.map(({ kind, karat, grams }) => ({ kind, karat, grams: grams ?? 1 })),
         sessionId: session.current ?? undefined,
         brand,
       });
@@ -208,6 +217,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
       return URL.createObjectURL(file);
     });
     setReadNote(null);
+    setPlated(false);
     setReading(true);
     const b64 = await toJpeg(file);
     setPhotoB64(b64);
@@ -216,7 +226,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
       setReadNote("This browser couldn't open that photo. Pick the karat below instead.");
       return;
     }
-    const r = await post<{ read: { kindGuess: string | null; karatStamp: string | null; karat: string | null; looksGold: boolean } }>(
+    const r = await post<{ read: { kindGuess: string | null; karatStamp: string | null; karat: string | null; looksGold: boolean; plated?: boolean } }>(
       "/api/ask/vision",
       { imageBase64: b64, mediaType: "image/jpeg", sessionId: session.current ?? undefined }
     );
@@ -227,6 +237,14 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
       return;
     }
     if (read.kindGuess) setKind(read.kindGuess);
+    if (read.plated) {
+      setPlated(true);
+      setKarat("");
+      setReadNote(
+        `AI read of your photo: ${read.karatStamp ?? "a plated or gold-filled mark"}. That mark means a gold layer over another metal, so this tool won't price it as solid gold. If you read the stamp differently, pick the karat below, or send it to a person.`
+      );
+      return;
+    }
     if (read.karat) setKarat(read.karat);
     setReadNote(
       read.karatStamp || read.karat
@@ -238,8 +256,9 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
   }, []);
 
   const showValue = useCallback(async () => {
+    if (!karat) return setErr("Pick the karat stamped on the piece, or Not sure.");
     const g = parseFloat(grams);
-    const next = [...pieces, { kind, karat, grams: g > 0 && g < 100000 ? g : null, photoB64 }];
+    const next = [...pieces, { kind: kind || "other", karat, grams: g > 0 && g < 100000 ? g : null, photoB64 }];
     setBusy(true);
     setErr(null);
     const data = await estimate(next);
@@ -248,17 +267,20 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setPieces(next);
     setEst(data);
     setGrams("");
+    setKarat("");
+    setKind("");
+    setPlated(false);
     setPhotoUrl(null);
     setPhotoB64(null);
     setReadNote(null);
     setSaved(false);
     setView("result");
-  }, [grams, pieces, kind, karat, photoB64, estimate]);
+  }, [grams, pieces, kind, karat, photoB64, estimate, setView]);
 
   const checkOffer = useCallback(async () => {
     const g = parseFloat(grams);
     const o = parseFloat(offer);
-    if (karat === "not-sure") return setErr("Pick the karat stamped on the piece to check an offer.");
+    if (!karat || karat === "not-sure") return setErr("Pick the karat stamped on the piece to check an offer.");
     if (!(g > 0) || !(o > 0)) return setErr("Enter the weight in grams and the offer in dollars.");
     setBusy(true);
     setErr(null);
@@ -346,6 +368,9 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setOffer("");
     setOfferRes(null);
     setGrams("");
+    setKarat("");
+    setKind("");
+    setPlated(false);
     setPhotoUrl(null);
     setPhotoB64(null);
     setReadNote(null);
@@ -353,7 +378,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setSaved(false);
     setNoteSent(false);
     setView("home");
-  }, []);
+  }, [setView]);
 
   const karatChips = (
     <div className="op-cs" role="group" aria-label="Karat">
@@ -379,7 +404,11 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
       <span>{STEPS[s][1]}</span>
     </button>
   );
-  const unsure = pieces.some((p) => p.karat === "not-sure" || p.grams == null);
+  // Totals cover weighed pieces only; an unweighed piece shows a per-gram value.
+  const weighed = est ? pieces.map((p, i) => ({ p, r: est.items[i] })).filter((x) => x.p.grams != null && x.r) : [];
+  const unweighed = est ? pieces.map((p, i) => ({ p, r: est.items[i] })).filter((x) => x.p.grams == null && x.r) : [];
+  const melt = { low: weighed.reduce((t, x) => t + x.r.melt.low, 0), high: weighed.reduce((t, x) => t + x.r.melt.high, 0) };
+  const unsure = weighed.some((x) => x.p.karat === "not-sure");
   const asOf = est ? new Date(est.spotAsOf).toLocaleDateString("en-US", { month: "short", day: "numeric" }) : "";
 
   return (
@@ -423,9 +452,14 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
             </label>
             {reading && <p className="op-note">Reading your photo…</p>}
             {readNote && <p className="op-note">{readNote}</p>}
+            {plated && (
+              <button type="button" className="op-go op-alt" style={{ marginBottom: 14 }} onClick={() => setView("contact")}>
+                Send it to a person
+              </button>
+            )}
             <p className="op-l" style={{ marginBottom: 0 }}>Karat</p>
             {karatChips}
-            {gramsField("Leave blank if you have no scale")}
+            {gramsField("Leave blank for a per-gram value")}
             <p className="op-l" style={{ marginBottom: 0 }}>What is it?</p>
             <div className="op-cs" role="group" aria-label="Type of piece">
               {KINDS.map(([v, l]) => (
@@ -443,29 +477,49 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
 
         {view === "result" && est && (
           <>
-            <p className="op-k">Gold content today</p>
-            <div className="op-card">
-              <div className="op-n">{span(est.meltTotal)}</div>
-              <div>
-                The gold in {pieces.length === 1 ? "it" : `${pieces.length} pieces`}, at {usd(est.spot)} an ounce ({asOf})
-              </div>
-              <div className="op-bar" aria-hidden="true"><i /></div>
-              <div className="op-scale" aria-hidden="true"><span>0%</span><span>fair offer 80 to 90%</span><span>100%</span></div>
-            </div>
-            <p className="op-p">
-              A fair offer is 80 to 90% of that: <b style={{ color: "var(--ink)" }}>{usd(est.total.low)} to {usd(est.total.high)}</b>.
-              This is an estimate, not an offer. Testing the piece sets the real number.
-              {unsure && " The range is wide because the karat or weight isn't known yet."}
-            </p>
-            {pieces.length > 1 && (
+            {weighed.length > 0 && (
+              <>
+                <p className="op-k">Gold content today</p>
+                <div className="op-card">
+                  <div className="op-n">{span(melt)}</div>
+                  <div>
+                    The gold in {weighed.length === 1 ? "it" : `${weighed.length} weighed pieces`}, at {usd(est.spot)} an ounce ({asOf})
+                  </div>
+                </div>
+                <p className="op-p">
+                  A buyer pays a share of this, because testing, refining and their margin come out of it. At 80% that&apos;s{" "}
+                  <b style={{ color: "var(--ink)" }}>{span({ low: melt.low * 0.8, high: melt.high * 0.8 })}</b>; at 90%,{" "}
+                  <b style={{ color: "var(--ink)" }}>{span({ low: melt.low * 0.9, high: melt.high * 0.9 })}</b>. This is an estimate, not an
+                  offer. Testing the piece sets the real number.
+                  {unsure && " The range is wide because the karat isn't known yet."}
+                </p>
+              </>
+            )}
+            {unweighed.length > 0 && (
+              <>
+                <p className="op-k">{weighed.length > 0 ? "Not weighed yet" : "Gold content today, per gram"}</p>
+                {unweighed.map((x, i) => (
+                  <div className="op-card" key={i}>
+                    <div className="op-n" style={{ fontSize: 28 }}>{perGram(x.r.melt)}</div>
+                    <div>
+                      per gram of {x.p.karat === "not-sure" ? "10K to 18K" : label(KARATS, x.p.karat)} gold, at {usd(est.spot)} an ounce ({asOf})
+                    </div>
+                  </div>
+                ))}
+                <p className="op-p">
+                  Multiply by the weight in grams for the gold content. A kitchen scale is close enough to start. This is an estimate, not an
+                  offer.
+                </p>
+              </>
+            )}
+            {weighed.length > 1 && (
               <ul className="op-rows">
-                {pieces.map((p, i) => (
+                {weighed.map((x, i) => (
                   <li key={i}>
                     <span>
-                      {label(KARATS, p.karat)} {label(KINDS, p.kind).toLowerCase()}
-                      {p.grams ? `, ${p.grams} g` : ", typical weight"}
+                      {label(KARATS, x.p.karat)} {label(KINDS, x.p.kind).toLowerCase()}, {x.p.grams} g
                     </span>
-                    <b>{span(est.items[i].melt)}</b>
+                    <b>{span(x.r.melt)}</b>
                   </li>
                 ))}
               </ul>
@@ -481,8 +535,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
 
         {view === "offer" && (
           <>
-            <h1 className="op-t">Is the offer fair?</h1>
-            <p className="op-p">Enter what the buyer weighed and what they offered.</p>
+            <h1 className="op-t">Check an offer</h1>
+            <p className="op-p">Enter what the buyer weighed and what they offered, after any fees.</p>
             <p className="op-l" style={{ marginBottom: 0 }}>Karat</p>
             {karatChips}
             {gramsField("")}
@@ -496,9 +550,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
             {offerRes && (
               <div className="op-card" style={{ marginTop: 18 }}>
                 <p className="op-k">Share of the gold content</p>
-                <div className={`op-n ${offerRes.pct >= 80 ? "op-ok" : offerRes.pct >= 60 ? "op-warn" : "op-bad"}`}>{offerRes.pct}%</div>
+                <div className="op-n">{offerRes.pct}%</div>
                 <div className="op-bar" aria-hidden="true">
-                  <i />
                   <em style={{ left: `calc(${Math.min(100, offerRes.pct)}% - 1.5px)` }} />
                 </div>
                 <p className="op-s" style={{ color: "var(--ink)" }}>
@@ -506,10 +559,9 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                   {offerRes.pct > 100
                     ? "The offer is above that, so recheck the weight and karat. The piece may also carry value beyond its gold."
                     : offerRes.pct >= 80
-                      ? "That's a strong offer for a small lot."
-                      : offerRes.pct >= 60
-                        ? "Ask whether they can do better, and get a second quote."
-                        : "That's low. Get another quote before you say yes."}
+                      ? "That's most of the metal's value. A buyer keeps a margin for testing and refining."
+                      : "A second quote is the easiest check. Ask each buyer what share of melt they pay."}{" "}
+                  This says nothing about whether the piece is genuine.
                 </p>
               </div>
             )}
