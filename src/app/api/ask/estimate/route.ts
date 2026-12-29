@@ -4,6 +4,7 @@ import {
   getSpot,
   isValidKarat,
   isValidKind,
+  normalizeBrand,
   type AskItemInput,
 } from "@/lib/ask";
 import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
@@ -14,8 +15,6 @@ import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
 // Every number returned is provisional — the recorded assay sets the price.
 
 export const dynamic = "force-dynamic";
-
-const ALLOWED_BRANDS = ["offramp", "goldbuyer", "goldvsbitcoin"] as const;
 
 interface EstimateBody {
   items?: unknown;
@@ -72,11 +71,16 @@ export async function POST(request: Request) {
       gramsAssumed: item.grams == null ? { low: r.gramsLow, high: r.gramsHigh } : null,
       low: Math.round(r.low * 100) / 100,
       high: Math.round(r.high * 100) / 100,
+      melt: { low: Math.round(r.meltLow * 100) / 100, high: Math.round(r.meltHigh * 100) / 100 },
     };
   });
   const total = {
     low: Math.round(ranges.reduce((s, r) => s + r.low, 0) * 100) / 100,
     high: Math.round(ranges.reduce((s, r) => s + r.high, 0) * 100) / 100,
+  };
+  const meltTotal = {
+    low: Math.round(ranges.reduce((s, r) => s + r.melt.low, 0) * 100) / 100,
+    high: Math.round(ranges.reduce((s, r) => s + r.melt.high, 0) * 100) / 100,
   };
 
   // Session bookkeeping (source_property from ?brand= or body.brand).
@@ -85,9 +89,7 @@ export async function POST(request: Request) {
     const brandParam =
       new URL(request.url).searchParams.get("brand") ??
       (typeof body.brand === "string" ? body.brand : null);
-    const sourceProperty = ALLOWED_BRANDS.includes(brandParam as (typeof ALLOWED_BRANDS)[number])
-      ? (brandParam as string)
-      : "offramp";
+    const sourceProperty = normalizeBrand(brandParam);
     const created = await insertRow("assistant_sessions", {
       source_property: sourceProperty,
       referrer: request.headers.get("referer"),
@@ -105,6 +107,7 @@ export async function POST(request: Request) {
     spotSource: source,
     items: ranges,
     total,
+    meltTotal,
     disclaimer:
       "Provisional — your final price comes from the recorded assay.",
   });

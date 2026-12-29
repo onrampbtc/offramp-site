@@ -4,6 +4,7 @@ import {
   getSpot,
   isValidKarat,
   isValidKind,
+  normalizeBrand,
   type AskItemInput,
 } from "@/lib/ask";
 import { insertRow, updateRows, isSupabaseConfigured } from "@/lib/supabase";
@@ -16,8 +17,6 @@ import { clientIp, emailSpamReason, honeypotTripped, makeLimiter, str } from "@/
 
 export const dynamic = "force-dynamic";
 
-const ALLOWED_BRANDS = ["offramp", "goldbuyer", "goldvsbitcoin"] as const;
-
 // Per-IP rate limit keyed on the platform-set client IP (not spoofable XFF).
 const rateLimited = makeLimiter(5);
 
@@ -28,6 +27,7 @@ interface LeadBody {
   items?: unknown;
   zip?: unknown;
   brand?: unknown;
+  page?: unknown;
 }
 
 export async function POST(request: Request) {
@@ -76,10 +76,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ success: true, skipped: true });
   }
 
-  const brand = typeof body.brand === "string" ? body.brand : null;
-  const sourceProperty = ALLOWED_BRANDS.includes(brand as (typeof ALLOWED_BRANDS)[number])
-    ? (brand as string)
-    : "offramp";
+  const sourceProperty = normalizeBrand(body.brand);
+  // The page the visitor was on when they saved (path only, set by the panel).
+  const page = str(body.page, 120) || null;
 
   const lead = await insertRow("leads", {
     email,
@@ -87,7 +86,7 @@ export async function POST(request: Request) {
     consent_at: consentMarketing ? new Date().toISOString() : null,
     source_property: sourceProperty,
     zip: str(body.zip, 10) || null,
-    persona_hints: { intake: "ask-lead", received_at: receivedAt, status: "new", spam, items: items.length },
+    persona_hints: { intake: "ask-lead", received_at: receivedAt, status: "new", spam, items: items.length, page },
   });
   if (!lead.ok || !lead.data || lead.data.length === 0) {
     console.error("Ask lead insert failed:", lead.status);

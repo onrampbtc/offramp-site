@@ -9,6 +9,7 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Analytics } from "@vercel/analytics/next";
 import { PriceSeedProvider } from "@/components/PriceSeedProvider";
 import { getPriceSeed } from "@/lib/price-seed";
+import { PanelLauncher } from "@/components/PanelLauncher";
 
 const cormorant = Source_Serif_4({
   variable: "--font-cormorant",
@@ -103,6 +104,7 @@ export default async function RootLayout({
           <main className="min-h-screen">{children}</main>
           <Footer />
         </PriceSeedProvider>
+        <PanelLauncher />
         <Analytics />
         </body>
     </html>

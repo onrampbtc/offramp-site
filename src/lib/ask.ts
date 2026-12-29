@@ -45,9 +45,22 @@ export interface AskItemInput {
   grams?: number | null;
 }
 
+/** Sites the panel runs on. "gvb" is the old short tag for goldvsbitcoin. */
+export const BRANDS = ["offramp", "goldbuyer", "goldvsbitcoin"] as const;
+export type Brand = (typeof BRANDS)[number];
+
+export function normalizeBrand(v: unknown): Brand {
+  const b = typeof v === "string" ? v.trim().toLowerCase() : "";
+  if (b === "gvb") return "goldvsbitcoin";
+  return (BRANDS as readonly string[]).includes(b) ? (b as Brand) : "offramp";
+}
+
 export interface AskItemRange {
   low: number;
   high: number;
+  /** value of the gold content itself, before any buyer's margin */
+  meltLow: number;
+  meltHigh: number;
   /** grams actually used for the math (typical band when not sure) */
   gramsLow: number;
   gramsHigh: number;
@@ -69,6 +82,8 @@ export function estimateItem(item: AskItemInput, spotUsdOz: number): AskItemRang
   return {
     low: perGramPure * purityLow * gramsLow * PAYOUT_LOW,
     high: perGramPure * purityHigh * gramsHigh * PAYOUT_HIGH,
+    meltLow: perGramPure * purityLow * gramsLow,
+    meltHigh: perGramPure * purityHigh * gramsHigh,
     gramsLow,
     gramsHigh,
   };

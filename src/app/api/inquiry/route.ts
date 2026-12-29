@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { recordIntake } from "@/lib/notify";
+import { normalizeBrand } from "@/lib/ask";
 import { isSupabaseConfigured, signObjectUrl, uploadObject } from "@/lib/supabase";
 import {
   clientIp,
@@ -88,6 +89,7 @@ export async function POST(request: Request) {
     },
     {
       spam,
+      sourceProperty: normalizeBrand(body.brand),
       zip: zip || null,
       firstName: name.split(" ")[0] || undefined,
       links,

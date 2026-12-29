@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { textAnswer, isLlmConfigured, type ContextChunk } from "@/lib/ask/llm";
 import { normalizeQuestion } from "@/lib/ask/normalize";
+import { normalizeBrand } from "@/lib/ask";
 import { insertRow, selectRows, rpc, isSupabaseConfigured } from "@/lib/supabase";
 
 /*
@@ -18,14 +19,13 @@ export const dynamic = "force-dynamic";
 const MAX_QUESTION_CHARS = 400;
 const RATE_LIMIT = 20; // per IP per hour
 const RATE_WINDOW_MS = 60 * 60 * 1000;
-const ALLOWED_BRANDS = ["offramp", "goldbuyer", "goldvsbitcoin"] as const;
 
 // Haiku-tier pricing for cost bookkeeping (USD per million tokens).
 const USD_PER_M_INPUT = 1;
 const USD_PER_M_OUTPUT = 5;
 
 const REFUSAL =
-  "Our published guides don't cover that yet, so I won't guess. The free consultation is a person who can — book one at /consult and we'll get you a straight answer.";
+  "Our published guides don't cover that yet, so I won't guess. For a price, use the value step. For anything else, the free consult is a person who can answer.";
 
 // ── simple in-memory rate limit (per server instance) ─────────────────────
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -97,9 +97,7 @@ async function ensureSession(
   brand: string | null
 ): Promise<string | null> {
   if (sessionId) return sessionId;
-  const sourceProperty = ALLOWED_BRANDS.includes(brand as (typeof ALLOWED_BRANDS)[number])
-    ? (brand as string)
-    : "offramp";
+  const sourceProperty = normalizeBrand(brand);
   const created = await insertRow("assistant_sessions", {
     source_property: sourceProperty,
     referrer: request.headers.get("referer"),
