@@ -1,10 +1,10 @@
 # 06 · Monthly · What your gold is worth
 
-- **Sent:** the first daily run of each calendar month (Austin time), to people who turned on the monthly summary. The month they opt in is skipped, so the first one covers a real month.
+- **Sent:** the first daily run of each calendar month (Austin time), to people who turned on the monthly summary. The month they opt in (or turn it back on) is skipped, so the first one covers a real month.
 - **Single action:** see each piece in your ledger.
 - **Built in code:** `buildValueEmail({ kind: "monthly" })` in `src/lib/ledger-updates.ts` produces the subject, text and HTML from real ledger data. The copy there matches the recommended version below.
 - **Merge fields (all computed in code from `src/lib/ask.ts`):** `{{month}}`, `{{total}}`, `{{then_day}}`, `{{then_total}}`, `{{change}}`, `{{pct}}`, one line per piece (`{{name}}`, `{{karat}}`, `{{grams}}`, `{{content}}`), `{{not_counted}}`, `{{gold_price}}`, `{{price_day}}`, `{{then_gold_price}}`, `{{ledger_url}}`, `{{unsubscribe_url}}`.
-- **Status:** dormant. Sends only with `RESEND_API_KEY` and `LEDGER_UPDATES_SEND=1`.
+- **Status:** dormant. Sends only with `RESEND_API_KEY`, `CRON_SECRET` and `LEDGER_UPDATES_SEND=1`.
 
 ## Brief (Ogilvy seven)
 

@@ -167,7 +167,8 @@ function PieceCard({ p, actions }: { p: Piece; actions: Actions }) {
           className="lg-note"
           onSubmit={(e) => {
             e.preventDefault();
-            if (quick.trim()) void run(() => actions.edit(p.id, { grams: quick }));
+            if (!quick.trim()) return setErr("Enter the weight in grams, for example 6.2.");
+            void run(() => actions.edit(p.id, { grams: quick }));
           }}
         >
           <b>Add the weight to see a total.</b> Until then this piece shows a per-gram value only. We never guess
@@ -183,7 +184,7 @@ function PieceCard({ p, actions }: { p: Piece; actions: Actions }) {
                 onChange={(e) => setQuick(e.target.value)}
               />
             </label>
-            <button className="lg-go" type="submit" disabled={busy || !quick.trim()}>
+            <button className="lg-go" type="submit" disabled={busy}>
               Save weight
             </button>
           </div>

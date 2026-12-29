@@ -4,11 +4,17 @@
 //   move     "Email me when my gold's value moves 5% or more"
 //   monthly  the monthly "what your gold is worth" summary
 //
-// DORMANT BY DEFAULT. Nothing is sent unless BOTH are true:
+// DORMANT BY DEFAULT. Nothing is sent unless ALL of these are true:
 //   1. RESEND_API_KEY is set (sendEmail in src/lib/notify.ts is a no-op without it)
 //   2. LEDGER_UPDATES_SEND=1
-// Until then the daily step only counts who would be due and changes nothing.
-// State moves forward only after sendEmail reports a real send.
+//   3. CRON_SECRET is set, so only the scheduler can start a run
+//   4. there is a key to sign unsubscribe links with
+// Until then the daily step only counts who would be due. The one thing it
+// may write while dormant is a missing 5% baseline (see runValueUpdates).
+//
+// Sending is "at most once": the person's row is re-read and checkpointed
+// before each send, and the email goes only if that write landed. A crash or
+// a failed send after the checkpoint means a missed email, never a second one.
 //
 // Every dollar figure comes from src/lib/ledger.ts, which calls estimateItem()
 // in src/lib/ask.ts. The emails report numbers. They never forecast a price
@@ -17,8 +23,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { emailSpamReason } from "@/lib/intake";
 import { isResendConfigured, ownerInbox, sendEmail } from "@/lib/notify";
+import { authUserEmail } from "@/lib/supabase";
 import {
   contentAt,
+  getLedgerRowById,
   ledgerRowsWithUpdates,
   ledgerSpot,
   patchUpdates,
@@ -28,6 +36,7 @@ import {
   totalOf,
   valuePiece,
   type LedgerRow,
+  type LedgerUpdates,
   type PieceInput,
   type SpotDay,
   type ValuedPiece,
@@ -38,17 +47,37 @@ const ADDRESS = "500 W 2nd St Ste 1900, Austin, TX 78701";
 export const MOVE_THRESHOLD = 0.05;
 const TZ = "America/Chicago";
 
+/** Emails sent per run, at most. The rest wait for the next run. */
+export const SEND_CAP = 200;
+
+function linkKey(): string {
+  // || on purpose: an empty LEDGER_LINK_SECRET falls through to the service key.
+  return (process.env.LEDGER_LINK_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
+}
+
+/**
+ * True only when a run is allowed to send. Besides the email key and the
+ * explicit switch, it needs CRON_SECRET (without it the scheduled route can
+ * be started by anyone who copies the cron user agent) and a signing key
+ * (without it every unsubscribe link in the email would be dead).
+ */
 export function updatesLive(): boolean {
-  return isResendConfigured() && process.env.LEDGER_UPDATES_SEND === "1";
+  return (
+    isResendConfigured() &&
+    process.env.LEDGER_UPDATES_SEND === "1" &&
+    Boolean(process.env.CRON_SECRET?.trim()) &&
+    Boolean(linkKey())
+  );
 }
 
 // ── unsubscribe link ──────────────────────────────────────────────────────
 
-function linkKey(): string {
-  return process.env.LEDGER_LINK_SECRET ?? process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
-}
-
-/** Signs a ledger row id, so the unsubscribe link works without signing in. */
+/**
+ * Signs a ledger row id, so the unsubscribe link works without signing in.
+ * Known limit, left as is: the signature does not change when a person
+ * turns updates back on, so an old or forwarded link can turn them off
+ * again. Turning off is all it can do. Rotating it needs a per-row counter.
+ */
 export function unsubToken(rowId: string): string {
   return createHmac("sha256", linkKey()).update(`ledger-unsubscribe:${rowId}`).digest("hex").slice(0, 40);
 }
@@ -242,9 +271,11 @@ export interface DueUpdate {
 }
 
 export interface DueSummary {
-  /** ledger rows with at least one option on */
+  /** people with at least one option on */
   optedIn: number;
   due: DueUpdate[];
+  /** the 5% switch is on but no baseline price was stored yet */
+  needBaseline: LedgerRow[];
   skipped: Record<string, number>;
   spot: number | null;
   spotAsOf: string | null;
@@ -286,10 +317,11 @@ export async function dueFor(row: LedgerRow, ctx: DueContext): Promise<DueUpdate
   const { now, spot, spotAsOf, monthAgo } = ctx;
   if (u.unsubscribed_at) return "unsubscribed";
 
+  // The later of "turned on" and "last sent": turning the option off and on
+  // again starts the wait over, so it never triggers a summary the same month.
+  const monthlyFrom = [u.monthly_since, u.last_monthly_at].filter((x): x is string => Boolean(x)).sort().pop();
   const monthlyDue =
-    u.monthly &&
-    monthAgo !== null &&
-    monthKey(now.toISOString()) > monthKey(u.last_monthly_at ?? u.monthly_since ?? now.toISOString());
+    u.monthly && monthAgo !== null && monthKey(now.toISOString()) > monthKey(monthlyFrom ?? now.toISOString());
   const moved = u.move5 && u.baseline_spot ? Math.abs(spot / u.baseline_spot - 1) >= MOVE_THRESHOLD : false;
   const recentlyAlerted = u.last_alert_at ? now.getTime() - Date.parse(u.last_alert_at) < 20 * 3600 * 1000 : false;
   if (!monthlyDue && !(moved && !recentlyAlerted)) return "not-due";
@@ -313,28 +345,41 @@ export async function dueFor(row: LedgerRow, ctx: DueContext): Promise<DueUpdate
 /**
  * Select everyone who is due an email right now. Reads only. Left out before
  * the per-person check: reserved or disposable addresses (the same tagging
- * the site uses for spam). Nothing is due while the gold price is stale.
+ * the site uses for spam). Nothing is due without a fresh stored gold price.
+ * People come back in ledger row id order, one row per person.
  */
 export async function selectDue(now: Date = new Date()): Promise<DueSummary> {
   const skipped: Record<string, number> = {};
   const skip = (why: string) => void (skipped[why] = (skipped[why] ?? 0) + 1);
+  const none = (why: string, optedIn: number): DueSummary => ({
+    optedIn,
+    due: [],
+    needBaseline: [],
+    skipped: { [why]: Math.max(optedIn, 1) },
+    spot: null,
+    spotAsOf: null,
+  });
 
   const rows = await ledgerRowsWithUpdates();
+  if (!rows) return none("could-not-read-ledger-rows", 0);
   const { spot, asOf, stale } = await ledgerSpot();
-  if (stale) return { optedIn: rows.length, due: [], skipped: { "price-stale": rows.length }, spot: null, spotAsOf: null };
+  if (stale) return none("no-fresh-stored-gold-price", rows.length);
 
   const days = await spotHistory();
   const monthAgo = spotOnOrBefore(days, new Date(now.getTime() - 30 * 86400000).toISOString()) ?? days[0] ?? null;
   const ctx: DueContext = { now, spot, spotAsOf: asOf, monthAgo };
   const due: DueUpdate[] = [];
+  const needBaseline: LedgerRow[] = [];
 
   for (const row of rows) {
     if (emailSpamReason(row.email)) { skip("reserved-or-disposable-address"); continue; }
+    const u = row.hints.updates;
+    if (u.move5 && !u.baseline_spot && !u.unsubscribed_at) needBaseline.push(row);
     const d = await dueFor(row, ctx);
     if (typeof d === "string") skip(d);
     else due.push(d);
   }
-  return { optedIn: rows.length, due, skipped, spot, spotAsOf: asOf };
+  return { optedIn: rows.length, due, needBaseline, skipped, spot, spotAsOf: asOf };
 }
 
 export interface RunResult {
@@ -342,15 +387,46 @@ export interface RunResult {
   optedIn: number;
   due: { move: number; monthly: number };
   sent: { move: number; monthly: number };
+  /** checkpointed, then the send failed: missed on purpose, not retried */
   failed: number;
+  /** due, but over this run's cap of SEND_CAP: picked up by the next run */
+  leftForNextRun: number;
+  /** 5% baselines that were missing and are now set to today's price */
+  baselinesSet: number;
   skipped: Record<string, number>;
   spot: number | null;
 }
 
+/** The option this email belongs to is still on, as the row stands right now. */
+const stillWants = (u: LedgerUpdates, kind: UpdateKind) =>
+  !u.unsubscribed_at && (kind === "monthly" ? u.monthly : u.move5);
+
+/** Nothing has been sent or re-based since this person was selected. */
+const untouchedSince = (now: LedgerUpdates, then: LedgerUpdates) =>
+  now.last_alert_at === then.last_alert_at &&
+  now.last_monthly_at === then.last_monthly_at &&
+  now.baseline_spot === then.baseline_spot;
+
 /**
- * The daily step. Selects who is due; sends only when updatesLive(). A send
- * that does not go out leaves the person's state untouched, so they are
- * picked up again on the next run.
+ * The daily step. Selects who is due; sends only when updatesLive().
+ *
+ * For each person due, in row id order, up to SEND_CAP per run:
+ *   1. read their row again. Skip if the option is now off, they
+ *      unsubscribed, the address on the row changed, or another run got
+ *      there first.
+ *   2. check the address against the one they sign in with today. Skip if
+ *      it differs (they changed email and have not opened the ledger since).
+ *   3. write the checkpoint (last sent, new baseline) with the same checks
+ *      applied to the row as it is at that moment.
+ *   4. only if that write landed, send.
+ * So two runs at once, a crash, or a failed write cannot produce a second
+ * email. The cost is that a send failing after step 3 is a missed email.
+ * The check in step 3 is read-then-write, not one statement: see mutateHints
+ * in src/lib/ledger.ts for what would close that last gap.
+ *
+ * A missing 5% baseline (the switch was turned on while there was no fresh
+ * price) is set to today's stored price on the first run that has one. That
+ * is the only write this step makes while dormant.
  */
 export async function runValueUpdates(now: Date = new Date()): Promise<RunResult> {
   const live = updatesLive();
@@ -361,31 +437,72 @@ export async function runValueUpdates(now: Date = new Date()): Promise<RunResult
     due: { move: 0, monthly: 0 },
     sent: { move: 0, monthly: 0 },
     failed: 0,
+    leftForNextRun: 0,
+    baselinesSet: 0,
     skipped: sel.skipped,
     spot: sel.spot,
   };
+  const skip = (why: string) => void (result.skipped[why] = (result.skipped[why] ?? 0) + 1);
+  const at = now.toISOString();
 
+  if (sel.spot) {
+    for (const row of sel.needBaseline) {
+      const set = await patchUpdates(
+        row.id,
+        { baseline_spot: sel.spot, baseline_at: at },
+        (u) => u.move5 && !u.baseline_spot && !u.unsubscribed_at
+      );
+      if (!set) continue;
+      result.baselinesSet++;
+      // keep the snapshot in step, so this is not mistaken for another run's work below
+      row.hints.updates.baseline_spot = sel.spot;
+      row.hints.updates.baseline_at = at;
+    }
+  }
+
+  let attempts = 0;
   for (const d of sel.due) {
     result.due[d.kind]++;
     if (!live) continue;
-    const link = unsubscribeUrl(d.row.id);
+    if (attempts >= SEND_CAP) { result.leftForNextRun++; continue; }
+    attempts++;
+
+    const fresh = await getLedgerRowById(d.row.id);
+    if (
+      !fresh ||
+      !fresh.email ||
+      fresh.email !== d.row.email ||
+      !stillWants(fresh.hints.updates, d.kind) ||
+      !untouchedSince(fresh.hints.updates, d.row.hints.updates)
+    ) {
+      skip("changed-since-selected");
+      continue;
+    }
+    if ((await authUserEmail(fresh.userId)) !== fresh.email) { skip("sign-in-address-differs"); continue; }
+
+    const marked = await patchUpdates(
+      fresh.id,
+      {
+        // they are being told today's value, so the next 5% is measured from here
+        baseline_spot: d.spotNow,
+        baseline_at: at,
+        ...(d.kind === "monthly" ? { last_monthly_at: at } : { last_alert_at: at }),
+      },
+      (u) => stillWants(u, d.kind) && untouchedSince(u, d.row.hints.updates)
+    );
+    if (!marked) { skip("checkpoint-not-written"); continue; }
+
+    const link = unsubscribeUrl(fresh.id);
     const ok = await sendEmail({
-      to: [d.row.email],
+      to: [fresh.email],
       subject: d.email.subject,
       text: d.email.text,
       html: d.email.html,
       replyTo: ownerInbox()[0],
       headers: { "List-Unsubscribe": `<${link}>`, "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" },
     });
-    if (!ok) { result.failed++; continue; }
-    result.sent[d.kind]++;
-    const at = now.toISOString();
-    await patchUpdates(d.row, {
-      // told them today's value either way, so the next 5% is measured from here
-      baseline_spot: d.spotNow,
-      baseline_at: at,
-      ...(d.kind === "monthly" ? { last_monthly_at: at } : { last_alert_at: at }),
-    });
+    if (ok) result.sent[d.kind]++;
+    else result.failed++;
   }
   return result;
 }

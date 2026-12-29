@@ -55,12 +55,14 @@ export function toLedgerKarat(v: unknown): LedgerKarat {
 }
 
 /**
- * A name that carries a plated or gold-filled mark (14K GP, 1/20 GF, HGE,
- * "gold filled", vermeil). Narrower than PLATED_MARK in src/lib/ask/llm.ts,
- * which reads stamps: names are free text, and "nameplate" is a real piece.
+ * A name that carries a plated or gold-filled mark: 14K GP, HGE, "gold
+ * filled", "plated", vermeil, or a fraction with a karat as in "1/20 12K".
+ * Narrower than PLATED_MARK in src/lib/ask/llm.ts, which reads stamps: names
+ * are free text. "Nameplate" is a real piece, and a fraction on its own is a
+ * coin size ("1/10 oz Gold Eagle"), so neither marks a piece as plated.
  */
 const PLATED_NAME =
-  /\b\d{1,2}\s*kt?\.?\s*(gp|gf|gep|ge|hge|rgp)\b|\b(gp|gf|gep|hge|rgp|kgp)\b|\bplated\b|gold[\s-]?filled|\bvermeil\b|\brolled gold\b|\b1\s*\/\s*(5|10|20|40)\b/i;
+  /\b\d{1,2}\s*kt?\.?\s*(gp|gf|gep|ge|hge|rgp)\b|\b(gp|gf|gep|hge|rgp|kgp)\b|\bplated\b|gold[\s-]?filled|\bvermeil\b|\brolled gold\b|\b1\s*\/\s*(5|10|20|40)\s*\d{1,2}\s*kt?\b/i;
 
 export function nameIsPlated(name: string | null | undefined): boolean {
   return Boolean(name && PLATED_NAME.test(name));
@@ -80,8 +82,16 @@ export function cleanName(v: unknown): string {
 export function cleanGrams(v: unknown): number | null {
   const n = typeof v === "number" ? v : typeof v === "string" && v.trim() !== "" ? Number(v) : NaN;
   if (!isFinite(n) || n <= 0 || n >= 100000) return null;
-  return Math.round(n * 100) / 100;
+  const rounded = Math.round(n * 100) / 100;
+  return rounded > 0 ? rounded : null; // 0.001 g is not a weight
 }
+
+/** True when a weight was typed (as opposed to left blank). */
+const gramsGiven = (v: unknown) => !(v === undefined || v === null || (typeof v === "string" && v.trim() === ""));
+
+/** A ledger holds this many pieces; reads stop here, so adds and claims do too. */
+export const MAX_PIECES = 200;
+const FULL = `A ledger holds up to ${MAX_PIECES} pieces. Remove one to make room.`;
 
 // ── valuation (pure) ──────────────────────────────────────────────────────
 
@@ -230,16 +240,25 @@ export function totalHistory(pieces: PieceInput[], days: SpotDay[]): { d: string
 // ── gold price ────────────────────────────────────────────────────────────
 
 export interface LedgerSpot {
+  /** the stored gold price, or 0 when there is none to use */
   spot: number;
   asOf: string;
-  /** true when there is no price, or the newest one is over 72 hours old */
+  /** true when no stored price is usable, or the newest one is over 72 hours old */
   stale: boolean;
 }
 
+/**
+ * The gold price the ledger values with: the newest row of spot_prices, and
+ * only that. getSpot() falls back to a live quote when the table can't be
+ * read; a ledger total, an alert baseline and an email amount must not rest
+ * on a number that was never recorded, so that fallback counts as "no price".
+ */
 export async function ledgerSpot(): Promise<LedgerSpot> {
-  const { spot, asOf } = await getSpot();
-  const stale = !spot || Date.now() - Date.parse(asOf) > STALE_AFTER_MS;
-  return { spot, asOf, stale };
+  const { spot, asOf, source } = await getSpot();
+  const at = Date.parse(asOf);
+  const stored = source === "supabase" && isFinite(spot) && spot > 0 && isFinite(at);
+  if (!stored) return { spot: 0, asOf, stale: true };
+  return { spot, asOf, stale: Date.now() - at > STALE_AFTER_MS };
 }
 
 /** Daily gold price record (spot_prices), oldest first, one row per UTC day. */
@@ -343,9 +362,17 @@ function toRow(raw: Record<string, unknown>): LedgerRow {
 
 const LEDGER_ROW = "persona_hints->>intake=eq.ledger&select=id,email,user_id,persona_hints";
 
-export async function getLedgerRow(userId: string): Promise<LedgerRow | null> {
+/**
+ * One person, one ledger row. Nothing in the database enforces that until
+ * supabase/migrations/0007_ledger_unique.sql is run, so every read picks the
+ * same row (lowest id) and a failed read is never taken for "no row".
+ */
+export type RowLookup = { ok: true; row: LedgerRow | null } | { ok: false };
+
+export async function findLedgerRow(userId: string): Promise<RowLookup> {
   const res = await selectRows("leads", `user_id=eq.${userId}&${LEDGER_ROW}&order=id.asc&limit=1`);
-  return res.ok && res.data?.[0] ? toRow(res.data[0]) : null;
+  if (!res.ok || !res.data) return { ok: false };
+  return { ok: true, row: res.data[0] ? toRow(res.data[0]) : null };
 }
 
 export async function getLedgerRowById(id: string): Promise<LedgerRow | null> {
@@ -354,19 +381,93 @@ export async function getLedgerRowById(id: string): Promise<LedgerRow | null> {
   return res.ok && res.data?.[0] ? toRow(res.data[0]) : null;
 }
 
-/** Every ledger row with an update option on (the cron step's starting list). */
-export async function ledgerRowsWithUpdates(): Promise<LedgerRow[]> {
-  const res = await selectRows(
-    "leads",
-    `${LEDGER_ROW}&user_id=not.is.null&or=(persona_hints->updates->>move5.eq.true,persona_hints->updates->>monthly.eq.true)&limit=1000`
-  );
+/** Every ledger row a person has (more than one only if a duplicate slipped in). */
+export async function ledgerRowsOf(userId: string): Promise<LedgerRow[]> {
+  const res = await selectRows("leads", `user_id=eq.${userId}&${LEDGER_ROW}&order=id.asc&limit=20`);
   return (res.data ?? []).map(toRow);
 }
 
-/** The person's ledger row, created on first use. */
+/**
+ * Ledger rows with an update option on: the daily step's starting list. One
+ * row per person, in id order, read a page at a time so nobody past the
+ * first thousand is left out. Null when a read fails.
+ */
+export async function ledgerRowsWithUpdates(): Promise<LedgerRow[] | null> {
+  const PAGE = 1000;
+  const seen = new Set<string>();
+  const out: LedgerRow[] = [];
+  for (let page = 0; page < 50; page++) {
+    const res = await selectRows(
+      "leads",
+      `${LEDGER_ROW}&user_id=not.is.null&or=(persona_hints->updates->>move5.eq.true,persona_hints->updates->>monthly.eq.true)&order=id.asc&limit=${PAGE}&offset=${page * PAGE}`
+    );
+    if (!res.ok || !res.data) return null;
+    for (const raw of res.data) {
+      const row = toRow(raw);
+      if (seen.has(row.userId)) continue;
+      seen.add(row.userId);
+      out.push(row);
+    }
+    if (res.data.length < PAGE) break;
+  }
+  return out;
+}
+
+/**
+ * Change part of a ledger row's stored JSON. The row is read immediately
+ * before the write and only the given change is applied to that fresh copy,
+ * so a snapshot taken earlier (by the daily step, or by a slow request) can
+ * no longer put back a subscription the person has turned off or drop a
+ * rename made in between. Return false from `change` to leave the row alone.
+ *
+ * This narrows the window to the gap between this read and this write. It
+ * does not close it: that takes one statement in the database (a function
+ * that sets single JSON fields), which is the follow-up to migration 0007.
+ */
+async function mutateHints(
+  rowId: string,
+  change: (h: LedgerHints) => boolean | void,
+  extra?: (h: LedgerHints) => Record<string, unknown>
+): Promise<LedgerRow | null> {
+  const fresh = await getLedgerRowById(rowId);
+  if (!fresh) return null;
+  if (change(fresh.hints) === false) return null;
+  const res = await updateRows("leads", `id=eq.${fresh.id}&user_id=eq.${fresh.userId}`, {
+    persona_hints: fresh.hints,
+    ...(extra ? extra(fresh.hints) : {}),
+  });
+  return res.ok && res.data && res.data.length > 0 ? fresh : null;
+}
+
+const consent = (h: LedgerHints) => ({ consent_marketing: h.updates.move5 || h.updates.monthly });
+
+/**
+ * The person's ledger row, created on first use.
+ *
+ * Also keeps the row's address in step with the one the person signs in
+ * with. If they changed their email, the new one is stored and both update
+ * options are turned off: emails that name their pieces and values must not
+ * keep going to the old mailbox, and the new one has not asked for them.
+ */
 export async function ensureLedgerRow(user: AuthUser): Promise<{ row: LedgerRow; created: boolean } | null> {
-  const existing = await getLedgerRow(user.id);
-  if (existing) return { row: existing, created: false };
+  const found = await findLedgerRow(user.id);
+  if (!found.ok) return null; // a failed read is not "no row": never insert on it
+
+  if (found.row) {
+    if (found.row.email === user.email) return { row: found.row, created: false };
+    const moved = await mutateHints(
+      found.row.id,
+      (h) => {
+        h.updates.move5 = false;
+        h.updates.monthly = false;
+        h.updates.changed_at = new Date().toISOString();
+      },
+      () => ({ email: user.email, consent_marketing: false })
+    );
+    if (!moved) return null;
+    return { row: { ...moved, email: user.email }, created: false };
+  }
+
   const hints = readHints({ created_at: new Date().toISOString() });
   const ins = await insertRow("leads", {
     email: user.email,
@@ -376,15 +477,16 @@ export async function ensureLedgerRow(user: AuthUser): Promise<{ row: LedgerRow;
     persona_hints: hints,
   });
   if (!ins.ok || !ins.data?.[0]) return null;
-  return { row: toRow(ins.data[0]), created: true };
-}
+  const mine = toRow(ins.data[0]);
 
-async function saveHints(row: LedgerRow, extra: Record<string, unknown> = {}): Promise<boolean> {
-  const res = await updateRows("leads", `id=eq.${row.id}&user_id=eq.${row.userId}`, {
-    persona_hints: row.hints,
-    ...extra,
-  });
-  return res.ok;
+  // Two first visits at once can both get here. Both then read again, agree
+  // on the lowest id, and the other one removes the row it just made.
+  const again = await findLedgerRow(user.id);
+  if (again.ok && again.row && again.row.id !== mine.id) {
+    await deleteRows("leads", `id=eq.${mine.id}&user_id=eq.${user.id}`);
+    return { row: again.row, created: false };
+  }
+  return { row: mine, created: true };
 }
 
 // ── pieces ────────────────────────────────────────────────────────────────
@@ -411,10 +513,16 @@ function toPiece(raw: Record<string, unknown>, names: Record<string, string>): P
 export async function piecesFor(userId: string, names: Record<string, string>): Promise<PieceInput[] | null> {
   const res = await selectRows(
     "lead_items",
-    `user_id=eq.${userId}&select=${ITEM_COLS}&order=created_at.desc&limit=200`
+    `user_id=eq.${userId}&select=${ITEM_COLS}&order=created_at.desc&limit=${MAX_PIECES}`
   );
   if (!res.ok || !res.data) return null;
   return res.data.map((r) => toPiece(r, names));
+}
+
+/** How many pieces a person holds, or null when the count can't be read. */
+async function pieceCount(userId: string): Promise<number | null> {
+  const res = await selectRows("lead_items", `user_id=eq.${userId}&select=id&limit=${MAX_PIECES + 1}`);
+  return res.ok && res.data ? res.data.length : null;
 }
 
 async function ownPiece(userId: string, id: string): Promise<Record<string, unknown> | null> {
@@ -429,19 +537,23 @@ export interface PieceFields {
   grams?: unknown;
 }
 
+const BAD_WEIGHT = "Enter the weight in grams, for example 6.2.";
+
 /** Add a piece by karat and (optionally) grams. */
 export async function addPiece(user: AuthUser, fields: PieceFields): Promise<{ id: string } | { error: string }> {
-  const karat = fields.karat === "plated" ? "plated" : toLedgerKarat(fields.karat);
+  const karat = toLedgerKarat(fields.karat);
   if (fields.karat !== "not-sure" && karat === "not-sure") return { error: "Pick a karat." };
   const grams = cleanGrams(fields.grams);
+  if (gramsGiven(fields.grams) && grams === null) return { error: BAD_WEIGHT };
   const name = cleanName(fields.name);
 
   const ensured = await ensureLedgerRow(user);
   if (!ensured) return { error: "Could not open your ledger." };
   const { row } = ensured;
 
-  const count = await selectRows("lead_items", `user_id=eq.${user.id}&select=id&limit=200`);
-  if ((count.data?.length ?? 0) >= 200) return { error: "A ledger holds up to 200 pieces." };
+  const held = await pieceCount(user.id);
+  if (held === null) return { error: "Could not save that piece." };
+  if (held >= MAX_PIECES) return { error: FULL };
 
   const { spot, stale } = await ledgerSpot();
   const priced = !stale && isSolidKarat(karat) && grams !== null && !nameIsPlated(name);
@@ -458,10 +570,7 @@ export async function addPiece(user: AuthUser, fields: PieceFields): Promise<{ i
   });
   if (!ins.ok || !ins.data?.[0]) return { error: "Could not save that piece." };
   const id = String(ins.data[0].id);
-  if (name) {
-    row.hints.names[id] = name;
-    await saveHints(row);
-  }
+  if (name) await mutateHints(row.id, (h) => void (h.names[id] = name));
   return { id };
 }
 
@@ -476,14 +585,13 @@ export async function updatePiece(
 
   const patch: Record<string, unknown> = {};
   if (fields.karat !== undefined) {
-    const karat = fields.karat === "plated" ? "plated" : toLedgerKarat(fields.karat);
+    const karat = toLedgerKarat(fields.karat);
     if (fields.karat !== "not-sure" && karat === "not-sure") return { error: "Pick a karat." };
     patch.karat = karat;
   }
   if (fields.grams !== undefined) {
-    const blank = fields.grams === null || fields.grams === "";
     const grams = cleanGrams(fields.grams);
-    if (!blank && grams === null) return { error: "Enter the weight in grams, for example 6.2." };
+    if (gramsGiven(fields.grams) && grams === null) return { error: BAD_WEIGHT };
     patch.est_grams = grams;
   }
   if (Object.keys(patch).length > 0) {
@@ -493,26 +601,36 @@ export async function updatePiece(
 
   if (fields.name !== undefined) {
     const ensured = await ensureLedgerRow(user);
-    if (!ensured) return { error: "Could not save the name." };
     const name = cleanName(fields.name);
-    if (name) ensured.row.hints.names[id] = name;
-    else delete ensured.row.hints.names[id];
-    if (!(await saveHints(ensured.row))) return { error: "Could not save the name." };
+    const saved =
+      ensured &&
+      (await mutateHints(ensured.row.id, (h) => {
+        if (name) h.names[id] = name;
+        else delete h.names[id];
+      }));
+    if (!saved) return { error: "Could not save the name." };
   }
   return { ok: true };
 }
 
-/** Remove a piece, its name and its stored photo. */
+/**
+ * Remove a piece, its name and its stored photo. The photo goes first: if it
+ * can't be deleted the piece stays, so a private photo is never left behind
+ * with nothing pointing at it.
+ */
 export async function removePiece(user: AuthUser, id: string): Promise<{ ok: true } | { error: string }> {
   const own = await ownPiece(user.id, id);
   if (!own) return { error: "That piece isn't in your ledger." };
+  if (typeof own.photo_url === "string" && own.photo_url) {
+    if (!(await deleteObject("ask-photos", own.photo_url))) {
+      return { error: "Could not remove that piece's photo, so the piece was kept. Try again." };
+    }
+  }
   const del = await deleteRows("lead_items", `id=eq.${id}&user_id=eq.${user.id}`);
   if (!del.ok) return { error: "Could not remove that piece." };
-  if (typeof own.photo_url === "string" && own.photo_url) await deleteObject("ask-photos", own.photo_url);
-  const row = await getLedgerRow(user.id);
-  if (row && row.hints.names[id]) {
-    delete row.hints.names[id];
-    await saveHints(row);
+  const found = await findLedgerRow(user.id);
+  if (found.ok && found.row && found.row.hints.names[id]) {
+    await mutateHints(found.row.id, (h) => void delete h.names[id]);
   }
   return { ok: true };
 }
@@ -520,35 +638,66 @@ export async function removePiece(user: AuthUser, id: string): Promise<{ ok: tru
 // ── claiming saved records ────────────────────────────────────────────────
 //
 // A record is attached only when (a) it was saved under the email this
-// person has just proven they own, and (b) they point at it: either it is
-// the save they came from (the session in their link) or they pick it from
-// the "also found under this email" list. Nothing else is attached, so a
-// record someone else saved under the same address stays out of the ledger
-// until its owner chooses it.
+// person has just proven they own, and (b) they point at it. Pointing at it
+// means picking it from the "also found under this email" list, or arriving
+// from the save itself: the ledger page sends a session id only when this
+// same browser made that save (see LedgerClient). A session id in a link
+// someone else sent proves nothing about who saved the record, so it is
+// never claimed on sight; it waits in the list for an explicit Add.
 
-/** Attach one unclaimed record saved under the verified email. Returns pieces attached. */
-export async function claimLead(user: AuthUser, leadId: string): Promise<number | null> {
-  if (!isUuid(leadId)) return null;
-  const email = encodeURIComponent(user.email);
-  const lead = await updateRows("leads", `id=eq.${leadId}&email=eq.${email}&user_id=is.null`, {
-    user_id: user.id,
-  });
-  if (!lead.ok || !lead.data || lead.data.length === 0) return null;
+export type ClaimResult =
+  | { ok: true; leadId: string; items: number }
+  | { ok: false; why: "not-found" | "full" | "failed" };
+
+export const CLAIM_ERRORS: Record<"full" | "failed", string> = {
+  full: `A ledger holds up to ${MAX_PIECES} pieces, and adding this record would pass that. Remove a piece first.`,
+  failed: "That record didn't attach, and nothing was changed. Try again.",
+};
+
+/**
+ * Attach one unclaimed record saved under the verified email.
+ *
+ * Order matters. The record is checked first, its pieces are stamped next,
+ * and the record itself is stamped last. If stamping the pieces fails,
+ * nothing has been claimed and the record is still in the "also found" list
+ * to try again. (Stamping the record first could leave it marked as claimed
+ * with its pieces stranded.) One statement in the database would make the
+ * two writes a single step; until then this order is the safe one.
+ */
+export async function claimLead(user: AuthUser, leadId: string): Promise<ClaimResult> {
+  if (!isUuid(leadId)) return { ok: false, why: "not-found" };
+  const mine = `id=eq.${leadId}&email=eq.${encodeURIComponent(user.email)}&user_id=is.null`;
+
+  const lead = await selectRows("leads", `${mine}&select=id&limit=1`);
+  if (!lead.ok || !lead.data) return { ok: false, why: "failed" };
+  if (lead.data.length === 0) return { ok: false, why: "not-found" };
+
+  const waiting = await selectRows("lead_items", `lead_id=eq.${leadId}&user_id=is.null&select=id&limit=${MAX_PIECES + 1}`);
+  const held = await pieceCount(user.id);
+  if (!waiting.ok || !waiting.data || held === null) return { ok: false, why: "failed" };
+  if (waiting.data.length === 0) return { ok: false, why: "not-found" }; // a note or a signup: no pieces to attach
+  if (held + waiting.data.length > MAX_PIECES) return { ok: false, why: "full" };
+
   const items = await updateRows("lead_items", `lead_id=eq.${leadId}&user_id=is.null`, { user_id: user.id });
-  return items.data?.length ?? 0;
+  if (!items.ok || !items.data) return { ok: false, why: "failed" };
+
+  const stamped = await updateRows("leads", mine, { user_id: user.id });
+  if (!stamped.ok) {
+    // The pieces are in the ledger, which is what the person asked for. The
+    // record keeps no owner stamp and has no unclaimed pieces left to list.
+    console.error("claimLead: pieces attached but the record was not stamped", leadId);
+  }
+  return { ok: true, leadId, items: items.data.length };
 }
 
 /** The record saved in one panel or /ask session, if it is under this email. */
-export async function claimSession(
-  user: AuthUser,
-  sessionId: string
-): Promise<{ leadId: string; items: number } | null> {
-  if (!isUuid(sessionId)) return null;
+export async function claimSession(user: AuthUser, sessionId: string): Promise<ClaimResult> {
+  if (!isUuid(sessionId)) return { ok: false, why: "not-found" };
   const s = await selectRows("assistant_sessions", `id=eq.${sessionId}&select=email_id&limit=1`);
-  const leadId = s.data?.[0]?.email_id;
-  if (!isUuid(leadId)) return null;
-  const items = await claimLead(user, leadId);
-  return items === null ? null : { leadId, items };
+  if (!s.ok || !s.data) return { ok: false, why: "failed" };
+  const leadId = s.data[0]?.email_id;
+  if (!isUuid(leadId)) return { ok: false, why: "not-found" };
+  return claimLead(user, leadId);
 }
 
 export interface FoundRecord {
@@ -586,12 +735,12 @@ export async function alsoFound(user: AuthUser, row: LedgerRow | null): Promise<
 }
 
 /** Remember records the person chose to ignore, so they are not listed again. */
-export async function dismissLeads(user: AuthUser, leadIds: string[]): Promise<boolean> {
+export async function dismissLeads(user: AuthUser, leadIds: string[]): Promise<LedgerRow | null> {
   const ensured = await ensureLedgerRow(user);
-  if (!ensured) return false;
-  const set = new Set([...ensured.row.hints.dismissed, ...leadIds.filter(isUuid)]);
-  ensured.row.hints.dismissed = [...set].slice(-200);
-  return saveHints(ensured.row);
+  if (!ensured) return null;
+  return mutateHints(ensured.row.id, (h) => {
+    h.dismissed = [...new Set([...h.dismissed, ...leadIds.filter(isUuid)])].slice(-200);
+  });
 }
 
 // ── value-update preference ───────────────────────────────────────────────
@@ -602,35 +751,54 @@ export async function setUpdates(
 ): Promise<LedgerUpdates | null> {
   const ensured = await ensureLedgerRow(user);
   if (!ensured) return null;
-  const { row } = ensured;
-  const u = row.hints.updates;
   const now = new Date().toISOString();
+  // Read the price before touching the row, so the row's read and write stay adjacent.
+  const price = want.move5 === true ? await ledgerSpot() : null;
 
-  if (typeof want.move5 === "boolean" && want.move5 !== u.move5) {
-    u.move5 = want.move5;
-    if (want.move5) {
-      const { spot, stale } = await ledgerSpot();
-      u.baseline_spot = stale ? null : spot;
-      u.baseline_at = stale ? null : now;
-    }
-  }
-  if (typeof want.monthly === "boolean" && want.monthly !== u.monthly) {
-    u.monthly = want.monthly;
-    if (want.monthly) u.monthly_since = now;
-  }
-  if (u.move5 || u.monthly) u.unsubscribed_at = null;
-  u.changed_at = now;
-
-  const on = u.move5 || u.monthly;
-  const ok = await saveHints(row, { consent_marketing: on, ...(on ? { consent_at: now } : {}) });
-  return ok ? u : null;
+  const saved = await mutateHints(
+    ensured.row.id,
+    (h) => {
+      const u = h.updates;
+      if (typeof want.move5 === "boolean" && want.move5 !== u.move5) {
+        u.move5 = want.move5;
+        if (want.move5) {
+          // With no usable price today the baseline stays empty, and the
+          // daily step sets it on its first run with a fresh price.
+          u.baseline_spot = price && !price.stale ? price.spot : null;
+          u.baseline_at = price && !price.stale ? now : null;
+        }
+      }
+      if (typeof want.monthly === "boolean" && want.monthly !== u.monthly) {
+        u.monthly = want.monthly;
+        if (want.monthly) u.monthly_since = now;
+      }
+      if (u.move5 || u.monthly) u.unsubscribed_at = null;
+      u.changed_at = now;
+    },
+    (h) => ({ ...consent(h), ...(h.updates.move5 || h.updates.monthly ? { consent_at: now } : {}) })
+  );
+  return saved ? saved.hints.updates : null;
 }
 
-/** Record the outcome of a cron send, or an unsubscribe. */
-export async function patchUpdates(row: LedgerRow, patch: Partial<LedgerUpdates>): Promise<boolean> {
-  row.hints.updates = { ...row.hints.updates, ...patch };
-  const on = row.hints.updates.move5 || row.hints.updates.monthly;
-  return saveHints(row, { consent_marketing: on });
+/**
+ * Change stored update fields on one ledger row (a send checkpoint, a first
+ * baseline, an unsubscribe). `still` is checked against the row as it is at
+ * the moment of writing; when it says no, nothing is written.
+ */
+export async function patchUpdates(
+  rowId: string,
+  patch: Partial<LedgerUpdates>,
+  still?: (u: LedgerUpdates) => boolean
+): Promise<boolean> {
+  const saved = await mutateHints(
+    rowId,
+    (h) => {
+      if (still && !still(h.updates)) return false;
+      h.updates = { ...h.updates, ...patch };
+    },
+    consent
+  );
+  return saved !== null;
 }
 
 // ── the signed-in home, in one read ───────────────────────────────────────
@@ -648,11 +816,13 @@ export interface LedgerHome {
 }
 
 export async function loadLedger(user: AuthUser): Promise<LedgerHome | null> {
-  const row = await getLedgerRow(user.id);
+  const found = await findLedgerRow(user.id);
+  if (!found.ok) return null;
+  const row = found.row;
   const inputs = await piecesFor(user.id, row?.hints.names ?? {});
   if (!inputs) return null;
 
-  const [{ spot, asOf, stale }, days, found] = await Promise.all([
+  const [{ spot, asOf, stale }, days, others] = await Promise.all([
     ledgerSpot(),
     spotHistory(),
     alsoFound(user, row),
@@ -673,12 +843,12 @@ export async function loadLedger(user: AuthUser): Promise<LedgerHome | null> {
     pieces,
     total: totalOf(valued),
     history: totalHistory(inputs, days),
-    alsoFound: found,
+    alsoFound: others,
     updates: { move5: row?.hints.updates.move5 ?? false, monthly: row?.hints.updates.monthly ?? false },
   };
 }
 
-/** Today's price per gram by karat, for the signed-out page. Null when the price is stale. */
+/** Today's price per gram by karat, for the signed-out page. Null when there is no fresh stored price. */
 export async function perGramTable(): Promise<{
   asOf: string;
   spot: number;

@@ -83,14 +83,19 @@ export async function uploadObject(
   return res.ok;
 }
 
-/** Remove one object from a private bucket (a piece's photo when it is deleted). */
+/**
+ * Remove one object from a private bucket (a piece's photo when it is
+ * deleted). True when the object is gone, including when it was never there.
+ */
 export async function deleteObject(bucket: string, path: string): Promise<boolean> {
   if (!url || !serviceKey) return false;
   const res = await fetch(`${url}/storage/v1/object/${bucket}/${path}`, {
     method: "DELETE",
     headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
   });
-  return res.ok;
+  if (res.ok || res.status === 404) return true;
+  const body = await res.text().catch(() => "");
+  return /not[_ ]?found/i.test(body);
 }
 
 /** Short-expiry signed URL for a private object (display only, never stored). */
@@ -146,4 +151,21 @@ export async function getAuthUser(request: Request): Promise<AuthUser | null> {
     email: u.email.toLowerCase(),
     emailConfirmedAt: u.email_confirmed_at ?? null,
   };
+}
+
+/**
+ * The address a person currently signs in with, read from Supabase Auth by
+ * id (service role). Null when the lookup fails or the address is not
+ * confirmed. Used before an email goes out, so it never follows an address
+ * the person has since changed.
+ */
+export async function authUserEmail(userId: string): Promise<string | null> {
+  if (!url || !serviceKey) return null;
+  const res = await fetch(`${url}/auth/v1/admin/users/${userId}`, {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const u = (await res.json()) as { email?: string; email_confirmed_at?: string };
+  return u.email && u.email_confirmed_at ? u.email.toLowerCase() : null;
 }

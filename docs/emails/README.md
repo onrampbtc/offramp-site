@@ -26,7 +26,7 @@ Day 2 and day 6 ask for the two facts the ledger needs (grams, karat) while the 
 
 ## What exists in code, and what doesn't
 
-- Emails 6 and 7 are built by `buildValueEmail()` in `src/lib/ledger-updates.ts` from real ledger data, and the daily step `/api/ledger/updates` selects who is due. Sending stays off until `RESEND_API_KEY` is set and `LEDGER_UPDATES_SEND=1`.
+- Emails 6 and 7 are built by `buildValueEmail()` in `src/lib/ledger-updates.ts` from real ledger data, and the daily step `/api/ledger/updates` selects who is due. Sending stays off until `RESEND_API_KEY` and `CRON_SECRET` are set and `LEDGER_UPDATES_SEND=1`. It sends at most 200 emails a run and at most once per person: a send that fails is missed, not retried.
 - Emails 1 to 5 are copy only. There is no scheduler, no per-person series state and no unsubscribe store for them yet. Build those before the series goes live; the unsubscribe link in emails 6 and 7 (`/api/ledger/unsubscribe`) covers value updates only.
 
 ## Rules every email follows

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { getLedgerRowById, patchUpdates } from "@/lib/ledger";
+import { getLedgerRowById, ledgerRowsOf, patchUpdates } from "@/lib/ledger";
 import { unsubTokenValid } from "@/lib/ledger-updates";
 
 // /api/ledger/unsubscribe?l=<ledger row id>&t=<signature>
@@ -19,7 +19,12 @@ async function unsubscribe(request: Request): Promise<boolean> {
   if (!unsubTokenValid(id, q.get("t"))) return false;
   const row = await getLedgerRowById(id);
   if (!row) return false;
-  return patchUpdates(row, { move5: false, monthly: false, unsubscribed_at: new Date().toISOString() });
+  // Every ledger row this person has, not just the one the link names: a
+  // duplicate row must not keep sending after they have said stop.
+  const rows = await ledgerRowsOf(row.userId);
+  const off = { move5: false, monthly: false, unsubscribed_at: new Date().toISOString() };
+  const done = await Promise.all((rows.length ? rows : [row]).map((r) => patchUpdates(r.id, off)));
+  return done.every(Boolean);
 }
 
 export async function GET(request: Request) {

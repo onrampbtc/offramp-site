@@ -118,7 +118,7 @@
 .lg-c[aria-pressed="true"] { background: var(--deep); border-color: var(--deep); color: #fff; }
 .lg-go { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 46px; padding: 11px 18px; border: 0; border-radius: 8px; background: var(--deep); color: #fff; font-weight: 600; text-decoration: none; }
 .lg-go:hover { background: var(--main); }
-.lg-go[disabled] { opacity: 0.4; cursor: default; }
+.lg-go[disabled] { opacity: 0.72; cursor: progress; } /* only while its own request is in flight */
 .lg-go.alt { background: #fff; color: var(--ink); border: 1px solid var(--line2); }
 .lg-go.alt:hover { border-color: var(--main); background: #fff; }
 .lg-go.wide { width: 100%; }

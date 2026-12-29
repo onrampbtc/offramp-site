@@ -4,7 +4,7 @@
 - **Single action:** see each piece in your ledger.
 - **Built in code:** `buildValueEmail({ kind: "move" })` in `src/lib/ledger-updates.ts`. The copy there matches the recommended version below.
 - **Merge fields (all computed in code from `src/lib/ask.ts`):** `{{total}}`, `{{up_or_down}}`, `{{pct}}`, `{{then_day}}`, `{{then_total}}`, `{{change}}`, one line per piece, `{{not_counted}}`, `{{gold_price}}`, `{{price_day}}`, `{{then_gold_price}}`, `{{ledger_url}}`, `{{unsubscribe_url}}`.
-- **Status:** dormant. Sends only with `RESEND_API_KEY` and `LEDGER_UPDATES_SEND=1`.
+- **Status:** dormant. Sends only with `RESEND_API_KEY`, `CRON_SECRET` and `LEDGER_UPDATES_SEND=1`.
 
 ## Brief (Ogilvy seven)
 

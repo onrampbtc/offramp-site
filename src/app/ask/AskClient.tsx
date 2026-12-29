@@ -308,6 +308,12 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
         } catch {
           /* private mode */
         }
+        // Lets /ledger see that this browser made the save (see LedgerClient).
+        try {
+          if (sessionIdRef.current) localStorage.setItem("offramp-ledger-session", sessionIdRef.current);
+        } catch {
+          /* private mode */
+        }
         // NOW the photos may persist (FLOW-SPEC step 4: after the save,
         // never before). Same downscaled jpeg the vision read used; the
         // bucket is private, display is signed-URL only. Fire-and-forget.

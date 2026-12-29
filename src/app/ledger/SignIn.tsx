@@ -20,7 +20,7 @@ function returnTo(): string {
   return `${window.location.origin}/ledger${session ? `?session=${encodeURIComponent(session)}` : ""}`;
 }
 
-export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; busy: boolean }) {
+export function SignIn({ supabase }: { supabase: SupabaseClient | null }) {
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
   const [code, setCode] = useState("");
@@ -39,10 +39,13 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
 
   const address = email.trim().toLowerCase();
   const emailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address);
-  const off = busy || !supabase || working !== "";
+  // Buttons stay live and full color; a press is checked when it happens.
+  // They are held only while a request of their own is in flight.
+  const off = working !== "";
 
   const sendLink = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) return setErr("Sign-in isn't set up in this environment yet.");
+    if (!emailValid) return setErr("Enter your email address, like you@example.com.");
     setWorking("link");
     setErr(null);
     try {
@@ -62,7 +65,7 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
     } finally {
       setWorking("");
     }
-  }, [supabase, address]);
+  }, [supabase, address, emailValid]);
 
   const verifyCode = useCallback(async () => {
     if (!supabase) return;
@@ -78,7 +81,7 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
   }, [supabase, address, code]);
 
   const google = useCallback(async () => {
-    if (!supabase) return;
+    if (!supabase) return setErr("Sign-in isn't set up in this environment yet.");
     setWorking("google");
     setErr(null);
     const { error } = await supabase.auth.signInWithOAuth({
@@ -106,7 +109,9 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              if (code.length === 6 && !off) void verifyCode();
+              if (off) return;
+              if (code.length !== 6) return setErr("Enter all six digits of the code.");
+              void verifyCode();
             }}
           >
             <label className="lg-l">
@@ -121,7 +126,7 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
                 onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
               />
             </label>
-            <button className="lg-go" type="submit" disabled={code.length !== 6 || off}>
+            <button className="lg-go" type="submit" disabled={off}>
               {working === "code" ? "Checking" : "Open my ledger"}
             </button>
           </form>
@@ -171,9 +176,10 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
       )}
 
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (emailValid && !off) void sendLink();
+          if (!off) void sendLink();
         }}
       >
         <label className="lg-l">
@@ -187,12 +193,11 @@ export function SignIn({ supabase, busy }: { supabase: SupabaseClient | null; bu
             onChange={(e) => setEmail(e.target.value)}
           />
         </label>
-        <button className="lg-go wide" type="submit" disabled={!emailValid || off}>
+        <button className="lg-go wide" type="submit" disabled={off}>
           {working === "link" ? "Sending" : CODE ? "Email me a link and a code" : "Email me a sign-in link"}
         </button>
       </form>
       {err && <p className="lg-err" role="alert">{err}</p>}
-      {!supabase && <p className="lg-s">Sign-in isn&apos;t set up in this environment yet.</p>}
     </div>
   );
 }

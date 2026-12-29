@@ -23,6 +23,9 @@ export interface PriceTable {
   rows: { karat: string; purity: number; perGram: number }[];
 }
 
+/** Where the panel and /ask leave the id of a save this browser made. */
+const SESSION_KEY = "offramp-ledger-session";
+
 type Phase = "checking" | "signed-out" | "loading" | "ready" | "error";
 
 const NOTICES: Record<string, string> = {
@@ -97,14 +100,31 @@ export function LedgerClient({ table }: { table: PriceTable | null }) {
     if (openingRef.current) return;
     openingRef.current = true;
     setPhase((p) => (p === "ready" ? p : "loading"));
-    // Once per visit: attach the save this person came from. The session id
-    // rides in the sign-in link; nothing else under the email is attached.
+    // Once per visit: attach the save this person came from, but only when
+    // this browser made it. The panel and /ask leave the session id in
+    // localStorage when they save; a session id that only arrived in the URL
+    // (a link from someone else) is not sent, and that record waits under
+    // "also found under this email" for an explicit Add.
     if (!claimedRef.current) {
       claimedRef.current = true;
       const url = new URL(window.location.href);
-      const sessionId = url.searchParams.get("session");
-      await call("/api/ledger/claim", "POST", sessionId ? { sessionId } : {});
-      if (sessionId) {
+      const inUrl = url.searchParams.get("session");
+      let mine: string | null = null;
+      try {
+        mine = localStorage.getItem(SESSION_KEY);
+      } catch {
+        /* private mode */
+      }
+      const sessionId = inUrl && mine && inUrl === mine ? inUrl : null;
+      const claimed = await call("/api/ledger/claim", "POST", sessionId ? { sessionId } : {});
+      if (sessionId && !claimed.error) {
+        try {
+          localStorage.removeItem(SESSION_KEY);
+        } catch {
+          /* private mode */
+        }
+      }
+      if (inUrl) {
         url.searchParams.delete("session");
         window.history.replaceState(null, "", url.pathname + url.search);
       }
@@ -184,7 +204,7 @@ export function LedgerClient({ table }: { table: PriceTable | null }) {
 
       <div className="lg-wrap lg-body">
         {notice && <p className="lg-note" style={{ margin: "0 0 12px" }} role="status">{notice}</p>}
-        <SignIn supabase={supabase} busy={phase === "checking"} />
+        <SignIn supabase={supabase} />
 
         {table && (
           <section className="lg-card" aria-label="Today's price per gram by karat">
