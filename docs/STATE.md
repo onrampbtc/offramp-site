@@ -1,7 +1,23 @@
 # STATE — living status board
 
 > Read first every session. Update before every shipping commit. Statuses: ▢ todo · ◐ in progress · ● done · ⊘ blocked.
-> Last updated: 2026-12-20
+> Last updated: 2026-12-29
+
+## 2026-12-29: growth batch 1 and the Offramp panel are live
+
+● **Growth batch 1 (7e16187).** `/gold-calculator` now ships its text to crawlers (it rendered an empty `<main>`), 10k/14k/18k price-per-gram pages share `KaratPricePage`, silver and junk-silver calculators (both say Offramp doesn't buy silver), four redirects for pages that competed with each other.
+
+● **The Offramp panel (7eacbe0, 595f78d).** One corner panel on offrampgold.com, goldbuyer.io and goldvsbitcoin.org.
+- `src/app/panel/` is the panel (PanelClient.tsx, panel.css). `public/embed/ask.js` v2 is the launcher: a button, an iframe created on first open, at most one nudge a week (after a calculator is used, or deep into a goldbuyer buyer page), never on arrival or exit, none on goldvsbitcoin.org. `PanelLauncher` loads it sitewide here; hidden on /panel, /ask, /admin.
+- Tree: value (photo or karat and weight) · check an offer · ask · call or text, or send a note · book (host site's /consult) · save (lead + Gold Ledger).
+- Rules kept on purpose: starts blank; no weight means a per-gram value, never a guessed total; a plated or gold-filled mark (14K GP, 1/20 GF, HGE) is never priced (`PLATED_MARK` in `src/lib/ask/llm.ts`); the panel reports share of melt and doesn't call an offer fair; estimates refuse a price more than 72 hours old; a note that fails to save returns an error.
+- Tagging: `source_property` is the site (`normalizeBrand`; the old `gvb` tag had been counted as offramp), `persona_hints.page` is the path. `/panel` can only be framed by the three sites (CSP `frame-ancestors`).
+- Look: house design system (Aileron headings, Inter body, no serif). The palette is one block at the top of `panel.css` (Night Slate, placeholder until Michael picks). The rest of the site is still Estate Paper.
+- Each open counts as a `/panel` pageview in analytics.
+
+⊘ **Still blocking real use:** no RESEND_API_KEY in Vercel (no owner alerts, no customer emails; the panel doesn't promise any); 8 real people unanswered; public pages still promise kits, insurance, bitcoin payout and timing; Texas dealer registration unconfirmed; `ask_events` rejects `intake:*` rows (check constraint, needs a migration); the ledger claim attaches every unclaimed record for a verified email, not just the chosen one.
+
+Reports: `../reports/2026-12-28-content-growth/` (CONTENT-PLAN, SEARCH-CONSOLE-READ, DEALER-OUTREACH-STRATEGY).
 
 ## Current milestone: **M1 — COMPLETE ✓ (2026-07-10)** → next: M3 money pages
 
