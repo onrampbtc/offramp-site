@@ -88,6 +88,7 @@ select.op-i { font-variant-numeric: normal; }
 .op-help summary { min-height: 32px; padding: 6px 0; font-weight: 600; color: var(--main); cursor: pointer; }
 .op-x2 { min-height: 36px; padding: 0 4px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--main); text-decoration: underline; text-underline-offset: 2px; }
 .op-rows li { align-items: center; }
+.op-acts { display: flex; gap: 14px; white-space: nowrap; }
 .op-back { border-color: var(--main); background: var(--wash); }
 .op-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 16px; }
 .op-next .op-s { flex-basis: 100%; }
