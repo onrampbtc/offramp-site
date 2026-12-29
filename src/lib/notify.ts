@@ -1,6 +1,6 @@
-import { insertRow, updateRows } from "@/lib/supabase";
+import { insertRow, isSupabaseConfigured, selectRows, updateRows } from "@/lib/supabase";
 import { sendToHubSpot } from "@/lib/hubspot";
-import type { SpamReason } from "@/lib/intake";
+import { maskEmail, type SpamReason } from "@/lib/intake";
 
 /*
   Intake spine: every form submission (kit, inquiry, newsletter, ledger
@@ -13,6 +13,11 @@ import type { SpamReason } from "@/lib/intake";
   Steps 2-4 skip anything tagged as spam. 2-3 are env-gated on
   RESEND_API_KEY; 4 needs no key. Persistence never depends on them.
   What got through is written back to the lead: owner_emailed_at, hubspot_at.
+
+  Alert caps (Dec 29 2026): steps 2-4 also stop, and the lead is marked
+  held, when alerts are arriving faster than a person could read them or one
+  address keeps writing. See intakeHold below. Held leads are saved like any
+  other and show in /admin; nothing is dropped.
 
   Env: RESEND_API_KEY, RESEND_FROM (verified sender on offrampgold.com),
   INTAKE_INBOX (comma-separated owner addresses).
@@ -45,7 +50,7 @@ export interface EmailInput {
 /** Send through Resend. Returns false (and logs) when not configured or on failure. */
 export async function sendEmail(msg: EmailInput): Promise<boolean> {
   if (!isResendConfigured()) {
-    console.log(`Email (pending Resend) to=${msg.to.join(",")} subject="${msg.subject}"`);
+    console.log(`Email (pending Resend) to=${msg.to.map(maskEmail).join(",")}`);
     return false;
   }
   try {
@@ -103,6 +108,61 @@ export interface IntakeOptions {
   zip?: string | null;
 }
 
+/* ── alert caps ─────────────────────────────────────────────────────────────
+   Every real intake emails the owner and creates or updates a HubSpot contact,
+   so a script posting made-up addresses could bury the mailbox and fill the
+   CRM. The per-address limiter in each route is per server instance and can't
+   stop that. These caps are counted from the leads table, which every
+   instance shares:
+     - at most INTAKE_ALERTS_PER_HOUR (20) and INTAKE_ALERTS_PER_DAY (100)
+       alerts across all forms; past that, leads are saved and marked
+       held: "volume";
+     - at most 5 alerts a day for one address; past that, held: "repeat";
+     - one customer acknowledgment a day per address, so the form can't be
+       used to send a stranger a stream of "we got your request" emails.
+   If the count can't be read, nothing is held. */
+
+const num = (v: string | undefined, d: number) => (Number(v) > 0 ? Number(v) : d);
+const ALERTS_PER_HOUR = num(process.env.INTAKE_ALERTS_PER_HOUR, 20);
+const ALERTS_PER_DAY = num(process.env.INTAKE_ALERTS_PER_DAY, 100);
+const ALERTS_PER_ADDRESS_PER_DAY = 5;
+
+export type IntakeHold = { held: "volume" | "repeat" | null; seenToday: boolean };
+
+/** Call before saving the new lead, so the count is of earlier ones only. */
+export async function intakeHold(customerEmail: string | null): Promise<IntakeHold> {
+  const none: IntakeHold = { held: null, seenToday: false };
+  if (!isSupabaseConfigured()) return none;
+  try {
+    const now = Date.now();
+    const dayAgo = new Date(now - 24 * 3600 * 1000).toISOString();
+    const hourAgo = new Date(now - 3600 * 1000).toISOString();
+    const res = await selectRows(
+      "leads",
+      `select=email,persona_hints->>received_at,persona_hints->>held` +
+        `&persona_hints->>received_at=gte.${encodeURIComponent(dayAgo)}&persona_hints->>spam=is.null&limit=1000`
+    );
+    if (!res.ok || !res.data) return none;
+    let hour = 0;
+    let day = 0;
+    let sameAddress = 0;
+    for (const r of res.data) {
+      if (customerEmail && r.email === customerEmail) sameAddress++;
+      if (r.held) continue; // held leads sent no alert
+      day++;
+      if (String(r.received_at ?? "") >= hourAgo) hour++;
+    }
+    if (sameAddress >= ALERTS_PER_ADDRESS_PER_DAY) return { held: "repeat", seenToday: true };
+    if (hour >= ALERTS_PER_HOUR || day >= ALERTS_PER_DAY || res.data.length >= 1000) {
+      return { held: "volume", seenToday: sameAddress > 0 };
+    }
+    return { held: null, seenToday: sameAddress > 0 };
+  } catch (e) {
+    console.error("intakeHold failed:", e);
+    return none;
+  }
+}
+
 /**
  * Persist + notify. Never throws — a form's success must not depend on plumbing.
  * Returns the new lead id when an email was supplied and the insert succeeded.
@@ -116,7 +176,8 @@ export async function recordIntake(
   const receivedAt = new Date().toISOString();
   const spam = opts.spam ?? null;
   let leadId: string | null = null;
-  const hints = { intake: type, received_at: receivedAt, status: "new", spam, ...payload };
+  const { held, seenToday } = spam ? { held: null, seenToday: false } : await intakeHold(customerEmail);
+  const hints = { intake: type, received_at: receivedAt, status: "new", spam, ...payload, ...(held ? { held } : {}) };
 
   try {
     if (customerEmail) {
@@ -140,12 +201,16 @@ export async function recordIntake(
   }
 
   if (spam) {
-    console.log(`Intake tagged spam (${spam}): [${type}] ${customerEmail ?? ""}`);
+    console.log(`Intake tagged spam (${spam}): [${type}] ${maskEmail(customerEmail)}`);
+    return leadId;
+  }
+  if (held) {
+    console.warn(`Intake saved without an alert (held: ${held}): [${type}] ${maskEmail(customerEmail)}. See /admin.`);
     return leadId;
   }
 
   const emailed = await notifyOwner(type, customerEmail, payload, opts, receivedAt);
-  if (opts.acknowledge && customerEmail) await acknowledgeCustomer(type, customerEmail, opts.firstName);
+  if (opts.acknowledge && customerEmail && !seenToday) await acknowledgeCustomer(type, customerEmail, opts.firstName);
   const inHubSpot = customerEmail
     ? await sendToHubSpot(type, customerEmail, { ...payload, zip: opts.zip ?? payload.zip }, { site: opts.sourceProperty, leadId })
     : false;

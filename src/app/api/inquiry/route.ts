@@ -5,12 +5,16 @@ import { normalizeBrand } from "@/lib/ask";
 import { isSupabaseConfigured, signObjectUrl, uploadObject } from "@/lib/supabase";
 import {
   clientIp,
+  crossSite,
   email as parseEmail,
   emailSpamReason,
   honeypotTripped,
+  isObject,
   makeLimiter,
+  pagePath,
   phone as parsePhone,
   str,
+  stripJpegMetadata,
   text,
   usZip,
 } from "@/lib/intake";
@@ -30,6 +34,9 @@ const MAX_PHOTO_CHARS = 1_400_000; // ~1 MB decoded; client sends ~1280px jpeg
 const LINK_TTL_S = 7 * 24 * 3600;
 
 export async function POST(request: Request) {
+  if (crossSite(request)) {
+    return NextResponse.json({ error: "Please send this from offrampgold.com." }, { status: 403 });
+  }
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
   }
@@ -38,6 +45,9 @@ export async function POST(request: Request) {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
     return NextResponse.json({ error: "That upload was too large. Try fewer or smaller photos." }, { status: 400 });
+  }
+  if (!isObject(body)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const name = str(body.name, 80);
@@ -59,13 +69,11 @@ export async function POST(request: Request) {
     const folder = `inquiries/${randomUUID()}`;
     for (const raw of photosIn) {
       if (typeof raw !== "string" || raw.length > MAX_PHOTO_CHARS) continue;
-      let bytes: Uint8Array;
-      try {
-        bytes = Uint8Array.from(Buffer.from(raw.replace(/^data:image\/\w+;base64,/, ""), "base64"));
-      } catch {
-        continue;
-      }
-      if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) continue; // JPEG only
+      // JPEG only, stored without EXIF, GPS or other embedded metadata.
+      const bytes = stripJpegMetadata(
+        Uint8Array.from(Buffer.from(raw.replace(/^data:image\/\w+;base64,/, ""), "base64"))
+      );
+      if (!bytes) continue;
       const path = `${folder}/${randomUUID()}.jpg`;
       if (await uploadObject("ask-photos", path, bytes, "image/jpeg")) {
         photoPaths.push(path);
@@ -86,7 +94,7 @@ export async function POST(request: Request) {
       reason: str(body.reason, 80),
       note,
       photos: photoPaths,
-      page: str(body.page, 120),
+      page: pagePath(body.page),
     },
     {
       spam,

@@ -3,6 +3,7 @@ import { textAnswer, isLlmConfigured, type ContextChunk } from "@/lib/ask/llm";
 import { normalizeQuestion } from "@/lib/ask/normalize";
 import { normalizeBrand } from "@/lib/ask";
 import { insertRow, selectRows, rpc, isSupabaseConfigured } from "@/lib/supabase";
+import { addModelSpend, clientIp, crossSite, isObject, overModelBudget, str, uuid } from "@/lib/intake";
 
 /*
   POST /api/ask/chat — the Learn skill (Phase B).
@@ -12,6 +13,17 @@ import { insertRow, selectRows, rpc, isSupabaseConfigured } from "@/lib/supabase
   content_gap flags what the corpus can't answer yet.
 
   GET /api/ask/chat — the top cached questions (suggested chips for the UI).
+
+  What a stranger can make this route do, and what bounds it (Dec 29 2026):
+  - Spend: a per-address hourly limit (per instance, best effort) and the
+    daily model cap shared by every instance (overModelBudget).
+  - Store: only a plain-typed question is cached. The cache key drops every
+    character outside a-z and 0-9, so text in another script would be read by
+    the model but leave the key of a common question unchanged, and whatever
+    the model then said would be served to everyone who asks that question.
+  - Show: a cached question appears as a suggested chip on all three sites
+    once it is asked often enough, so chips are limited to chipSafe wording
+    (no phone numbers, addresses or links).
 */
 
 export const dynamic = "force-dynamic";
@@ -23,6 +35,9 @@ const RATE_WINDOW_MS = 60 * 60 * 1000;
 // Haiku-tier pricing for cost bookkeeping (USD per million tokens).
 const USD_PER_M_INPUT = 1;
 const USD_PER_M_OUTPUT = 5;
+
+const RESTING =
+  "The answer desk has reached its limit for today. For a price, use the value step. For anything else, the free consult is a person who can answer.";
 
 const REFUSAL =
   "Our published guides don't cover that yet, so I won't guess. For a price, use the value step. For anything else, the free consult is a person who can answer.";
@@ -41,6 +56,24 @@ function rateLimited(ip: string): boolean {
     for (const [k, v] of hits) if (now > v.resetAt) hits.delete(k);
   }
   return h.count > RATE_LIMIT;
+}
+
+/** Printable ASCII only: what a keyboard types, and all the cache key can tell apart. */
+const PLAIN = /^[\x20-\x7e]+$/;
+
+/** Wording that is safe to show every visitor as a suggested question. */
+function chipSafe(q: string): boolean {
+  if (q.length < 8 || q.length > 90) return false;
+  if (!/^[A-Za-z0-9 ,.'?$%\/-]+$/.test(q)) return false;
+  if ((q.match(/\d/g) ?? []).length > 6) return false; // room for "14k" and "3.5 grams", not a phone number
+  if (/[a-z]\.[a-z]|www|https?|\/\//i.test(q)) return false; // nothing that reads as a link
+  return true;
+}
+
+/** Save a message row. A session id that isn't a real session fails the foreign key: keep the row anyway. */
+async function logMessage(row: Record<string, unknown>): Promise<void> {
+  const saved = await insertRow("assistant_messages", row);
+  if (!saved.ok && row.session_id) await insertRow("assistant_messages", { ...row, session_id: null });
 }
 
 interface CorpusHit {
@@ -100,7 +133,7 @@ async function ensureSession(
   const sourceProperty = normalizeBrand(brand);
   const created = await insertRow("assistant_sessions", {
     source_property: sourceProperty,
-    referrer: request.headers.get("referer"),
+    referrer: str(request.headers.get("referer"), 300) || null,
   });
   return created.ok && created.data?.[0] ? String(created.data[0].id) : null;
 }
@@ -112,11 +145,17 @@ interface ChatBody {
 }
 
 export async function POST(request: Request) {
+  if (crossSite(request)) {
+    return NextResponse.json({ error: "Not allowed from another site" }, { status: 403 });
+  }
   let body: ChatBody;
   try {
     body = (await request.json()) as ChatBody;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (!isObject(body)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const question = typeof body.question === "string" ? body.question.trim() : "";
@@ -137,8 +176,7 @@ export async function POST(request: Request) {
   const serviceHeader = request.headers.get("x-ask-service");
   const isService =
     Boolean(serviceHeader) && serviceHeader === process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
+  const ip = clientIp(request);
   if (!isService && rateLimited(ip)) {
     return NextResponse.json(
       { error: "Too many questions — try again in a bit, or book the free consult at /consult." },
@@ -148,7 +186,7 @@ export async function POST(request: Request) {
 
   const normalized = normalizeQuestion(question);
   const sessionId = await ensureSession(
-    typeof body.sessionId === "string" ? body.sessionId : null,
+    uuid(body.sessionId) || null,
     request,
     typeof body.brand === "string" ? body.brand : null
   );
@@ -161,7 +199,7 @@ export async function POST(request: Request) {
   if (cached.ok && cached.data && cached.data.length > 0) {
     const row = cached.data[0] as { answer: string; sources: unknown };
     await rpc("log_question", { nq: normalized, answered: "cache", gap: false });
-    await insertRow("assistant_messages", {
+    await logMessage({
       session_id: sessionId,
       role: "assistant",
       skill: "learn",
@@ -180,7 +218,7 @@ export async function POST(request: Request) {
   const { chunks, strictCount } = await retrieve(question);
   const contentGap = strictCount < 2;
 
-  await insertRow("assistant_messages", {
+  await logMessage({
     session_id: sessionId,
     role: "user",
     skill: "learn",
@@ -191,7 +229,7 @@ export async function POST(request: Request) {
   // rather than let OR-fallback scraps drag the model toward junk sources.
   if (strictCount === 0 || !isLlmConfigured()) {
     await rpc("log_question", { nq: normalized, answered: "refused", gap: true });
-    await insertRow("assistant_messages", {
+    await logMessage({
       session_id: sessionId,
       role: "assistant",
       skill: "learn",
@@ -204,6 +242,12 @@ export async function POST(request: Request) {
       cached: false,
       sessionId,
     });
+  }
+
+  // Past the daily model cap: say so, don't call the model. Cached answers above still work.
+  if (!isService && (await overModelBudget())) {
+    console.warn("chat: daily model budget reached, not calling the model");
+    return NextResponse.json({ answer: RESTING, sources: [], cached: false, sessionId });
   }
 
   // ── 3. grounded answer ─────────────────────────────────────────────────
@@ -227,14 +271,15 @@ export async function POST(request: Request) {
 
   // Bookkeeping: flywheel log + message row; cache confident answers.
   await rpc("log_question", { nq: normalized, answered: "corpus", gap: contentGap });
-  await insertRow("assistant_messages", {
+  addModelSpend(costCents);
+  await logMessage({
     session_id: sessionId,
     role: "assistant",
     skill: "learn",
     text: answer,
     cost_cents: Math.round(costCents * 1000) / 1000,
   });
-  if (!contentGap) {
+  if (!contentGap && (isService || PLAIN.test(question))) {
     // Duplicate normalized_q insert just fails quietly (unique constraint) —
     // fine: first writer wins, everyone after reads the cache.
     await insertRow("answer_cache", { normalized_q: normalized, question, answer, sources });
@@ -265,7 +310,7 @@ export async function GET() {
   const questions: string[] = [];
   for (const n of norms) {
     const q = byNorm.get(n);
-    if (q) questions.push(q);
+    if (q && chipSafe(q)) questions.push(q);
     if (questions.length >= 4) break;
   }
   return NextResponse.json({ questions });

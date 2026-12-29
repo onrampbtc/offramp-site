@@ -8,6 +8,7 @@ import {
   type AskItemInput,
 } from "@/lib/ask";
 import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
+import { clientIp, crossSite, isObject, makeLimiter, str, uuid } from "@/lib/intake";
 
 // POST /api/ask/estimate — provisional ranges for a set of pieces.
 // No auth; creates an assistant_sessions row on first call and returns its
@@ -15,6 +16,10 @@ import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
 // Every number returned is provisional — the recorded assay sets the price.
 
 export const dynamic = "force-dynamic";
+
+// Each first call writes a session row, so one address gets a bounded number.
+// The page re-estimates as pieces are edited: 40 a minute is far above real use.
+const limited = makeLimiter(40);
 
 interface EstimateBody {
   items?: unknown;
@@ -24,11 +29,20 @@ interface EstimateBody {
 }
 
 export async function POST(request: Request) {
+  if (crossSite(request)) {
+    return NextResponse.json({ error: "Not allowed from another site" }, { status: 403 });
+  }
+  if (limited(clientIp(request))) {
+    return NextResponse.json({ error: "Too many requests — try again in a minute" }, { status: 429 });
+  }
   let body: EstimateBody;
   try {
     body = (await request.json()) as EstimateBody;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (!isObject(body)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
   if (!Array.isArray(body.items) || body.items.length === 0) {
@@ -86,7 +100,7 @@ export async function POST(request: Request) {
   };
 
   // Session bookkeeping (source_property from ?brand= or body.brand).
-  let sessionId = typeof body.sessionId === "string" ? body.sessionId : null;
+  let sessionId = uuid(body.sessionId) || null;
   if (isSupabaseConfigured() && !sessionId) {
     const brandParam =
       new URL(request.url).searchParams.get("brand") ??
@@ -94,8 +108,8 @@ export async function POST(request: Request) {
     const sourceProperty = normalizeBrand(brandParam);
     const created = await insertRow("assistant_sessions", {
       source_property: sourceProperty,
-      referrer: request.headers.get("referer"),
-      zip: typeof body.zip === "string" ? body.zip.slice(0, 10) : null,
+      referrer: str(request.headers.get("referer"), 300) || null,
+      zip: str(body.zip, 10) || null,
     });
     if (created.ok && created.data && created.data.length > 0) {
       sessionId = String(created.data[0].id);

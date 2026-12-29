@@ -1,19 +1,36 @@
 import type { NextConfig } from "next";
 
+// Sent with every response. None of these change how a page looks or loads.
+const BASE_HEADERS = [
+  // A file is what its content type says, never "sniffed" into a script.
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  // Other sites learn the page a visitor came from only as "offrampgold.com".
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Features the site never uses are off, here and in anything it embeds.
+  // Camera is left alone: the panel's photo step asks for it.
+  { key: "Permissions-Policy", value: "geolocation=(), microphone=(), payment=(), usb=(), browsing-topics=()" },
+];
+const SISTER_SITES = "https://goldbuyer.io https://www.goldbuyer.io https://goldvsbitcoin.org https://www.goldvsbitcoin.org";
+
 const nextConfig: NextConfig = {
-  // The panel is framed by the launcher on our own three sites and nowhere else.
+  poweredByHeader: false,
+  // Who may show our pages inside a frame. When two rules match a path and
+  // set the same header, the later one wins, so the order below matters.
   async headers() {
     return [
+      // Default: nobody but this site. Without it any page on the web can load
+      // /admin or /ledger invisibly under its own buttons (clickjacking).
+      {
+        source: "/:path*",
+        headers: [...BASE_HEADERS, { key: "Content-Security-Policy", value: "frame-ancestors 'self'" }],
+      },
+      // The panel is framed by the launcher on our own three sites and nowhere else.
       {
         source: "/panel",
-        headers: [
-          {
-            key: "Content-Security-Policy",
-            value:
-              "frame-ancestors 'self' https://goldbuyer.io https://www.goldbuyer.io https://goldvsbitcoin.org https://www.goldvsbitcoin.org",
-          },
-        ],
+        headers: [{ key: "Content-Security-Policy", value: `frame-ancestors 'self' ${SISTER_SITES}` }],
       },
+      // Made to be embedded on other people's sites (the calculator widget).
+      { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }] },
     ];
   },
   // Migration map per docs/BUILD-SPEC.md §3: thin bitcoin-keyword pages 301

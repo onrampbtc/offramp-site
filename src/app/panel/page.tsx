@@ -28,11 +28,16 @@ export default async function PanelPage({
   searchParams: Promise<{ brand?: string; page?: string; view?: string }>;
 }) {
   const p = await searchParams;
-  const view = VIEWS.includes(p.view as PanelView) ? (p.view as PanelView) : "home";
+  const brand = normalizeBrand(p.brand);
+  // Each site's button makes a promise ("What's yours worth?", "Check an offer",
+  // "Ask a question"); the panel opens on that step. Back shows the full menu.
+  const FIRST: Record<string, PanelView> = { offramp: "value", goldbuyer: "offer", goldvsbitcoin: "ask" };
+  const explicit = VIEWS.includes(p.view as PanelView);
+  const view = explicit ? (p.view as PanelView) : FIRST[brand];
   const page = typeof p.page === "string" ? p.page.replace(/[^\w\-./]/g, "").slice(0, 120) : "";
   return (
     <div className={inter.variable}>
-      <PanelClient brand={normalizeBrand(p.brand)} page={page} initialView={view} />
+      <PanelClient brand={brand} page={page} initialView={view} explicitView={explicit} />
     </div>
   );
 }

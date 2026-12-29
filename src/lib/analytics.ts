@@ -24,6 +24,7 @@ export function startAnalytics(): void {
 
 /** Record one event. Never pass names, emails, phone numbers or note text. */
 export function track(event: string, props: Record<string, string | number | boolean | null> = {}): void {
+  startAnalytics(); // a component's first event can fire before the layout's tracker mounts
   if (!started) return;
   try {
     posthog.capture(event, props);
@@ -34,4 +35,15 @@ export function track(event: string, props: Record<string, string | number | boo
 
 export function trackPageview(): void {
   track("$pageview", { $current_url: window.location.href });
+}
+
+/** Properties added to every later event from this page (for example which site the panel is on). */
+export function setContext(props: Record<string, string | number | boolean>): void {
+  startAnalytics();
+  if (!started) return;
+  try {
+    posthog.register(props);
+  } catch {
+    /* ignore */
+  }
 }

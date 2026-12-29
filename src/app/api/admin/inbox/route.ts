@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuthUser, isSupabaseConfigured, selectRows, signObjectUrl, updateRows } from "@/lib/supabase";
+import { uuid } from "@/lib/intake";
 
 // Owner inbox API. Access = a verified Supabase session whose email is in
 // ADMIN_EMAILS (default michael@offrampgold.com). Never trusts client ids.
@@ -21,6 +22,9 @@ type LeadRow = {
   consent_at: string | null;
   persona_hints: Hints | null;
 };
+
+// Lead data must never sit in a browser or proxy cache.
+const PRIVATE = { headers: { "Cache-Control": "private, no-store" } };
 
 async function admin(request: Request) {
   const u = await getAuthUser(request);
@@ -83,14 +87,14 @@ export async function GET(request: Request) {
       };
     })
   );
-  return NextResponse.json({ leads: out });
+  return NextResponse.json({ leads: out }, PRIVATE);
 }
 
 export async function PATCH(request: Request) {
   if (!isSupabaseConfigured()) return NextResponse.json({ error: "Not configured" }, { status: 503 });
   if (!(await admin(request))) return NextResponse.json({ error: "Not authorized" }, { status: 403 });
-  const body = (await request.json().catch(() => ({}))) as { id?: unknown; status?: unknown };
-  const id = typeof body.id === "string" && /^[0-9a-f-]{36}$/i.test(body.id) ? body.id : "";
+  const body = ((await request.json().catch(() => null)) ?? {}) as { id?: unknown; status?: unknown };
+  const id = uuid(body.id);
   const status = STATUSES.find((s) => s === body.status);
   if (!id || !status) return NextResponse.json({ error: "id and a valid status required" }, { status: 400 });
 
@@ -99,5 +103,7 @@ export async function PATCH(request: Request) {
   const upd = await updateRows("leads", `id=eq.${id}`, {
     persona_hints: { ...h, status, status_at: new Date().toISOString(), ...(status === "spam" ? { spam: h.spam ?? "manual" } : {}) },
   });
-  return upd.ok ? NextResponse.json({ success: true }) : NextResponse.json({ error: "Update failed" }, { status: 500 });
+  return upd.ok
+    ? NextResponse.json({ success: true }, PRIVATE)
+    : NextResponse.json({ error: "Update failed" }, { status: 500, ...PRIVATE });
 }

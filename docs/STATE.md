@@ -38,6 +38,13 @@ Built for review. Nothing below is live until the branch is merged.
 
 Reports: `../reports/2026-12-28-content-growth/` (CONTENT-PLAN, SEARCH-CONSOLE-READ, DEALER-OUTREACH-STRATEGY).
 
+## 2026-12-29 (overnight): analytics, bundled fonts, work in flight
+
+● Fonts load from `src/fonts` via `next/font/local` (Google Fonts download failed three production builds).
+● HubSpot tracking (`HubSpotTracking`) and PostHog (`PostHogTracking`, `src/lib/analytics.ts`, Offramp's own project 853584, session recording off) on every page; panel funnel events `panel_view`, `panel_estimate`, `panel_offer_checked`, `panel_question`, `panel_saved`, `panel_note_sent`.
+● HubSpot hand-off always reports the page on offrampgold.com: HubSpot quarantined a goldbuyer.io-tagged submission as "Unregistered Site Domain" while answering 200. True site and page are in `intake_source`.
+◐ On branches, not merged: `feat/ledger-home` (ledger home, Google and code sign-in behind flags, email drafts), `fix/security-review`. Worktrees in `../_work/`.
+
 ## 2026-12-29 (later): intake now reaches Offramp's HubSpot and the Offramp inbox
 
 ● Every non-spam intake (kit request, note, saved estimate, newsletter, price alert) is saved to Supabase, then posted to the **Website intake** form in Offramp's own HubSpot (account 246721963, form 6dcbedca-af8a-4373-ae64-25626bdde575). `src/lib/hubspot.ts` → `sendToHubSpot`; no API key, both ids are public. HubSpot creates or updates the contact (name, phone, ZIP, message, `reason_for_inquiry`, `intake_source`, `intake_type`) and emails michael@offrampgold.com. The lead row records `hubspot_at` and `owner_emailed_at` in `persona_hints`.

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
+import { cronAuthorized } from "@/lib/intake";
 
 // Daily spot snapshot (spec §13): gold + BTC into spot_prices, then ISR
 // revalidation so every money page carries a fresh dated-fact sentence.
@@ -27,8 +28,7 @@ const REVALIDATE_PATHS = [
 ];
 
 export async function GET(request: Request) {
-  const auth = request.headers.get("authorization");
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
