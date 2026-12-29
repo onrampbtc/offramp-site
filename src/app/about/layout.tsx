@@ -4,7 +4,7 @@ import { BreadcrumbJsonLd, FAQJsonLd } from "@/components/JsonLd";
 export const metadata: Metadata = {
   title: "About Offramp — Who We Are",
   description:
-    "Learn about Offramp — the trusted online gold buyer paying 80%+ of melt value. Free insured shipping, assay on camera, fast payment.",
+    "About Offramp, a gold buyer in Austin, Texas: who runs it, how gold is tested, and how to reach a person.",
   keywords: [
     "about offramp",
     "online gold buyer",
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About Offramp — Who We Are",
     description:
-      "Learn about Offramp — the trusted online gold buyer paying 80%+ of melt value.",
+      "About Offramp, a gold buyer in Austin, Texas: who runs it and how to reach a person.",
     type: "website",
     locale: "en_US",
     siteName: "Offramp",
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "About Offramp — Who We Are",
     description:
-      "Learn about Offramp — the trusted online gold buyer paying 80%+ of melt value.",
+      "About Offramp, a gold buyer in Austin, Texas: who runs it and how to reach a person.",
   },
   alternates: { canonical: "https://offrampgold.com/about" },
 };
