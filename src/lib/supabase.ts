@@ -49,6 +49,12 @@ export async function updateRows(table: string, query: string, patch: Row) {
   return rest(`${table}?${query}`, { method: "PATCH", body: JSON.stringify(patch) });
 }
 
+/** DELETE rows matching a PostgREST filter query. Always pass a filter. */
+export async function deleteRows(table: string, query: string) {
+  if (!query.includes("=")) return { ok: false, status: 0, data: null };
+  return rest(`${table}?${query}`, { method: "DELETE" });
+}
+
 /** Call a Postgres function via PostgREST, e.g. rpc("search_ask_corpus", { q, n }). */
 export async function rpc(fn: string, args: Row) {
   return rest(`rpc/${fn}`, { method: "POST", body: JSON.stringify(args) });
@@ -75,6 +81,21 @@ export async function uploadObject(
     body: new Blob([bytes as BlobPart]),
   });
   return res.ok;
+}
+
+/**
+ * Remove one object from a private bucket (a piece's photo when it is
+ * deleted). True when the object is gone, including when it was never there.
+ */
+export async function deleteObject(bucket: string, path: string): Promise<boolean> {
+  if (!url || !serviceKey) return false;
+  const res = await fetch(`${url}/storage/v1/object/${bucket}/${path}`, {
+    method: "DELETE",
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+  });
+  if (res.ok || res.status === 404) return true;
+  const body = await res.text().catch(() => "");
+  return /not[_ ]?found/i.test(body);
 }
 
 /** Short-expiry signed URL for a private object (display only, never stored). */
@@ -130,4 +151,21 @@ export async function getAuthUser(request: Request): Promise<AuthUser | null> {
     email: u.email.toLowerCase(),
     emailConfirmedAt: u.email_confirmed_at ?? null,
   };
+}
+
+/**
+ * The address a person currently signs in with, read from Supabase Auth by
+ * id (service role). Null when the lookup fails or the address is not
+ * confirmed. Used before an email goes out, so it never follows an address
+ * the person has since changed.
+ */
+export async function authUserEmail(userId: string): Promise<string | null> {
+  if (!url || !serviceKey) return null;
+  const res = await fetch(`${url}/auth/v1/admin/users/${userId}`, {
+    headers: { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` },
+    cache: "no-store",
+  });
+  if (!res.ok) return null;
+  const u = (await res.json()) as { email?: string; email_confirmed_at?: string };
+  return u.email && u.email_confirmed_at ? u.email.toLowerCase() : null;
 }

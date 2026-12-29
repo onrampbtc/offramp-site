@@ -585,6 +585,14 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
     } catch {
       /* private mode */
     }
+    // Lets /ledger see that this browser made the save, so it can attach it
+    // without asking. Inside another site's frame this storage is separate
+    // from offrampgold.com's, and the ledger then lists the save to add by hand.
+    try {
+      if (session.current) localStorage.setItem("offramp-ledger-session", session.current);
+    } catch {
+      /* private mode */
+    }
     // Photos are stored only now, after the person chose to save.
     pieces.forEach((p, i) => {
       const itemId = r.data?.itemIds?.[i];

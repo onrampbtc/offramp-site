@@ -43,6 +43,8 @@ export interface EmailInput {
   text: string;
   html?: string;
   replyTo?: string;
+  /** Extra mail headers, e.g. List-Unsubscribe for one-click unsubscribe. */
+  headers?: Record<string, string>;
 }
 
 /** Send through Resend. Returns false (and logs) when not configured or on failure. */
@@ -65,6 +67,7 @@ export async function sendEmail(msg: EmailInput): Promise<boolean> {
         text: msg.text,
         html: msg.html,
         reply_to: msg.replyTo,
+        headers: msg.headers,
       }),
     });
     if (!res.ok) {

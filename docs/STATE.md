@@ -3,6 +3,26 @@
 > Read first every session. Update before every shipping commit. Statuses: ▢ todo · ◐ in progress · ● done · ⊘ blocked.
 > Last updated: 2026-12-29
 
+## 2026-12-29 (branch `feat/ledger-home`, NOT merged, NOT deployed): the Gold Ledger home
+
+Built for review. Nothing below is live until the branch is merged.
+
+● **Ledger home (signed in), `/ledger`.** Each piece: a name the owner can edit, karat, grams, today's price per gram for that karat, gold content today, change since saved (from `spot_at_estimate`). A total, the 80% to 90% share-of-melt line, and a value-over-time line from `spot_prices` (plain SVG). Add a piece by karat and grams; rename, re-weigh, remove. No weight means a per-gram value and a prompt for the weight, never a guess. Plated or gold-filled (chosen, or a GP / GF / HGE / 1/20 mark in the name) is never valued. A gold price over 72 hours old pauses the figures. Every dollar figure comes from `estimateItem()` in `src/lib/ask.ts` through `src/lib/ledger.ts`.
+● **Look.** `/ledger` uses the panel's system (`src/app/ledger/ledger.css`: Aileron, Inter, white cards, 1px lines, tabular numerals, palette in one block). The rest of the site is untouched.
+● **Claim fixed.** `/api/ledger/claim` attaches only the record saved in the session the person came from, only if it is under their verified email, and only when the same browser made the save (the panel and `/ask` leave the session id in localStorage key `offramp-ledger-session`; a session id that only arrived in a link is not sent). Everything else under that email is listed as "also found under this email" to add or ignore, including saves made in the panel on the sister sites, where browser storage is separate. Records with no pieces are left alone. A claim that fails or would pass 200 pieces returns an error, never "0 pieces".
+● **Value updates (dormant).** Switch: "Email me when my gold's value moves 5% or more", plus a monthly summary. `src/lib/ledger-updates.ts` builds the email (subject, text, HTML) from real data and selects who is due; `/api/ledger/updates` is the daily step (vercel.json, 12:45 UTC); `/api/ledger/unsubscribe` is the one-click link. It sends only when `RESEND_API_KEY` and `CRON_SECRET` are set AND `LEDGER_UPDATES_SEND=1`. Until then the step only counts (it may set a missing 5% baseline), and the page says emails have not started. Sending is at most once per person: the row is re-read and checkpointed before each send, the address is checked against the one they sign in with, and a run stops at 200 emails. A send that fails after its checkpoint is missed, not retried.
+● **Quicker sign-in (flagged off).** Continue with Google (`NEXT_PUBLIC_GOOGLE_LOGIN=1`) and a 6-digit email code (`NEXT_PUBLIC_EMAIL_CODE=1`). Dashboard steps: `docs/LOGIN-SETUP.md`.
+● **Email drafts.** `docs/emails/`: welcome, four follow-ons (days 2, 6, 13, 27), monthly, 5% alert. Drafts only; emails 1 to 5 have no sender or scheduler.
+
+**What is stored where (no migration needed):**
+- `lead_items`: one row per piece (`karat` may now also be `plated`; pieces added in the ledger have `kind` = `other`).
+- `leads`: one "ledger row" per signed-in person: `persona_hints.intake = "ledger"`, `status = "closed"`, `user_id`, verified `email`. Its `persona_hints` holds `names` (piece id to name), `dismissed` (ignored record ids) and `updates` (`move5`, `monthly`, `changed_at`, `baseline_spot`, `baseline_at`, `monthly_since`, `last_alert_at`, `last_monthly_at`, `unsubscribed_at`). `consent_marketing` is true while either option is on. These rows show under "all" in `/admin`, not under "active".
+
+▢ **Michael, to switch things on:** (1) Google: `docs/LOGIN-SETUP.md` Part A, then the Vercel flag. (2) Email code: Part B (needs Resend), then the flag. (3) Value update emails: Resend key and `CRON_SECRET` in Vercel, read `docs/emails/06` and `07`, then set `LEDGER_UPDATES_SEND=1`. (4) Run `supabase/migrations/0007_ledger_unique.sql` (one ledger row per person; check for duplicates first, the query is in the file).
+▢ Not tested (needs a real inbox or a dashboard): a real sign-in link click, a Google round trip, a code arriving by email, a real send through Resend.
+● **Review fixes (independent GPT review, Dec 29).** Browser-bound session claim; `/api/ask/photo` attaches only to an unclaimed, photo-less piece and removes a refused upload; claim stamps pieces before the record; one ledger row per person in code (lowest id, no insert on a failed read, duplicates collapsed, unsubscribe covers every row) with migration 0007 written, not run; stored fresh gold price only (no live-quote fallback) for ledger values, baselines and emails; stored JSON is re-read before every write; an email change moves the row to the new address and turns updates off; a piece's photo is deleted before its row; a coin fraction ("1/10 oz") no longer reads as plated; weights that round to zero are rejected. Not done: rotating the unsubscribe signature on resubscribe; a database function to make the JSON writes and the two-step claim atomic.
+▢ Left as it was: `/family-vault`, the homepage and the footer still describe the ledger in the old words, and other public pages still promise kits, insurance and bitcoin payout.
+
 ## 2026-12-29: growth batch 1 and the Offramp panel are live
 
 ● **Growth batch 1 (7e16187).** `/gold-calculator` now ships its text to crawlers (it rendered an empty `<main>`), 10k/14k/18k price-per-gram pages share `KaratPricePage`, silver and junk-silver calculators (both say Offramp doesn't buy silver), four redirects for pages that competed with each other.
@@ -15,7 +35,7 @@
 - Look: house design system (Aileron headings, Inter body, no serif). The palette is one block at the top of `panel.css` (Night Slate, placeholder until Michael picks). The rest of the site is still Estate Paper.
 - Each open counts as a `/panel` pageview in analytics.
 
-⊘ **Still blocking real use:** no RESEND_API_KEY in Vercel (no owner alerts, no customer emails; the panel doesn't promise any); 8 real people unanswered; public pages still promise kits, insurance, bitcoin payout and timing; Texas dealer registration unconfirmed; `ask_events` rejects `intake:*` rows (check constraint, needs a migration); the ledger claim attaches every unclaimed record for a verified email, not just the chosen one.
+⊘ **Still blocking real use:** no RESEND_API_KEY in Vercel (no owner alerts, no customer emails; the panel doesn't promise any); 8 real people unanswered; public pages still promise kits, insurance, bitcoin payout and timing; Texas dealer registration unconfirmed; `ask_events` rejects `intake:*` rows (check constraint, needs a migration); the ledger claim attaches every unclaimed record for a verified email, not just the chosen one (fixed on `feat/ledger-home`, live once that branch is merged).
 
 Reports: `../reports/2026-12-28-content-growth/` (CONTENT-PLAN, SEARCH-CONSOLE-READ, DEALER-OUTREACH-STRATEGY).
 
@@ -24,7 +44,7 @@ Reports: `../reports/2026-12-28-content-growth/` (CONTENT-PLAN, SEARCH-CONSOLE-R
 ● Fonts load from `src/fonts` via `next/font/local` (Google Fonts download failed three production builds).
 ● HubSpot tracking (`HubSpotTracking`) and PostHog (`PostHogTracking`, `src/lib/analytics.ts`, Offramp's own project 853584, session recording off) on every page; panel funnel events `panel_view`, `panel_estimate`, `panel_offer_checked`, `panel_question`, `panel_saved`, `panel_note_sent`.
 ● HubSpot hand-off always reports the page on offrampgold.com: HubSpot quarantined a goldbuyer.io-tagged submission as "Unregistered Site Domain" while answering 200. True site and page are in `intake_source`.
-◐ On branches, not merged: `feat/ledger-home` (ledger home, Google and code sign-in behind flags, email drafts), `fix/security-review`. Worktrees in `../_work/`.
+◐ On a branch, not merged: `feat/ledger-home` (ledger home, Google and code sign-in behind flags, email drafts; see the section at the top). It already contains main as of the security-review merge (c6e23f5). Worktrees in `../_work/`.
 
 ## 2026-12-29 (later): intake now reaches Offramp's HubSpot and the Offramp inbox
 
