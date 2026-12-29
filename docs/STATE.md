@@ -3,6 +3,25 @@
 > Read first every session. Update before every shipping commit. Statuses: ▢ todo · ◐ in progress · ● done · ⊘ blocked.
 > Last updated: 2026-12-29
 
+## 2026-12-29 (branch `feat/ledger-home`, NOT merged, NOT deployed): the Gold Ledger home
+
+Built for review. Nothing below is live until the branch is merged.
+
+● **Ledger home (signed in), `/ledger`.** Each piece: a name the owner can edit, karat, grams, today's price per gram for that karat, gold content today, change since saved (from `spot_at_estimate`). A total, the 80% to 90% share-of-melt line, and a value-over-time line from `spot_prices` (plain SVG). Add a piece by karat and grams; rename, re-weigh, remove. No weight means a per-gram value and a prompt for the weight, never a guess. Plated or gold-filled (chosen, or a GP / GF / HGE / 1/20 mark in the name) is never valued. A gold price over 72 hours old pauses the figures. Every dollar figure comes from `estimateItem()` in `src/lib/ask.ts` through `src/lib/ledger.ts`.
+● **Look.** `/ledger` uses the panel's system (`src/app/ledger/ledger.css`: Aileron, Inter, white cards, 1px lines, tabular numerals, palette in one block). The rest of the site is untouched.
+● **Claim fixed.** `/api/ledger/claim` attaches only the record saved in the session the person came from, and only if it is under their verified email. Other records under that email are listed as "also found under this email" to add or ignore. Records with no pieces are left alone.
+● **Value updates (dormant).** Switch: "Email me when my gold's value moves 5% or more", plus a monthly summary. `src/lib/ledger-updates.ts` builds the email (subject, text, HTML) from real data and selects who is due; `/api/ledger/updates` is the daily step (vercel.json, 12:45 UTC); `/api/ledger/unsubscribe` is the one-click link. It sends only when `RESEND_API_KEY` is set AND `LEDGER_UPDATES_SEND=1`. Until then the step counts and changes nothing, and the page says emails have not started.
+● **Quicker sign-in (flagged off).** Continue with Google (`NEXT_PUBLIC_GOOGLE_LOGIN=1`) and a 6-digit email code (`NEXT_PUBLIC_EMAIL_CODE=1`). Dashboard steps: `docs/LOGIN-SETUP.md`.
+● **Email drafts.** `docs/emails/`: welcome, four follow-ons (days 2, 6, 13, 27), monthly, 5% alert. Drafts only; emails 1 to 5 have no sender or scheduler.
+
+**What is stored where (no migration needed):**
+- `lead_items`: one row per piece (`karat` may now also be `plated`; pieces added in the ledger have `kind` = `other`).
+- `leads`: one "ledger row" per signed-in person: `persona_hints.intake = "ledger"`, `status = "closed"`, `user_id`, verified `email`. Its `persona_hints` holds `names` (piece id to name), `dismissed` (ignored record ids) and `updates` (`move5`, `monthly`, `changed_at`, `baseline_spot`, `baseline_at`, `monthly_since`, `last_alert_at`, `last_monthly_at`, `unsubscribed_at`). `consent_marketing` is true while either option is on. These rows show under "all" in `/admin`, not under "active".
+
+▢ **Michael, to switch things on:** (1) Google: `docs/LOGIN-SETUP.md` Part A, then the Vercel flag. (2) Email code: Part B (needs Resend), then the flag. (3) Value update emails: Resend key in Vercel, read `docs/emails/06` and `07`, then set `LEDGER_UPDATES_SEND=1`.
+▢ Not tested (needs a real inbox or a dashboard): a real sign-in link click, a Google round trip, a code arriving by email, a real send through Resend.
+▢ Left as it was: `/family-vault`, the homepage and the footer still describe the ledger in the old words, and other public pages still promise kits, insurance and bitcoin payout.
+
 ## 2026-12-29: growth batch 1 and the Offramp panel are live
 
 ● **Growth batch 1 (7e16187).** `/gold-calculator` now ships its text to crawlers (it rendered an empty `<main>`), 10k/14k/18k price-per-gram pages share `KaratPricePage`, silver and junk-silver calculators (both say Offramp doesn't buy silver), four redirects for pages that competed with each other.
