@@ -20,21 +20,21 @@ const SECTIONS = [
   {
     label: "Start here",
     title: "How selling gold actually works",
-    body: "What happens between the drawer and the wire transfer — kits, insurance, the recorded assay, the 48-hour lock, and where the money comes from.",
+    body: "What happens between the drawer and the wire transfer, kits, insurance, the recorded assay, the 48-hour lock, and where the money comes from.",
     links: [
       { href: "/how-it-works", label: "The process, step by step" },
       { href: "/sell", label: "Ways to sell: online, kit, or in Austin" },
-      { href: "/consult", label: "Free consult — no fee, no obligation" },
+      { href: "/consult", label: "Free consult, no fee, no obligation" },
     ],
   },
   {
     label: "Know what you have",
     title: "What your gold is honestly worth",
-    body: "Hallmarks, karats, and grams — and live numbers instead of guesses. Every figure comes from today's spot price, shown with the math.",
+    body: "Hallmarks, karats, and grams, and live numbers instead of guesses. Every figure comes from today's spot price, shown with the math.",
     links: [
-      { href: "/ask", label: "Ask Offramp — photograph it, get a read on the hallmarks" },
-      { href: "/appraise", label: "Send a photo or a note — a person replies with a range" },
-      { href: "/gold-calculator", label: "Gold calculator — a range in 60 seconds" },
+      { href: "/ask", label: "Ask Offramp, photograph it, get a read on the hallmarks" },
+      { href: "/appraise", label: "Send a photo or a note, a person replies with a range" },
+      { href: "/gold-calculator", label: "Gold calculator, a range in 60 seconds" },
       { href: "/gold-price", label: "Today's gold price, by karat" },
       { href: "/prices/14k-gold-price-per-gram", label: "14k gold price per gram" },
       { href: "/calculators", label: "All calculators" },
@@ -52,7 +52,7 @@ const SECTIONS = [
   {
     label: "Protect yourself",
     title: "The questions to ask any gold buyer",
-    body: "Payout as a percent of melt, proof of the assay, what happens if you decline — the evidence-based scorecard we publish, applied to the whole industry.",
+    body: "Payout as a percent of melt, proof of the assay, what happens if you decline, the evidence-based scorecard we publish, applied to the whole industry.",
     links: [
       { href: "/calculators/pawn-comparison", label: "Pawn shop vs. mail-in vs. Offramp" },
       {
@@ -70,12 +70,12 @@ const SECTIONS = [
   {
     label: "Go deeper",
     title: "Gold, bitcoin, and what to hold",
-    body: "For sellers who want part of the payout in bitcoin — and for anyone weighing the two assets side by side.",
+    body: "For sellers who want part of the payout in bitcoin, and for anyone weighing the two assets side by side.",
     links: [
       { href: "/gold-to-bitcoin", label: "Selling gold for bitcoin" },
       {
         href: "https://goldvsbitcoin.org",
-        label: "Gold vs. Bitcoin — the editorial deep dives",
+        label: "Gold vs. Bitcoin, the editorial deep dives",
         external: true,
       },
       {
@@ -115,21 +115,21 @@ export default function LearnPage() {
         }}
       />
 
-      <p className="label-maison text-gold-400">Learn</p>
+      <p className="eyebrow text-gold-400">Learn</p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-        Everything a gold seller should know — before talking to any buyer,
+        Everything a gold seller should know, before talking to any buyer,
         including us
       </h1>
       <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
         The industry works because sellers don&rsquo;t know the numbers. We
         publish them: what melt value is, what different buyers actually pay
-        against it, and how to check anyone&rsquo;s math — ours included.
+        against it, and how to check anyone&rsquo;s math, ours included.
       </p>
 
       <div className="mt-12 grid gap-6 md:grid-cols-2">
         {SECTIONS.map((s) => (
           <section key={s.title} className="rounded-xl border border-line bg-raise p-7">
-            <p className="label-maison text-gold-400">{s.label}</p>
+            <p className="eyebrow text-gold-400">{s.label}</p>
             <h2 className="mt-3 font-display text-2xl font-semibold text-ink">{s.title}</h2>
             <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">{s.body}</p>
             <ul className="mt-5 space-y-2.5">
@@ -164,8 +164,8 @@ export default function LearnPage() {
           className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink"
         >
           Book a free consultation
-        </Link>{" "}
-        — fifteen minutes, a person in Austin, no obligation.
+        </Link>{" "},
+        fifteen minutes, a person in Austin, no obligation.
       </p>
     </div>
   );

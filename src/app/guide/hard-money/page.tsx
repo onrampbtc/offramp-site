@@ -31,7 +31,7 @@ export default function HardMoneyPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Thesis
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -41,7 +41,7 @@ export default function HardMoneyPage() {
             Throughout history, civilizations that adopted hard money thrived.
             Those that abandoned it declined. The pattern is unbroken.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -51,12 +51,12 @@ export default function HardMoneyPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
               Hard money is money whose supply cannot be easily increased. Gold
-              was the original hard money &mdash; scarce, durable, and resistant
+              was the original hard money, scarce, durable, and resistant
               to manipulation. The gold standard formalized this principle.
               Bitcoin carries it into the digital age with a mathematically
               fixed supply of 21&nbsp;million coins. Hard money protects
@@ -82,7 +82,7 @@ export default function HardMoneyPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Gold has the highest stock-to-flow ratio of any physical
-              commodity. All the gold ever mined still exists &mdash;
+              commodity. All the gold ever mined still exists,
               approximately 205,000 tonnes. Annual production adds about
               3,500 tonnes, or roughly 1.7% per year. It would take over
               60 years of mining at current rates to double the existing supply.
@@ -91,7 +91,7 @@ export default function HardMoneyPage() {
               Contrast this with fiat currencies, where a central bank can
               increase the supply by 40% in two years, as the Federal Reserve
               did between 2020 and 2022. Fiat money has a stock-to-flow ratio
-              that approaches zero in practice &mdash; production is unlimited
+              that approaches zero in practice, production is unlimited
               and costless. This is the essence of &ldquo;soft&rdquo; money.
             </p>
           </section>
@@ -108,7 +108,7 @@ export default function HardMoneyPage() {
               that no other element matches.
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
-              It is chemically inert &mdash; it does not rust, tarnish, or
+              It is chemically inert, it does not rust, tarnish, or
               decay. It is scarce enough to be valuable but not so rare that
               it cannot function as a medium of exchange. It is malleable
               enough to be coined and divided. And critically, its supply
@@ -183,7 +183,7 @@ export default function HardMoneyPage() {
               The Fiat Experiment: 1971&ndash;Present
             </h2>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Since 1971, all major currencies have been soft money &mdash;
+              Since 1971, all major currencies have been soft money,
               backed by nothing but government promises and legal tender laws.
               The results have been predictable to anyone who understands
               monetary history.
@@ -201,8 +201,8 @@ export default function HardMoneyPage() {
               savings and loan crisis, the dot-com bubble, the 2008 financial
               crisis, the COVID monetary expansion. Each crisis is met with
               more money printing, which sets the stage for the next crisis.
-              The cycle continues because the fundamental problem &mdash;
-              soft money &mdash; is never addressed.
+              The cycle continues because the fundamental problem,
+              soft money, is never addressed.
             </p>
           </section>
 
@@ -213,7 +213,7 @@ export default function HardMoneyPage() {
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Bitcoin emerged in 2009 as a direct response to the failures of
               soft money. Its creator, Satoshi Nakamoto, embedded a headline
-              about bank bailouts in the genesis block &mdash; a clear
+              about bank bailouts in the genesis block, a clear
               statement of purpose.
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
@@ -221,7 +221,7 @@ export default function HardMoneyPage() {
               supply is capped at 21&nbsp;million coins. New supply is issued
               on a predetermined schedule that halves approximately every four
               years. By 2140, all 21&nbsp;million coins will have been mined.
-              No central authority can change this schedule &mdash; it is
+              No central authority can change this schedule, it is
               enforced by thousands of independent nodes running open-source
               code.
             </p>
@@ -250,10 +250,10 @@ export default function HardMoneyPage() {
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Gold and Bitcoin are not competitors. They are allies in the
               same cause: protecting individual wealth from monetary
-              debasement. Gold provides the physical foundation &mdash;
+              debasement. Gold provides the physical foundation,
               5,000 years of proven reliability, tangible presence, and
-              universal recognition. Bitcoin provides the digital layer
-              &mdash; borderless transfer, perfect scarcity, and resistance
+              universal recognition. Bitcoin provides the digital layer,
+              borderless transfer, perfect scarcity, and resistance
               to physical seizure.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
@@ -271,7 +271,7 @@ export default function HardMoneyPage() {
               href="/guide/gold-standard"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Deep Dive
               </p>
               <p className="text-cream font-display text-xl">
@@ -285,7 +285,7 @@ export default function HardMoneyPage() {
               href="/guide/currency-debasement"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -299,7 +299,7 @@ export default function HardMoneyPage() {
               href="/guide/store-of-value"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -324,7 +324,7 @@ export default function HardMoneyPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/gold-to-bitcoin"
-                className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Gold to Bitcoin
               </Link>

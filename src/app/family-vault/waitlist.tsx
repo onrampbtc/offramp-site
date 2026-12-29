@@ -42,12 +42,12 @@ export function VaultWaitlist() {
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         placeholder="you@example.com"
-        className="w-full rounded-full border border-line-2 bg-paper px-5 py-3 font-body text-sm text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
+        className="w-full min-h-12 rounded-lg border border-line-2 bg-paper px-4 py-3 font-body text-base text-ink placeholder:text-ink-3 focus:border-ink focus:outline-none"
       />
       <button
         type="submit"
         disabled={state === "sending"}
-        className="shrink-0 rounded-full bg-ink px-7 py-3 font-body text-sm font-semibold text-paper transition-opacity hover:opacity-90 disabled:opacity-50"
+        className="btn btn-primary shrink-0 disabled:opacity-50"
       >
         {state === "sending" ? "Adding you" : "Join the waitlist"}
       </button>

@@ -31,7 +31,7 @@ export default function GoldVsBitcoinInvestmentPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -41,7 +41,7 @@ export default function GoldVsBitcoinInvestmentPage() {
             Returns data, volatility analysis, and portfolio allocation theory
             for the two premier hard assets.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -51,7 +51,7 @@ export default function GoldVsBitcoinInvestmentPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -132,8 +132,8 @@ export default function GoldVsBitcoinInvestmentPage() {
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Bitcoin&apos;s volatility is its most common criticism. Drawdowns
               of 50&ndash;85% have occurred multiple times. For an investor who
-              needs stability &mdash; someone approaching retirement or
-              managing a trust &mdash; this level of volatility can be
+              needs stability, someone approaching retirement or
+              managing a trust, this level of volatility can be
               unacceptable.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
@@ -185,7 +185,7 @@ export default function GoldVsBitcoinInvestmentPage() {
                   key={item.profile}
                   className="bg-bg-card border border-cream-08 rounded-xl p-6"
                 >
-                  <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+                  <p className="eyebrow mb-2">
                     {item.profile}
                   </p>
                   <p className="text-cream font-body text-sm font-medium">
@@ -241,7 +241,7 @@ export default function GoldVsBitcoinInvestmentPage() {
               href="/guide/bitcoin-vs-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -255,7 +255,7 @@ export default function GoldVsBitcoinInvestmentPage() {
               href="/gold-to-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Convert
               </p>
               <p className="text-cream font-display text-xl">
@@ -279,7 +279,7 @@ export default function GoldVsBitcoinInvestmentPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/gold-to-bitcoin"
-                className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Gold to Bitcoin
               </Link>

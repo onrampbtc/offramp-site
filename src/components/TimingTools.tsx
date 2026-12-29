@@ -48,7 +48,7 @@ export function TimingTools({ spot }: { spot: number }) {
   }
 
   const field =
-    "w-full rounded-lg border border-line-2 bg-paper px-4 py-3 font-mono text-base text-ink focus:border-ink focus:outline-none";
+    "w-full rounded-lg border border-line-2 bg-paper px-4 py-3 tabular-nums text-base text-ink focus:border-ink focus:outline-none";
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
@@ -68,7 +68,7 @@ export function TimingTools({ spot }: { spot: number }) {
                 <p className="font-body text-sm font-semibold text-ink">{s.label}</p>
                 <p className="font-body text-xs text-ink-3">{s.note}</p>
               </div>
-              <p className="font-mono text-base text-ink">
+              <p className="tabular-nums text-base text-ink">
                 {usd(v * (1 + s.lo))} to {usd(v * (1 + s.hi))}
               </p>
             </div>
@@ -83,12 +83,12 @@ export function TimingTools({ spot }: { spot: number }) {
       <section className="rounded-xl border border-line bg-raise p-6 sm:p-8" aria-labelledby="alert-h">
         <h2 id="alert-h" className="font-display text-2xl font-semibold text-ink">Tell me when gold hits my number</h2>
         <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">
-          {spot ? <>Gold is <span className="font-mono text-ink">{usd(spot)}</span> an ounce now. </> : null}
+          {spot ? <>Gold is <span className="tabular-nums text-ink">{usd(spot)}</span> an ounce now. </> : null}
           Pick a price and we&apos;ll email you once, when it gets there. No spam, unsubscribe anytime.
         </p>
         {status === "sent" ? (
           <p className="mt-6 font-body text-base text-ink">
-            Done. We&apos;ll email you when gold reaches <span className="font-mono">{usd(Number(target))}</span> an ounce.
+            Done. We&apos;ll email you when gold reaches <span className="tabular-nums">{usd(Number(target))}</span> an ounce.
           </p>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-4">
@@ -103,11 +103,11 @@ export function TimingTools({ spot }: { spot: number }) {
             <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
               <input tabIndex={-1} autoComplete="off" value={company} onChange={(e) => setCompany(e.target.value)} />
             </div>
-            {err && <p className="font-body text-sm text-coral" role="alert">{err}</p>}
+            {err && <p className="font-body text-sm text-error" role="alert">{err}</p>}
             <button
               type="submit"
               disabled={status === "sending"}
-              className="rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+              className="btn btn-primary disabled:opacity-50"
             >
               {status === "sending" ? "Saving…" : "Set my alert"}
             </button>

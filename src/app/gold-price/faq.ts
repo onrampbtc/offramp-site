@@ -1,4 +1,4 @@
-// Shared FAQ source for /gold-price — consumed by page.tsx (visible accordion)
+// Shared FAQ source for /gold-price, consumed by page.tsx (visible accordion)
 // and layout.tsx (FAQPage JSON-LD) so the two never drift.
 
 export const GOLD_PRICE_FAQ: { question: string; answer: string }[] = [
@@ -10,7 +10,7 @@ export const GOLD_PRICE_FAQ: { question: string; answer: string }[] = [
   {
     question: "How much is 14k gold worth per gram today?",
     answer:
-      "14k gold is 58.3% pure, so its value per gram is the live 24k gram price multiplied by 0.583. The exact figure updates live in the per-karat table on this page. Note that the melt value is the metal's worth — what a buyer pays depends on their payout rate.",
+      "14k gold is 58.3% pure, so its value per gram is the live 24k gram price multiplied by 0.583. The exact figure updates live in the per-karat table on this page. Note that the melt value is the metal's worth, what a buyer pays depends on their payout rate.",
   },
   {
     question: "What is the difference between the spot price and what I get paid?",

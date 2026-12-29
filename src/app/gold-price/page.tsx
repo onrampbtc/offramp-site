@@ -112,13 +112,13 @@ export default function GoldPricePage() {
       {/*  HERO                                                        */}
       {/* ============================================================ */}
       <section className="relative px-6 pt-32 pb-16 text-center">
-        <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-4">
+        <p className="eyebrow mb-4">
           Live Spot Price
         </p>
         <h1 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-semibold tracking-tight leading-[1.1]">
           Gold Price Today:
           <br />
-          <span className="text-gold-shimmer">USD and Bitcoin</span>
+          <span className="text-gold-500">USD and Bitcoin</span>
         </h1>
         <p className="mt-6 max-w-2xl mx-auto text-lg text-cream-60 font-body leading-relaxed">
           The live gold spot price today is displayed on this page in both
@@ -130,7 +130,7 @@ export default function GoldPricePage() {
       {/*  LARGE PRICE DISPLAY                                         */}
       {/* ============================================================ */}
       <section className="relative mx-auto max-w-4xl px-6">
-        <div className="border-gold-gradient rounded-2xl p-8 sm:p-12 glow-gold">
+        <div className="border border-line bg-paper rounded-2xl p-8 sm:p-12">
           {/* Live indicator */}
           <div className="flex items-center justify-between mb-8">
             <div className="flex items-center gap-2 text-sm text-cream-45 font-body">
@@ -141,23 +141,23 @@ export default function GoldPricePage() {
                 Live &middot; Updated {lastUpdated || "--:--:--"}
               </span>
             </div>
-            <span className="text-xs font-mono text-cream-35 uppercase tracking-wider">
+            <span className="label-caps">
               XAU/USD
             </span>
           </div>
 
           {/* Main price */}
           <div className="text-center mb-8">
-            <p className="text-xs font-body uppercase tracking-[0.2em] text-cream-45 mb-3">
+            <p className="label-caps mb-3">
               Gold Spot Price per Troy Ounce
             </p>
-            <p className="font-mono text-5xl sm:text-6xl md:text-7xl font-medium text-cream tracking-tight">
+            <p className="tabular-nums text-5xl sm:text-6xl md:text-7xl font-medium text-cream tracking-tight">
               {fmtUSD(spotPrice)}
             </p>
 
             {/* Live price badge */}
             <div className="mt-4 inline-flex items-center gap-2 rounded-full bg-gold-500/10 border border-gold-500/20 px-4 py-1.5">
-              <span className="font-mono text-sm text-gold-400">
+              <span className="tabular-nums text-sm text-gold-400">
                 Updated every 60s
               </span>
             </div>
@@ -182,11 +182,11 @@ export default function GoldPricePage() {
                 key={stat.label}
                 className="rounded-xl bg-bg/50 border border-cream-08 p-4 text-center"
               >
-                <p className="text-[10px] font-body uppercase tracking-widest text-cream-35 mb-1">
+                <p className="label-caps mb-1">
                   {stat.label}
                 </p>
                 <p
-                  className={`font-mono text-base sm:text-lg font-medium ${
+                  className={`tabular-nums text-base sm:text-lg font-medium ${
                     stat.gold ? "text-gold-400" : "text-cream"
                   }`}
                 >
@@ -203,7 +203,7 @@ export default function GoldPricePage() {
       {/* ============================================================ */}
       <section className="mx-auto mt-20 max-w-4xl px-6">
         <div className="text-center mb-12">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             Price Table
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight">
@@ -215,13 +215,13 @@ export default function GoldPricePage() {
           <table className="w-full min-w-[500px] text-left">
             <thead>
               <tr className="border-b border-cream-08 bg-bg-card">
-                <th className="px-6 py-4 font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-6 py-4">
                   Unit
                 </th>
-                <th className="px-6 py-4 text-right font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-6 py-4 text-right">
                   USD
                 </th>
-                <th className="px-6 py-4 text-right font-body text-xs font-semibold uppercase tracking-widest text-gold-500">
+                <th className="label-caps px-6 py-4 text-right">
                   BTC
                 </th>
               </tr>
@@ -265,12 +265,12 @@ export default function GoldPricePage() {
                     </span>
                   </td>
                   <td className="px-6 py-5 text-right">
-                    <span className="font-mono text-base text-cream">
+                    <span className="tabular-nums text-base text-cream">
                       {fmtUSD(row.usd)}
                     </span>
                   </td>
                   <td className="px-6 py-5 text-right">
-                    <span className="font-mono text-base text-gold-400">
+                    <span className="tabular-nums text-base text-gold-400">
                       {fmtBTC(row.btc)}
                     </span>
                   </td>
@@ -286,7 +286,7 @@ export default function GoldPricePage() {
       {/* ============================================================ */}
       <section className="mx-auto mt-20 max-w-4xl px-6">
         <div className="text-center mb-12">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             By Karat
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight">
@@ -303,16 +303,16 @@ export default function GoldPricePage() {
           <table className="w-full min-w-[500px] text-left">
             <thead>
               <tr className="border-b border-cream-08 bg-bg-card">
-                <th className="px-6 py-4 font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-6 py-4">
                   Karat
                 </th>
-                <th className="px-6 py-4 font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-6 py-4">
                   Purity
                 </th>
-                <th className="px-6 py-4 text-right font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-6 py-4 text-right">
                   Per Gram
                 </th>
-                <th className="px-6 py-4 text-right font-body text-xs font-semibold uppercase tracking-widest text-gold-500">
+                <th className="label-caps px-6 py-4 text-right">
                   Per DWT
                 </th>
               </tr>
@@ -329,17 +329,17 @@ export default function GoldPricePage() {
                     </span>
                   </td>
                   <td className="px-6 py-5">
-                    <span className="font-mono text-sm text-cream-45">
+                    <span className="tabular-nums text-sm text-cream-45">
                       {(row.purity * 100).toFixed(1)}%
                     </span>
                   </td>
                   <td className="px-6 py-5 text-right">
-                    <span className="font-mono text-base text-cream">
+                    <span className="tabular-nums text-base text-cream">
                       {fmtUSD(row.perGram)}
                     </span>
                   </td>
                   <td className="px-6 py-5 text-right">
-                    <span className="font-mono text-base text-gold-400">
+                    <span className="tabular-nums text-base text-gold-400">
                       {fmtUSD(row.perDwt)}
                     </span>
                   </td>
@@ -350,7 +350,7 @@ export default function GoldPricePage() {
         </div>
         <p className="mt-4 text-center text-xs text-cream-35 font-body">
           Melt value shown. When you sell, Offramp pays up to{" "}
-          {Math.round(OFFRAMP_PAYOUT * 100)}% of melt &mdash; roughly double a
+          {Math.round(OFFRAMP_PAYOUT * 100)}% of melt, roughly double a
           typical pawn shop.
         </p>
       </section>
@@ -359,9 +359,9 @@ export default function GoldPricePage() {
       {/*  INLINE "WHAT'S MY GOLD WORTH" CALCULATOR                    */}
       {/* ============================================================ */}
       <section className="mx-auto mt-20 max-w-3xl px-6">
-        <div className="border-gold-gradient rounded-2xl p-8 sm:p-10">
+        <div className="border border-line bg-paper rounded-2xl p-8 sm:p-10">
           <div className="text-center mb-8">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-3">
+            <p className="eyebrow mb-3">
               Instant Estimate
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight">
@@ -370,7 +370,7 @@ export default function GoldPricePage() {
           </div>
 
           {/* Karat selector */}
-          <label className="block text-[10px] font-body uppercase tracking-widest text-cream-35 mb-2">
+          <label className="block mb-2 font-body text-sm font-semibold text-ink">
             Gold Purity (Karat)
           </label>
           <div className="flex gap-2 mb-6">
@@ -378,7 +378,7 @@ export default function GoldPricePage() {
               <button
                 key={k.slug}
                 onClick={() => setCalcKarat(i)}
-                className={`flex-1 rounded-lg border py-2.5 font-mono text-sm transition-all ${
+                className={`flex-1 rounded-lg border py-2.5 tabular-nums text-sm transition-all ${
                   i === calcKarat
                     ? "border-gold-500 bg-gold-500/10 text-gold-400"
                     : "border-cream-15 bg-bg-card text-cream-60 hover:border-cream-35"
@@ -390,7 +390,7 @@ export default function GoldPricePage() {
           </div>
 
           {/* Weight input */}
-          <label className="block text-[10px] font-body uppercase tracking-widest text-cream-35 mb-2">
+          <label className="block mb-2 font-body text-sm font-semibold text-ink">
             Weight (grams)
           </label>
           <div className="flex items-center gap-2 mb-8">
@@ -412,7 +412,7 @@ export default function GoldPricePage() {
                 const v = parseFloat(e.target.value);
                 if (!isNaN(v) && v > 0) setCalcGrams(v);
               }}
-              className="flex-1 rounded-lg border border-cream-15 bg-bg px-4 py-3 text-center font-mono text-xl text-cream focus:border-gold-500 focus:outline-none"
+              className="flex-1 rounded-lg border border-cream-15 bg-bg px-4 py-3 text-center tabular-nums text-xl text-cream focus:border-gold-500 focus:outline-none"
             />
             <button
               onClick={() =>
@@ -428,24 +428,24 @@ export default function GoldPricePage() {
           {/* Result */}
           <div className="grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-bg/50 border border-cream-08 p-4">
-              <p className="text-[10px] font-body uppercase tracking-widest text-cream-35 mb-1">
+              <p className="label-caps mb-1">
                 Melt Value
               </p>
-              <p className="font-mono text-lg text-cream">{fmtUSD(calc.melt)}</p>
+              <p className="tabular-nums text-lg text-cream">{fmtUSD(calc.melt)}</p>
             </div>
             <div className="rounded-xl bg-gold-500/[0.06] border border-gold-500/20 p-4">
-              <p className="text-[10px] font-body uppercase tracking-widest text-gold-500 mb-1">
+              <p className="eyebrow mb-1">
                 Offramp Pays
               </p>
-              <p className="font-mono text-lg text-gold-400">
+              <p className="tabular-nums text-lg text-gold-400">
                 {fmtUSD(calc.pays)}
               </p>
             </div>
             <div className="rounded-xl bg-bg/50 border border-cream-08 p-4">
-              <p className="text-[10px] font-body uppercase tracking-widest text-cream-35 mb-1">
+              <p className="label-caps mb-1">
                 In Bitcoin
               </p>
-              <p className="font-mono text-lg text-cream">
+              <p className="tabular-nums text-lg text-cream">
                 {fmtBTC(calc.btc)}
               </p>
             </div>
@@ -453,7 +453,7 @@ export default function GoldPricePage() {
 
           <Link
             href={`/gold-calculator?k=${calc.slug}&g=${calcGrams}`}
-            className="mt-6 flex w-full items-center justify-center rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 px-6 py-3.5 font-body text-sm font-semibold text-bg transition-all hover:scale-[1.02]"
+            className="btn btn-primary mt-6 w-full"
           >
             Open the full calculator &rarr;
           </Link>
@@ -465,7 +465,7 @@ export default function GoldPricePage() {
       {/* ============================================================ */}
       <section className="mx-auto mt-20 max-w-4xl px-6">
         <div className="text-center mb-12">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             BTC Conversion
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight">
@@ -476,24 +476,24 @@ export default function GoldPricePage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           {/* Bitcoin Price */}
           <div className="bg-bg-card rounded-2xl p-6 sm:p-8 border border-cream-08">
-            <p className="text-xs font-body uppercase tracking-widest text-cream-35 mb-3">
+            <p className="label-caps mb-3">
               Bitcoin Price
             </p>
-            <p className="font-mono text-2xl sm:text-3xl font-medium text-cream">
+            <p className="tabular-nums text-2xl sm:text-3xl font-medium text-cream">
               {fmtUSD(btcPrice, 0)}
             </p>
-            <p className="mt-1 text-xs text-cream-35 font-mono">BTC/USD</p>
+            <p className="mt-1 text-xs text-cream-35 tabular-nums">BTC/USD</p>
           </div>
 
           {/* Gold/BTC Ratio */}
-          <div className="bg-bg-card rounded-2xl p-6 sm:p-8 border border-gold-500/20 glow-gold">
-            <p className="text-xs font-body uppercase tracking-widest text-gold-500 mb-3">
+          <div className="bg-bg-card rounded-2xl p-6 sm:p-8 border border-gold-500/20">
+            <p className="eyebrow mb-3">
               1 oz Gold in BTC
             </p>
-            <p className="font-mono text-2xl sm:text-3xl font-medium text-gold-400">
+            <p className="tabular-nums text-2xl sm:text-3xl font-medium text-gold-400">
               {fmtBTC(prices.goldToBtcRatio)}
             </p>
-            <p className="mt-1 text-xs text-cream-35 font-mono">
+            <p className="mt-1 text-xs text-cream-35 tabular-nums">
               {Math.round(prices.goldToBtcRatio * 1e8).toLocaleString("en-US")}{" "}
               sats
             </p>
@@ -501,13 +501,13 @@ export default function GoldPricePage() {
 
           {/* BTC buys X oz */}
           <div className="bg-bg-card rounded-2xl p-6 sm:p-8 border border-cream-08">
-            <p className="text-xs font-body uppercase tracking-widest text-cream-35 mb-3">
+            <p className="label-caps mb-3">
               1 BTC Buys
             </p>
-            <p className="font-mono text-2xl sm:text-3xl font-medium text-cream">
+            <p className="tabular-nums text-2xl sm:text-3xl font-medium text-cream">
               {(btcPrice / spotPrice).toFixed(2)} oz
             </p>
-            <p className="mt-1 text-xs text-cream-35 font-mono">
+            <p className="mt-1 text-xs text-cream-35 tabular-nums">
               of pure gold
             </p>
           </div>
@@ -519,7 +519,7 @@ export default function GoldPricePage() {
       {/* ============================================================ */}
       <section className="mx-auto mt-20 max-w-4xl px-6">
         <div className="text-center mb-12">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             Historical Context
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight">
@@ -530,10 +530,10 @@ export default function GoldPricePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
           {/* All-Time High */}
           <div className="bg-bg-card rounded-2xl p-8 border border-cream-08">
-            <p className="text-xs font-body uppercase tracking-widest text-cream-35 mb-4">
+            <p className="label-caps mb-4">
               All-Time High
             </p>
-            <p className="font-mono text-3xl sm:text-4xl font-medium text-cream mb-2">
+            <p className="tabular-nums text-3xl sm:text-4xl font-medium text-cream mb-2">
               $3,500.00
             </p>
             <p className="text-sm text-cream-45 font-body">
@@ -545,10 +545,10 @@ export default function GoldPricePage() {
 
           {/* Year Performance */}
           <div className="bg-bg-card rounded-2xl p-8 border border-cream-08">
-            <p className="text-xs font-body uppercase tracking-widest text-cream-35 mb-4">
+            <p className="label-caps mb-4">
               2024 Performance
             </p>
-            <p className="font-mono text-3xl sm:text-4xl font-medium text-green-400 mb-2">
+            <p className="tabular-nums text-3xl sm:text-4xl font-medium text-green-400 mb-2">
               +27.2%
             </p>
             <p className="text-sm text-cream-45 font-body">
@@ -560,10 +560,10 @@ export default function GoldPricePage() {
 
           {/* 5-Year */}
           <div className="bg-bg-card rounded-2xl p-8 border border-cream-08">
-            <p className="text-xs font-body uppercase tracking-widest text-cream-35 mb-4">
+            <p className="label-caps mb-4">
               5-Year Return
             </p>
-            <p className="font-mono text-3xl sm:text-4xl font-medium text-green-400 mb-2">
+            <p className="tabular-nums text-3xl sm:text-4xl font-medium text-green-400 mb-2">
               +85%
             </p>
             <p className="text-sm text-cream-45 font-body">
@@ -575,7 +575,7 @@ export default function GoldPricePage() {
 
           {/* Key Drivers */}
           <div className="bg-bg-card rounded-2xl p-8 border border-cream-08">
-            <p className="text-xs font-body uppercase tracking-widest text-cream-35 mb-4">
+            <p className="label-caps mb-4">
               Key Price Drivers
             </p>
             <ul className="space-y-3">
@@ -603,7 +603,7 @@ export default function GoldPricePage() {
       {/* ============================================================ */}
       <section className="mx-auto mt-20 max-w-3xl px-6">
         <div className="text-center mb-12">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             Questions
           </p>
           <h2 className="font-display text-3xl sm:text-4xl md:text-5xl font-semibold tracking-tight">
@@ -635,14 +635,6 @@ export default function GoldPricePage() {
       {/*  CTA                                                         */}
       {/* ============================================================ */}
       <section className="mx-auto mt-28 max-w-3xl px-6 pb-32 text-center relative">
-        <div
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px]"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%)",
-          }}
-        />
 
         <h2 className="relative font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
           Ready to sell at today&apos;s price?
@@ -654,7 +646,7 @@ export default function GoldPricePage() {
         <div className="relative mt-10">
           <Link
             href="/sell"
-            className="group inline-flex items-center justify-center px-10 py-5 text-lg font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+            className="btn btn-primary group"
           >
             Sell Your Gold Now
             <svg

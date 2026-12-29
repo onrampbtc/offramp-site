@@ -31,7 +31,7 @@ export default function SellInheritedGoldPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -39,10 +39,10 @@ export default function SellInheritedGoldPage() {
           </h1>
           <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
             A thoughtful guide for navigating the process of selling inherited
-            precious metals &mdash; balancing financial decisions with
+            precious metals, balancing financial decisions with
             sentimental value.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function SellInheritedGoldPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -136,8 +136,8 @@ export default function SellInheritedGoldPage() {
               price.
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Vintage jewelry from known designers &mdash; Cartier, Tiffany,
-              Van Cleef &amp; Arpels &mdash; can also be worth far more as
+              Vintage jewelry from known designers, Cartier, Tiffany,
+              Van Cleef &amp; Arpels, can also be worth far more as
               jewelry than as scrap gold. If you suspect a piece might be
               collectible, have it appraised by a specialist before selling
               for melt.
@@ -180,7 +180,7 @@ export default function SellInheritedGoldPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               Offramp is a particularly good fit for inherited gold because we
-              handle mixed lots &mdash; jewelry, coins, and bullion all in one
+              handle mixed lots, jewelry, coins, and bullion all in one
               shipment. Each piece is tested individually with our assay
               spectrometer and recorded on video, so you know exactly what each
               item was worth.
@@ -193,7 +193,7 @@ export default function SellInheritedGoldPage() {
               href="/sell"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Get Started
               </p>
               <p className="text-cream font-display text-xl">
@@ -207,7 +207,7 @@ export default function SellInheritedGoldPage() {
               href="/sell-jewelry"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -221,7 +221,7 @@ export default function SellInheritedGoldPage() {
               href="/sell-coins"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -244,7 +244,7 @@ export default function SellInheritedGoldPage() {
             </p>
             <Link
               href="/sell"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Start Your Sale
             </Link>

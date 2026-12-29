@@ -27,7 +27,7 @@ const FAQ_ITEMS = [
   {
     question: "How do you test my gold?",
     answer:
-      "We use a Thermo Scientific Niton precision assay equipment — the same technology used by refineries and assay offices. Every test is performed under video so you can see the exact purity and weight readings for your items.",
+      "We use a Thermo Scientific Niton precision assay equipment, the same technology used by refineries and assay offices. Every test is performed under video so you can see the exact purity and weight readings for your items.",
   },
   {
     question: "Can I get paid in Bitcoin?",
@@ -47,7 +47,7 @@ const FAQ_ITEMS = [
   {
     question: "Do I need to know the karat of my gold?",
     answer:
-      "No. Our precision assay equipment precisely determines the purity of your gold regardless of markings. Many items are unmarked or incorrectly stamped — our testing gives you an accurate reading.",
+      "No. Our precision assay equipment precisely determines the purity of your gold regardless of markings. Many items are unmarked or incorrectly stamped, our testing gives you an accurate reading.",
   },
   {
     question: "Is there a minimum amount of gold I can sell?",
@@ -61,22 +61,14 @@ export default function FAQPage() {
     <>
       {/* ── Hero ── */}
       <section className="relative min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,76,0.10) 0%, transparent 70%)",
-          }}
-        />
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Common Questions
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.1]">
             Frequently Asked
             <br />
-            <span className="text-gold-shimmer">Questions</span>
+            <span className="text-gold-500">Questions</span>
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
             Everything you need to know about selling gold with Offramp.
@@ -105,7 +97,7 @@ export default function FAQPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-8 py-4 font-body text-sm font-semibold uppercase tracking-widest text-bg transition-transform hover:scale-105"
+              className="btn btn-primary"
             >
               Contact Us
               <svg
@@ -124,7 +116,7 @@ export default function FAQPage() {
             </Link>
             <Link
               href="/get-kit"
-              className="inline-flex items-center gap-2 rounded-full border border-cream-15 px-8 py-4 font-body text-sm font-semibold uppercase tracking-widest text-cream transition-all hover:border-gold-500/30 hover:text-gold-500"
+              className="btn btn-secondary"
             >
               Get Your Free Kit
             </Link>
@@ -169,7 +161,7 @@ function FAQAccordion() {
             key={i}
             className={`rounded-xl border transition-all duration-300 ${
               isOpen
-                ? "border-gold-500/20 bg-bg-card shadow-[0_0_30px_rgba(201,168,76,0.04)]"
+                ? "border-gold-500/20 bg-bg-card"
                 : "border-cream-08 bg-bg-card hover:border-cream-15"
             }`}
           >

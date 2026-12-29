@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Seal } from "@/components/Logo";
+import { Wordmark } from "@/components/Logo";
 
 const PHONE_DISPLAY = "(512) 983-5997";
 const PHONE_HREF = `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+15129835997"}`;
@@ -45,27 +45,28 @@ export function Footer() {
 
   return (
     <footer className="border-t border-line bg-paper">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+      {/* Extra room at the bottom so the corner button never sits on the last line. */}
+      <div className="mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
           {/* NAP block */}
           <div>
-            <p className="flex items-center gap-2 font-display text-xl font-semibold text-ink">
-              <Seal size={22} className="text-ink" /> Offramp
+            <p>
+              <Wordmark className="text-xl" />
             </p>
-            <p className="mt-3 max-w-xs font-body text-sm leading-relaxed text-ink-2">
+            <p className="mt-3 max-w-xs font-body text-base leading-relaxed text-ink-2">
               The family way to know, keep, and sell your gold.
             </p>
-            <address className="mt-5 space-y-1 font-mono text-[13px] not-italic leading-relaxed text-ink-2">
+            <address className="mt-5 space-y-1 font-body text-[15px] not-italic leading-relaxed text-ink-2">
               <p>500 W 2nd St Ste 1900</p>
               <p>Austin, TX 78701</p>
               <p className="pt-1">
-                <a href={PHONE_HREF} className="text-ink transition-colors hover:text-gold-400">
+                <a href={PHONE_HREF} className="font-semibold text-ink underline decoration-line-2 underline-offset-4">
                   {PHONE_DISPLAY}
                 </a>
               </p>
-              <p className="text-ink-3">Mon-Fri 9:00-5:00 CT · by appointment</p>
+              <p>Mon-Fri 9:00-5:00 CT · by appointment</p>
               <p>
-                <a href="mailto:hello@offrampgold.com" className="text-ink transition-colors hover:text-gold-400">
+                <a href="mailto:hello@offrampgold.com" className="font-semibold text-ink underline decoration-line-2 underline-offset-4">
                   hello@offrampgold.com
                 </a>
               </p>
@@ -74,13 +75,13 @@ export function Footer() {
 
           {LINK_COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
-              <p className="font-body text-sm font-semibold text-ink">{col.title}</p>
+              <p className="eyebrow">{col.title}</p>
               <ul className="mt-4 space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.href}>
                     <Link
                       href={l.href}
-                      className="font-body text-sm text-ink-2 transition-colors hover:text-ink"
+                      className="font-body text-[15px] text-ink-2 transition-colors hover:text-ink hover:underline"
                     >
                       {l.label}
                     </Link>
@@ -94,10 +95,8 @@ export function Footer() {
         {/* Hairline + bottom row */}
         <div className="mt-12 border-t border-line pt-6">
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div className="flex items-center gap-3">
-              {/* Stamped-seal mark */}
-              <Seal size={34} className="text-ink-3" />
-              <p className="font-body text-xs leading-relaxed text-ink-3">
+            <div>
+              <p className="font-body text-sm leading-relaxed text-ink-2">
                 © {year} Offramp. Texas precious-metals dealer registration in progress.{" "}
                 <br className="hidden sm:block" />
                 Estimates are informational, not insurance appraisals.
@@ -105,10 +104,10 @@ export function Footer() {
             </div>
 
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/privacy" className="font-body text-xs text-ink-3 hover:text-ink">
+              <Link href="/privacy" className="font-body text-sm text-ink-2 hover:text-ink hover:underline">
                 Privacy
               </Link>
-              <Link href="/terms" className="font-body text-xs text-ink-3 hover:text-ink">
+              <Link href="/terms" className="font-body text-sm text-ink-2 hover:text-ink hover:underline">
                 Terms
               </Link>
               <span className="hidden h-3 w-px bg-line-2 sm:block" aria-hidden="true" />
@@ -116,7 +115,7 @@ export function Footer() {
                 href="https://goldvsbitcoin.org"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-body text-xs text-ink-3 hover:text-ink"
+                className="font-body text-sm text-ink-2 hover:text-ink hover:underline"
               >
                 goldvsbitcoin.org
               </a>
@@ -124,7 +123,7 @@ export function Footer() {
                 href="https://goldbuyer.io"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-body text-xs text-ink-3 hover:text-ink"
+                className="font-body text-sm text-ink-2 hover:text-ink hover:underline"
               >
                 goldbuyer.io
               </a>

@@ -30,7 +30,7 @@ export default function WhereToSellGoldPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -40,7 +40,7 @@ export default function WhereToSellGoldPage() {
             Pawn shops, jewelers, online buyers, and refineries compared. Know
             what each option pays before you sell.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function WhereToSellGoldPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -72,10 +72,10 @@ export default function WhereToSellGoldPage() {
               Option 1: Pawn Shops
             </h2>
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-cream-45 font-mono text-sm">
+              <span className="text-cream-45 tabular-nums text-sm">
                 Typical Payout:
               </span>
-              <span className="text-red-400 font-mono font-semibold">
+              <span className="text-red-400 tabular-nums font-semibold">
                 20&ndash;55% of spot
               </span>
             </div>
@@ -108,10 +108,10 @@ export default function WhereToSellGoldPage() {
               Option 2: Local Jewelers
             </h2>
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-cream-45 font-mono text-sm">
+              <span className="text-cream-45 tabular-nums text-sm">
                 Typical Payout:
               </span>
-              <span className="text-cream-60 font-mono font-semibold">
+              <span className="text-cream-60 tabular-nums font-semibold">
                 40&ndash;60% of spot
               </span>
             </div>
@@ -144,10 +144,10 @@ export default function WhereToSellGoldPage() {
               Option 3: Online Gold Buyers
             </h2>
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-cream-45 font-mono text-sm">
+              <span className="text-cream-45 tabular-nums text-sm">
                 Typical Payout:
               </span>
-              <span className="text-gold-500 font-mono font-semibold">
+              <span className="text-gold-500 tabular-nums font-semibold">
                 70&ndash;90%+ of spot
               </span>
             </div>
@@ -164,7 +164,7 @@ export default function WhereToSellGoldPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               The tradeoff is time. You ship your gold, wait for it to arrive
-              and be tested, and then receive payment &mdash; typically within
+              and be tested, and then receive payment, typically within
               48 hours of receipt.
             </p>
             <div className="bg-bg-card rounded-xl p-6 border border-cream-08">
@@ -184,10 +184,10 @@ export default function WhereToSellGoldPage() {
               Option 4: Refineries
             </h2>
             <div className="flex items-center gap-3 mb-4">
-              <span className="text-cream-45 font-mono text-sm">
+              <span className="text-cream-45 tabular-nums text-sm">
                 Typical Payout:
               </span>
-              <span className="text-cream-60 font-mono font-semibold">
+              <span className="text-cream-60 tabular-nums font-semibold">
                 95&ndash;99% of spot
               </span>
             </div>
@@ -195,7 +195,7 @@ export default function WhereToSellGoldPage() {
               Refineries pay the highest percentage because they process gold
               directly into bars and industrial products. They are the end of
               the supply chain. However, most refineries require minimum
-              quantities &mdash; often 10 troy ounces or more &mdash; making
+              quantities, often 10 troy ounces or more, making
               them impractical for individual sellers with small amounts of
               jewelry or coins.
             </p>
@@ -274,7 +274,7 @@ export default function WhereToSellGoldPage() {
               href="/sell"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Get Started
               </p>
               <p className="text-cream font-display text-xl">
@@ -288,7 +288,7 @@ export default function WhereToSellGoldPage() {
               href="/calculators/pawn-comparison"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Tool
               </p>
               <p className="text-cream font-display text-xl">
@@ -303,7 +303,7 @@ export default function WhereToSellGoldPage() {
               href="/how-it-works"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Learn More
               </p>
               <p className="text-cream font-display text-xl">
@@ -326,7 +326,7 @@ export default function WhereToSellGoldPage() {
             </p>
             <Link
               href="/sell"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Sell Your Gold Now
             </Link>

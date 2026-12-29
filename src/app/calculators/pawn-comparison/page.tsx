@@ -115,7 +115,7 @@ export default function PawnComparisonCalculator() {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
         {/* ── Hero ── */}
         <div className="text-center mb-12 animate-fade-in-up">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Gold Buyer Comparison
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream mb-6">
@@ -129,7 +129,7 @@ export default function PawnComparisonCalculator() {
 
         {/* ── Calculator Card ── */}
         <div
-          className="border-gold-gradient rounded-2xl p-6 sm:p-8 glow-gold mb-12 animate-fade-in-up"
+          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
           style={{ animationDelay: "150ms" }}
         >
           <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
@@ -147,7 +147,7 @@ export default function PawnComparisonCalculator() {
                   <button
                     key={k.label}
                     onClick={() => setKaratIdx(i)}
-                    className={`flex-1 px-2 sm:px-3 py-3 font-mono text-sm transition-colors ${
+                    className={`flex-1 px-2 sm:px-3 py-3 tabular-nums text-sm transition-colors ${
                       karatIdx === i
                         ? "bg-gold-500 text-bg"
                         : "bg-bg text-cream-45 hover:text-cream"
@@ -173,16 +173,16 @@ export default function PawnComparisonCalculator() {
                     placeholder="Enter weight"
                     min="0"
                     step="0.1"
-                    className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream font-mono text-lg focus:outline-none focus:border-gold-500 transition-colors"
+                    className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream tabular-nums text-lg focus:outline-none focus:border-gold-500 transition-colors"
                   />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 font-mono text-sm">
+                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 tabular-nums text-sm">
                     {unit === "g" ? "grams" : "troy oz"}
                   </span>
                 </div>
                 <div className="flex rounded-xl border border-cream-08 overflow-hidden">
                   <button
                     onClick={() => setUnit("g")}
-                    className={`px-4 py-3 font-mono text-sm transition-colors ${
+                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
                       unit === "g"
                         ? "bg-gold-500 text-bg"
                         : "bg-bg text-cream-45 hover:text-cream"
@@ -192,7 +192,7 @@ export default function PawnComparisonCalculator() {
                   </button>
                   <button
                     onClick={() => setUnit("oz")}
-                    className={`px-4 py-3 font-mono text-sm transition-colors ${
+                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
                       unit === "oz"
                         ? "bg-gold-500 text-bg"
                         : "bg-bg text-cream-45 hover:text-cream"
@@ -217,7 +217,7 @@ export default function PawnComparisonCalculator() {
 
           {/* ── Side-by-Side Comparison ── */}
           <div className="space-y-4 mb-8">
-            <p className="text-cream-45 font-body text-sm uppercase tracking-wider">
+            <p className="label-caps">
               What Each Buyer Pays
             </p>
             {results.buyerResults.map((b) => {
@@ -226,7 +226,7 @@ export default function PawnComparisonCalculator() {
                 <div
                   key={b.name}
                   className={`rounded-xl p-5 border ${b.borderColor} ${b.bgColor} ${
-                    b.highlight ? "glow-gold" : ""
+                    b.highlight ? "" : ""
                   }`}
                 >
                   <div className="flex items-center justify-between mb-3">
@@ -234,7 +234,7 @@ export default function PawnComparisonCalculator() {
                       <p className={`font-body font-semibold ${b.color}`}>
                         {b.name}
                         {b.highlight && (
-                          <span className="ml-2 text-xs bg-gold-500/20 text-gold-400 px-2 py-0.5 rounded-full font-mono">
+                          <span className="ml-2 text-xs bg-gold-500/20 text-gold-400 px-2 py-0.5 rounded-full tabular-nums">
                             BEST
                           </span>
                         )}
@@ -244,23 +244,23 @@ export default function PawnComparisonCalculator() {
                       </p>
                     </div>
                     <div className="text-right">
-                      <p className={`font-mono text-xl font-bold ${b.color}`}>
+                      <p className={`tabular-nums text-xl font-bold ${b.color}`}>
                         {b.low === b.high
                           ? fmtUSD(b.highPay)
                           : `${fmtUSD(b.lowPay)} - ${fmtUSD(b.highPay)}`}
                       </p>
-                      <p className="text-cream-35 font-mono text-xs mt-0.5">
+                      <p className="text-cream-35 tabular-nums text-xs mt-0.5">
                         {(b.low * 100).toFixed(0)}
                         {b.low !== b.high && `-${(b.high * 100).toFixed(0)}`}% of melt
                       </p>
                     </div>
                   </div>
                   {/* Bar */}
-                  <div className="h-2 bg-cream-08 rounded-full overflow-hidden">
+                  <div className="h-2 bg-brand-50 rounded-full overflow-hidden">
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         b.highlight
-                          ? "bg-gold-gradient"
+                          ? "bg-gold-500"
                           : b.name === "Pawn Shop"
                           ? "bg-red-400/60"
                           : "bg-cream-25"
@@ -274,28 +274,28 @@ export default function PawnComparisonCalculator() {
           </div>
 
           {/* Savings Summary */}
-          <div className="bg-bg rounded-xl p-6 border border-gold-500/30 glow-gold mb-6">
+          <div className="bg-bg rounded-xl p-6 border border-gold-500/30 mb-6">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
               <div>
                 <p className="text-cream-45 font-body text-sm mb-1">
                   You Save vs Pawn Shop
                 </p>
-                <p className="text-gold-400 font-mono text-2xl font-bold">
+                <p className="text-gold-400 tabular-nums text-2xl font-bold">
                   {fmtUSD(results.savings)}
                 </p>
               </div>
               <div>
                 <p className="text-cream-45 font-body text-sm mb-1">Offramp Payout</p>
-                <p className="text-gold-400 font-mono text-2xl font-bold">
+                <p className="text-gold-400 tabular-nums text-2xl font-bold">
                   {fmtUSD(results.offrampPay)}
                 </p>
               </div>
               <div>
                 <p className="text-cream-45 font-body text-sm mb-1">Or in Bitcoin</p>
-                <p className="text-cream font-mono text-2xl">
+                <p className="text-cream tabular-nums text-2xl">
                   {results.btcEquivalent.toFixed(6)}
                 </p>
-                <p className="text-cream-35 font-mono text-xs">BTC</p>
+                <p className="text-cream-35 tabular-nums text-xs">BTC</p>
               </div>
             </div>
           </div>
@@ -303,7 +303,7 @@ export default function PawnComparisonCalculator() {
           {/* CTA */}
           <Link
             href="/sell"
-            className="block w-full text-center bg-gold-gradient text-bg font-body font-semibold py-4 rounded-xl hover:opacity-90 transition-opacity"
+            className="btn btn-primary w-full"
           >
             Get 80%+ With Offramp
           </Link>
@@ -311,7 +311,7 @@ export default function PawnComparisonCalculator() {
 
         {/* ── Why Pawn Shops Pay Less ── */}
         <div
-          className="border-gold-gradient rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
+          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
           style={{ animationDelay: "300ms" }}
         >
           <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">

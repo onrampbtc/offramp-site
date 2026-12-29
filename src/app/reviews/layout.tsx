@@ -2,31 +2,28 @@ import type { Metadata } from "next";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Customer Reviews & Testimonials",
+  title: "Customer Reviews",
   description:
-    "Read reviews from real customers who sold their gold with Offramp. See why sellers trust us for the best payouts, fast payment, and transparent professional testing.",
+    "Offramp is a new gold buyer in Austin, Texas. It has no customer reviews yet, so this page does not show any. See who you are dealing with and how to reach a person.",
   keywords: [
     "offramp reviews",
     "gold buyer reviews",
     "sell gold reviews",
-    "offramp testimonials",
-    "trusted gold buyer",
-    "best gold buyer reviews",
   ],
   openGraph: {
-    title: "Customer Reviews & Testimonials | Offramp",
+    title: "Customer Reviews | Offramp",
     description:
-      "Read reviews from real customers who sold their gold with Offramp.",
+      "Offramp is new and has no customer reviews yet, so this page does not show any.",
     type: "website",
     locale: "en_US",
     siteName: "Offramp",
     url: "https://offrampgold.com/reviews",
-    images: [{ url: "/api/og?t=Customer%20Reviews%20%26%20Testimonials", width: 1200, height: 630, alt: "Customer Reviews & Testimonials — Offramp" }],
+    images: [{ url: "/api/og?t=Customer%20Reviews", width: 1200, height: 630, alt: "Customer Reviews | Offramp" }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Customer Reviews & Testimonials | Offramp",
-    description: "Read reviews from real customers who sold their gold with Offramp.",
+    title: "Customer Reviews | Offramp",
+    description: "Offramp is new and has no customer reviews yet, so this page does not show any.",
   },
   alternates: { canonical: "https://offrampgold.com/reviews" },
 };

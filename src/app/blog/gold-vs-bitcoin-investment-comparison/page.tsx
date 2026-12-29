@@ -7,7 +7,7 @@ export default function GoldVsBitcoinInvestmentPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -18,7 +18,7 @@ export default function GoldVsBitcoinInvestmentPage() {
             But they behave very differently as investments. Here&apos;s a
             data-driven comparison to help you decide how to allocate.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 15, 2026 &middot; By Yasmine &middot; 10 min read
           </p>
         </div>
@@ -28,11 +28,11 @@ export default function GoldVsBitcoinInvestmentPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
-              Gold and Bitcoin aren&apos;t competing investments &mdash;
+              Gold and Bitcoin aren&apos;t competing investments,
               they&apos;re complementary. Gold provides stability and inflation
               protection (5&ndash;15% annual volatility), while Bitcoin offers
               asymmetric upside potential (50&ndash;80% volatility). A portfolio
@@ -91,7 +91,7 @@ export default function GoldVsBitcoinInvestmentPage() {
                 </tbody>
               </table>
             </div>
-            <p className="mt-4 text-xs text-cream-35 font-mono">
+            <p className="mt-4 text-xs text-cream-35 tabular-nums">
               Returns are approximate. Past performance does not guarantee
               future results.
             </p>
@@ -269,7 +269,7 @@ export default function GoldVsBitcoinInvestmentPage() {
                       {strat.name}
                     </h3>
                   </div>
-                  <p className="text-gold-500 font-mono text-xs mb-3">
+                  <p className="text-gold-500 tabular-nums text-xs mb-3">
                     {strat.alloc}
                   </p>
                   <p className="text-sm text-cream-45">{strat.desc}</p>
@@ -315,7 +315,7 @@ export default function GoldVsBitcoinInvestmentPage() {
               {[
                 {
                   q: "Is gold or Bitcoin a better investment in 2026?",
-                  a: "Neither is universally better — they serve different roles. Gold provides stability (5-15% annual volatility), while Bitcoin offers higher potential returns with higher risk (50-80% volatility). Many advisors recommend holding both.",
+                  a: "Neither is universally better, they serve different roles. Gold provides stability (5-15% annual volatility), while Bitcoin offers higher potential returns with higher risk (50-80% volatility). Many advisors recommend holding both.",
                 },
                 {
                   q: "How has Bitcoin performed vs gold over 10 years?",
@@ -327,7 +327,7 @@ export default function GoldVsBitcoinInvestmentPage() {
                 },
                 {
                   q: "Can I hold both gold and Bitcoin?",
-                  a: "Yes — and it's often recommended. Their low correlation (~0.1) provides genuine diversification. A common allocation is 10% gold and 5% Bitcoin alongside traditional stocks and bonds.",
+                  a: "Yes, and it's often recommended. Their low correlation (~0.1) provides genuine diversification. A common allocation is 10% gold and 5% Bitcoin alongside traditional stocks and bonds.",
                 },
                 {
                   q: "What's the correlation between gold and Bitcoin?",
@@ -375,7 +375,7 @@ export default function GoldVsBitcoinInvestmentPage() {
                   href={post.href}
                   className="group bg-bg-card border border-cream-10 rounded-xl p-5 hover:border-gold-500/30 transition-colors"
                 >
-                  <span className="text-gold-500 font-mono text-xs">
+                  <span className="text-gold-500 tabular-nums text-xs">
                     {post.tag}
                   </span>
                   <h3 className="mt-2 text-cream font-medium group-hover:text-gold-500 transition-colors">
@@ -394,12 +394,12 @@ export default function GoldVsBitcoinInvestmentPage() {
               </h2>
               <p className="text-cream-45 max-w-lg mx-auto mb-6">
                 Convert some of your gold to Bitcoin with a free insured
-                shipping kit. No obligation &mdash; if you don&apos;t like the
+                shipping kit. No obligation, if you don&apos;t like the
                 offer, we ship your gold back free.
               </p>
               <Link
                 href="/get-kit"
-                className="inline-flex items-center gap-2 bg-gold-500 text-bg font-semibold px-6 py-3 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Get Your Free Kit &rarr;
               </Link>

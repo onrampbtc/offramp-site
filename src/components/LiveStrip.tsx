@@ -2,48 +2,36 @@
 
 import { useGoldPrice } from "@/hooks/useGoldPrice";
 
-const usd = (n: number, d = 2) =>
-  n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+const usd = (n: number) =>
+  n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+const GRAMS_PER_TROY_OZ = 31.1035;
 
 /**
- * Dark instrument panel: live gold spot, BTC, and the gold/BTC ratio.
- * The one sanctioned dark inset on light pages (spec §4/§6.3).
+ * One price, in plain words: gold per troy ounce, per gram of pure gold and
+ * per gram of 14K. A light strip under the hero. Bitcoin figures live on
+ * /gold-to-bitcoin, not here.
  */
 export function LiveStrip() {
-  const { goldPerOz, btcPrice, isLive, lastUpdated } = useGoldPrice();
-  const ratio = goldPerOz / btcPrice;
+  const { goldPerOz, isLive } = useGoldPrice();
+  const perGram = goldPerOz / GRAMS_PER_TROY_OZ;
 
   return (
-    <section aria-label="Live prices" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="vault-atmosphere overflow-hidden rounded-xl px-5 py-6 sm:px-8">
-        <div className="flex flex-col items-start justify-between gap-3 font-mono text-sm sm:flex-row sm:items-center">
-          <div className="flex items-center gap-2">
-            <span
-              className={`inline-block h-1.5 w-1.5 rounded-full ${isLive ? "bg-ember-brt" : "bg-panel-mut"}`}
-              aria-hidden="true"
-            />
-            <span className={isLive ? "text-ember-brt" : "text-panel-mut"}>
-              {isLive ? (lastUpdated ? `Live · ${lastUpdated}` : "Live") : "Indicative"}
-            </span>
-          </div>
-          <dl className="flex flex-wrap items-baseline gap-x-8 gap-y-2">
-            <div className="flex items-baseline gap-2">
-              <dt className="text-panel-mut">XAU</dt>
-              <dd className="text-panel-ink">
-                <span className="text-ember-brt">${usd(goldPerOz)}</span>
-                <span className="text-panel-mut">/oz</span>
-              </dd>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <dt className="text-panel-mut">BTC</dt>
-              <dd className="text-panel-ink">${usd(btcPrice, 0)}</dd>
-            </div>
-            <div className="flex items-baseline gap-2">
-              <dt className="text-panel-mut">1oz</dt>
-              <dd className="text-panel-ink">≈ {ratio.toFixed(4)} BTC</dd>
-            </div>
-          </dl>
-        </div>
+    <section aria-label="Gold price today" className="border-b border-line bg-paper">
+      <div className="mx-auto flex max-w-7xl flex-col gap-x-7 gap-y-1.5 px-4 py-4 font-body text-[15px] text-ink sm:px-6 lg:flex-row lg:flex-wrap lg:items-center lg:px-8">
+        <span className="font-semibold">Gold today</span>
+        <span>
+          <b className="font-semibold tabular-nums">${usd(goldPerOz)}</b> per troy ounce
+        </span>
+        <span>
+          <b className="font-semibold tabular-nums">${usd(perGram)}</b> per gram of pure gold
+        </span>
+        <span>
+          <b className="font-semibold tabular-nums">${usd(perGram * (14 / 24))}</b> per gram of 14K
+        </span>
+        <span className="text-sm text-ink-2">
+          {isLive ? "Market price, updated through the day." : "Indicative price."}
+        </span>
       </div>
     </section>
   );

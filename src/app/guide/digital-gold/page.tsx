@@ -30,7 +30,7 @@ export default function DigitalGoldPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -40,7 +40,7 @@ export default function DigitalGoldPage() {
             A deep exploration of why the world&apos;s first cryptocurrency
             earned the most prestigious title in money.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function DigitalGoldPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -83,7 +83,7 @@ export default function DigitalGoldPage() {
               became money because it had the best combination of monetary
               properties of any substance on Earth: scarce, durable,
               divisible, portable, and fungible. Bitcoin replicates every one
-              of these properties in the digital realm &mdash; and improves
+              of these properties in the digital realm, and improves
               on most of them.
             </p>
           </section>
@@ -191,7 +191,7 @@ export default function DigitalGoldPage() {
               href="/gold-to-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Convert
               </p>
               <p className="text-cream font-display text-xl">
@@ -205,7 +205,7 @@ export default function DigitalGoldPage() {
               href="/guide/bitcoin-vs-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -219,7 +219,7 @@ export default function DigitalGoldPage() {
               href="/guide/store-of-value"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Deep Dive
               </p>
               <p className="text-cream font-display text-xl">
@@ -242,7 +242,7 @@ export default function DigitalGoldPage() {
             </p>
             <Link
               href="/gold-to-bitcoin"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Gold to Bitcoin
             </Link>

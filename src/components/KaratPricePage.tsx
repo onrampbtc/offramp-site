@@ -103,7 +103,7 @@ function Sparkline({ history }: { history: SpotRow[] }) {
     .join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-16 w-full" aria-label="30-day gold price trend">
-      <polyline points={pts} fill="none" stroke="#C9A84C" strokeWidth="2" />
+      <polyline points={pts} fill="none" stroke="#25364D" strokeWidth="2" />
     </svg>
   );
 }
@@ -172,7 +172,7 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
       {/* Dated fact = the GEO citation target */}
       <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
         {datedFact} Spot reference:{" "}
-        <span className="font-mono text-ink">${usd(latest)}</span>/oz.
+        <span className="tabular-nums text-ink">${usd(latest)}</span>/oz.
       </p>
 
       {/* Price grid */}
@@ -180,26 +180,26 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
         <table className="w-full min-w-[520px] text-left">
           <thead>
             <tr className="border-b border-line">
-              <th className="px-5 py-4 font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Unit</th>
-              <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-wide text-ink-3">{k} melt value</th>
-              <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-wide text-teal">Offramp&apos;s range (80–90%)</th>
+              <th className="label-caps px-5 py-4">Unit</th>
+              <th className="label-caps px-5 py-4 text-right">{k} melt value</th>
+              <th className="label-caps px-5 py-4 text-right text-teal">Offramp&apos;s range (80–90%)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             <tr>
               <td className="px-5 py-4 font-body text-sm font-medium text-ink">Per gram</td>
-              <td className="px-5 py-4 text-right font-mono text-base text-ink">${usd(meltPerGram)}</td>
-              <td className="px-5 py-4 text-right font-mono text-base text-teal">${usd(fairLow)} – ${usd(fairHigh)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-base text-ink">${usd(meltPerGram)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-base text-teal">${usd(fairLow)} – ${usd(fairHigh)}</td>
             </tr>
             <tr>
               <td className="px-5 py-4 font-body text-sm font-medium text-ink">Per pennyweight (dwt)</td>
-              <td className="px-5 py-4 text-right font-mono text-base text-ink">${usd(meltPerDwt)}</td>
-              <td className="px-5 py-4 text-right font-mono text-base text-teal">${usd(meltPerDwt * 0.8)} – ${usd(meltPerDwt * 0.9)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-base text-ink">${usd(meltPerDwt)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-base text-teal">${usd(meltPerDwt * 0.8)} – ${usd(meltPerDwt * 0.9)}</td>
             </tr>
             <tr>
               <td className="px-5 py-4 font-body text-sm font-medium text-ink">Per troy ounce ({k})</td>
-              <td className="px-5 py-4 text-right font-mono text-base text-ink">${usd(meltPerOzAlloy)}</td>
-              <td className="px-5 py-4 text-right font-mono text-base text-teal">${usd(meltPerOzAlloy * 0.8)} – ${usd(meltPerOzAlloy * 0.9)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-base text-ink">${usd(meltPerOzAlloy)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-base text-teal">${usd(meltPerOzAlloy * 0.8)} – ${usd(meltPerOzAlloy * 0.9)}</td>
             </tr>
           </tbody>
         </table>
@@ -214,9 +214,9 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
         <table className="w-full min-w-[420px] text-left">
           <thead>
             <tr className="border-b border-line">
-              <th className="px-5 py-4 font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Weight</th>
-              <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Melt value</th>
-              <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Fair offer (80–90%)</th>
+              <th className="label-caps px-5 py-4">Weight</th>
+              <th className="label-caps px-5 py-4 text-right">Melt value</th>
+              <th className="label-caps px-5 py-4 text-right">Fair offer (80–90%)</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
@@ -225,8 +225,8 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
                 <td className="px-5 py-3 font-body text-sm text-ink">
                   {g} {g === 1 ? "gram" : "grams"} of {k}
                 </td>
-                <td className="px-5 py-3 text-right font-mono text-sm text-ink">${usd(meltPerGram * g)}</td>
-                <td className="px-5 py-3 text-right font-mono text-sm text-ink-2">
+                <td className="px-5 py-3 text-right tabular-nums text-sm text-ink">${usd(meltPerGram * g)}</td>
+                <td className="px-5 py-3 text-right tabular-nums text-sm text-ink-2">
                   ${usd(fairLow * g)} – ${usd(fairHigh * g)}
                 </td>
               </tr>
@@ -238,17 +238,17 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
       {/* History panel */}
       <div className="mt-6 rounded-xl bg-panel p-5">
         <div className="flex items-baseline justify-between gap-4">
-          <p className="font-mono text-xs uppercase tracking-wider text-panel-mut">
+          <p className="label-caps text-panel-mut">
             30-day trend · XAU/oz
           </p>
-          <p className="font-mono text-xs text-panel-mut">
+          <p className="tabular-nums text-xs text-panel-mut">
             {fmtDate(asOf)} · ${usd(latest)}
           </p>
         </div>
         {history.length >= 2 ? (
           <Sparkline history={history} />
         ) : (
-          <p className="mt-3 font-mono text-sm text-panel-ink">
+          <p className="mt-3 tabular-nums text-sm text-panel-ink">
             Daily price history for this page began {fmtDate(asOf)}. The trend
             line draws itself as snapshots accrue.
           </p>
@@ -267,26 +267,26 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
         <table className="w-full min-w-[520px] text-left">
           <thead>
             <tr className="border-b border-line">
-              <th className="px-5 py-4 font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Buyer</th>
-              <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Share of melt</th>
-              <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-wide text-ink-3">Per gram today</th>
+              <th className="label-caps px-5 py-4">Buyer</th>
+              <th className="label-caps px-5 py-4 text-right">Share of melt</th>
+              <th className="label-caps px-5 py-4 text-right">Per gram today</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-line">
             <tr>
               <td className="px-5 py-4 font-body text-sm text-coral">Pawn shops</td>
-              <td className="px-5 py-4 text-right font-mono text-sm text-coral">20–55%</td>
-              <td className="px-5 py-4 text-right font-mono text-sm text-coral">${usd(pawnLow)} – ${usd(pawnHigh)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-sm text-coral">20–55%</td>
+              <td className="px-5 py-4 text-right tabular-nums text-sm text-coral">${usd(pawnLow)} – ${usd(pawnHigh)}</td>
             </tr>
             <tr>
               <td className="px-5 py-4 font-body text-sm text-ink">Typical mail-in buyers</td>
-              <td className="px-5 py-4 text-right font-mono text-sm text-ink-2">70–80%</td>
-              <td className="px-5 py-4 text-right font-mono text-sm text-ink-2">${usd(mailLow)} – ${usd(mailHigh)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-sm text-ink-2">70–80%</td>
+              <td className="px-5 py-4 text-right tabular-nums text-sm text-ink-2">${usd(mailLow)} – ${usd(mailHigh)}</td>
             </tr>
             <tr>
               <td className="px-5 py-4 font-body text-sm font-medium text-teal">Offramp, priced by an assay you can watch</td>
-              <td className="px-5 py-4 text-right font-mono text-sm text-teal">80–90%</td>
-              <td className="px-5 py-4 text-right font-mono text-sm text-teal">${usd(fairLow)} – ${usd(fairHigh)}</td>
+              <td className="px-5 py-4 text-right tabular-nums text-sm text-teal">80–90%</td>
+              <td className="px-5 py-4 text-right tabular-nums text-sm text-teal">${usd(fairLow)} – ${usd(fairHigh)}</td>
             </tr>
           </tbody>
         </table>
@@ -304,13 +304,13 @@ export async function KaratPricePage({ config }: { config: KaratConfig }) {
         <div className="mt-5 flex flex-wrap gap-3">
           <Link
             href={`/calculators/${k}`}
-            className="rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper hover:opacity-90"
+            className="btn btn-primary"
           >
             Get an exact range from the calculator
           </Link>
           <Link
             href="/ask"
-            className="rounded-full border border-line-2 px-7 py-3.5 font-body text-sm font-semibold text-ink hover:border-ink"
+            className="btn btn-secondary"
           >
             Estimate from a photo
           </Link>

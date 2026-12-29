@@ -30,7 +30,7 @@ export default function StoreOfValuePage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Thesis
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -40,7 +40,7 @@ export default function StoreOfValuePage() {
             The properties that separate assets which preserve wealth from
             those that slowly destroy it.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function StoreOfValuePage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -80,8 +80,8 @@ export default function StoreOfValuePage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               Not all assets qualify. A car loses value the moment you drive it
-              off the lot. A smartphone is obsolete in three years. Even cash
-              &mdash; the asset most people think of as money &mdash; loses
+              off the lot. A smartphone is obsolete in three years. Even cash,
+              the asset most people think of as money, loses
               purchasing power steadily due to inflation. A true store of value
               must resist this decay.
             </p>
@@ -193,8 +193,8 @@ export default function StoreOfValuePage() {
               several market crashes of 50% or more.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
-              The growing institutional adoption &mdash; sovereign wealth
-              funds, public companies, pension funds &mdash; reflects a
+              The growing institutional adoption, sovereign wealth
+              funds, public companies, pension funds, reflects a
               recognition that Bitcoin&apos;s monetary properties are real and
               enduring.
             </p>
@@ -225,7 +225,7 @@ export default function StoreOfValuePage() {
               href="/guide/currency-debasement"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -239,7 +239,7 @@ export default function StoreOfValuePage() {
               href="/guide/hard-money"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Next
               </p>
               <p className="text-cream font-display text-xl">
@@ -253,7 +253,7 @@ export default function StoreOfValuePage() {
               href="/guide/bitcoin-vs-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Comparison
               </p>
               <p className="text-cream font-display text-xl">
@@ -277,7 +277,7 @@ export default function StoreOfValuePage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/gold-to-bitcoin"
-                className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Gold to Bitcoin
               </Link>

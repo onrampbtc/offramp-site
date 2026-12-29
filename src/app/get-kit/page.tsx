@@ -105,13 +105,6 @@ export default function GetKitPage() {
     return (
       <div className="relative min-h-screen overflow-hidden">
         {/* Background glow */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 40% at 50% 30%, rgba(201,168,76,0.08) 0%, transparent 70%)",
-          }}
-        />
 
         <div className="relative mx-auto flex min-h-[80vh] max-w-2xl flex-col items-center justify-center px-6 py-20 text-center">
           <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full border border-green-500/30 bg-green-500/10">
@@ -128,13 +121,13 @@ export default function GetKitPage() {
           <div className="mt-10 flex flex-col items-center gap-4 sm:flex-row">
             <Link
               href="/how-it-works"
-              className="inline-flex items-center gap-2 rounded-full border border-cream-15 px-6 py-3 font-body text-sm font-semibold text-cream-60 transition-all hover:border-gold-500/40 hover:text-cream"
+              className="btn btn-secondary"
             >
               See How It Works
             </Link>
             <Link
               href="/gold-calculator"
-              className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-6 py-3 font-body text-sm font-semibold text-bg transition-all hover:shadow-lg hover:shadow-gold-500/20"
+              className="btn btn-primary"
             >
               Estimate Your Gold Value
               <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -150,25 +143,18 @@ export default function GetKitPage() {
   return (
     <div className="relative overflow-hidden">
       {/* Background glow */}
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(ellipse 60% 40% at 50% 20%, rgba(201,168,76,0.08) 0%, transparent 70%)",
-        }}
-      />
 
       {/* Hero */}
       <section className="relative px-6 pb-12 pt-20 sm:pt-28">
         <div className="mx-auto max-w-3xl text-center">
-          <p className="mb-4 font-mono text-xs uppercase tracking-[0.3em] text-gold-500">
+          <p className="eyebrow mb-4">
             Free &middot; Insured &middot; No Obligation
           </p>
           <h1 className="font-display text-4xl font-bold tracking-tight text-cream sm:text-5xl lg:text-6xl">
             Get Your Free Shipping Kit
           </h1>
           <p className="mt-5 font-body text-lg leading-relaxed text-cream-45 sm:text-xl">
-            Everything you need to sell your gold safely. Prepaid insured shipping, tamper-proof packaging, and a dedicated specialist — all at zero cost to you.
+            Everything you need to sell your gold safely. Prepaid insured shipping, tamper-proof packaging, and a dedicated specialist, all at zero cost to you.
           </p>
         </div>
       </section>
@@ -179,7 +165,7 @@ export default function GetKitPage() {
           {KIT_INCLUDES.map((item) => (
             <div
               key={item.title}
-              className="rounded-2xl border border-cream-08 bg-bg-card p-6 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+              className="rounded-2xl border border-cream-08 bg-bg-card p-6 transition-all duration-500 hover:border-gold-500/20"
             >
               <div className="mb-3 text-gold-500">{item.icon}</div>
               <h3 className="font-body text-sm font-semibold text-cream">{item.title}</h3>
@@ -204,7 +190,7 @@ export default function GetKitPage() {
               {/* Name */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="firstName" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="firstName" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     First Name *
                   </label>
                   <input
@@ -219,7 +205,7 @@ export default function GetKitPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="lastName" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="lastName" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     Last Name *
                   </label>
                   <input
@@ -238,7 +224,7 @@ export default function GetKitPage() {
               {/* Contact */}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="email" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="email" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     Email *
                   </label>
                   <input
@@ -253,7 +239,7 @@ export default function GetKitPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="phone" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="phone" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     Phone
                   </label>
                   <input
@@ -263,14 +249,14 @@ export default function GetKitPage() {
                     value={formData.phone}
                     onChange={handleChange}
                     className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 font-body text-cream transition-colors placeholder:text-cream-25 focus:border-gold-500/50 focus:outline-none"
-                    placeholder="(555) 123-4567"
+                    placeholder="(512) 555-0100"
                   />
                 </div>
               </div>
 
               {/* Address */}
               <div>
-                <label htmlFor="address" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                <label htmlFor="address" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                   Street Address *
                 </label>
                 <input
@@ -287,7 +273,7 @@ export default function GetKitPage() {
 
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
                 <div>
-                  <label htmlFor="city" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="city" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     City *
                   </label>
                   <input
@@ -302,7 +288,7 @@ export default function GetKitPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="state" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="state" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     State *
                   </label>
                   <input
@@ -318,7 +304,7 @@ export default function GetKitPage() {
                   />
                 </div>
                 <div className="col-span-2 sm:col-span-1">
-                  <label htmlFor="zip" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="zip" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     ZIP *
                   </label>
                   <input
@@ -336,11 +322,11 @@ export default function GetKitPage() {
               </div>
 
               {/* Divider */}
-              <div className="h-px bg-cream-08" />
+              <div className="h-px bg-brand-50" />
 
               {/* Gold details */}
               <div>
-                <label htmlFor="goldType" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                <label htmlFor="goldType" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                   Type of Gold
                 </label>
                 <select
@@ -361,7 +347,7 @@ export default function GetKitPage() {
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label htmlFor="estimatedWeight" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="estimatedWeight" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     Estimated Weight
                   </label>
                   <input
@@ -375,7 +361,7 @@ export default function GetKitPage() {
                   />
                 </div>
                 <div>
-                  <label htmlFor="paymentPreference" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                  <label htmlFor="paymentPreference" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                     Payment Preference
                   </label>
                   <select
@@ -387,14 +373,14 @@ export default function GetKitPage() {
                   >
                     <option value="cash">Wire Transfer (USD)</option>
                     <option value="bitcoin">Bitcoin (BTC)</option>
-                    <option value="either">Either — Best Rate</option>
+                    <option value="either">Either, best rate</option>
                   </select>
                 </div>
               </div>
 
               {/* Notes */}
               <div>
-                <label htmlFor="notes" className="mb-1.5 block font-mono text-xs uppercase tracking-[0.15em] text-cream-45">
+                <label htmlFor="notes" className="mb-1.5 block font-body text-sm font-semibold text-ink">
                   Additional Notes
                 </label>
                 <textarea
@@ -418,14 +404,14 @@ export default function GetKitPage() {
 
               {/* Error */}
               {error && (
-                <p className="text-sm text-red-400">{error}</p>
+                <p className="text-sm text-error" role="alert">{error}</p>
               )}
 
               {/* Submit */}
               <button
                 type="submit"
                 disabled={loading}
-                className="group relative flex w-full items-center justify-center gap-2 overflow-hidden rounded-xl bg-gold-gradient px-8 py-4 font-body text-base font-semibold text-bg transition-all duration-300 hover:shadow-lg hover:shadow-gold-500/20 active:scale-[0.98] disabled:opacity-50"
+                className="btn btn-primary group relative w-full disabled:opacity-50"
               >
                 <span className="relative z-10">
                   {loading ? "Sending..." : "Ship My Free Kit"}
@@ -441,10 +427,9 @@ export default function GetKitPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                   </svg>
                 )}
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
               </button>
 
-              <p className="text-center font-mono text-[10px] text-cream-25">
+              <p className="text-center tabular-nums text-xs text-cream-25">
                 No obligation. Your gold stays yours until you accept our offer. Fully insured both ways.
               </p>
             </form>
@@ -456,19 +441,19 @@ export default function GetKitPage() {
               <svg className="h-4 w-4 text-gold-500" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M10 1l2.928 6.472L20 8.264l-5.072 4.584L16.18 20 10 16.472 3.82 20l1.252-7.152L0 8.264l7.072-.792z" clipRule="evenodd" />
               </svg>
-              <span className="font-mono text-xs text-cream-45">Assayed on camera</span>
+              <span className="tabular-nums text-xs text-cream-45">Assayed on camera</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg className="h-4 w-4 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
               </svg>
-              <span className="font-mono text-xs text-cream-45">$25k insured</span>
+              <span className="tabular-nums text-xs text-cream-45">$25k insured</span>
             </div>
             <div className="flex items-center gap-1.5">
               <svg className="h-4 w-4 text-gold-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              <span className="font-mono text-xs text-cream-45">Paid within 48 hours of yes</span>
+              <span className="tabular-nums text-xs text-cream-45">Paid within 48 hours of yes</span>
             </div>
           </div>
         </div>

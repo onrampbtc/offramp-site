@@ -115,7 +115,7 @@ export function AdminInbox() {
               placeholder="michael@offrampgold.com"
               className="w-full rounded-lg border border-line-2 bg-paper px-4 py-3 font-body text-base text-ink"
             />
-            <button onClick={sendLink} className="rounded-full bg-ink px-6 py-3 font-body text-sm font-semibold text-paper">
+            <button onClick={sendLink} className="btn btn-primary">
               Send link
             </button>
           </div>
@@ -128,7 +128,7 @@ export function AdminInbox() {
     <div className={wrap}>
       <div className="flex flex-wrap items-baseline justify-between gap-4">
         <h1 className="font-display text-3xl font-semibold text-ink">Inbox</h1>
-        <p className="font-mono text-sm text-ink-2">
+        <p className="tabular-nums text-sm text-ink-2">
           {Object.entries(counts).map(([k, v]) => `${k} ${v}`).join(" · ")}
         </p>
       </div>
@@ -154,15 +154,15 @@ export function AdminInbox() {
           <article key={l.id} className={`rounded-xl border p-5 ${l.status === "new" ? "border-ink bg-raise" : "border-line"}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <div>
-                <span className="label-maison text-gold-400">{LABEL[l.intake] ?? l.intake}</span>
-                {l.spam && <span className="ml-2 font-mono text-xs text-coral">spam: {l.spam}</span>}
+                <span className="eyebrow text-gold-400">{LABEL[l.intake] ?? l.intake}</span>
+                {l.spam && <span className="ml-2 tabular-nums text-xs text-coral">spam: {l.spam}</span>}
                 <h2 className="mt-1 font-body text-base font-semibold text-ink">
                   <a href={`mailto:${l.email}`} className="underline decoration-line-2 underline-offset-4">{l.email}</a>
-                  {l.zip ? <span className="ml-2 font-mono text-sm font-normal text-ink-3">{l.zip}</span> : null}
+                  {l.zip ? <span className="ml-2 tabular-nums text-sm font-normal text-ink-3">{l.zip}</span> : null}
                 </h2>
               </div>
               <div className="flex items-center gap-3">
-                <span className="font-mono text-xs text-ink-3">{l.at ? new Date(l.at).toLocaleString() : "no date"}</span>
+                <span className="tabular-nums text-xs text-ink-3">{l.at ? new Date(l.at).toLocaleString() : "no date"}</span>
                 <select
                   aria-label="Status"
                   value={l.status}
@@ -184,7 +184,7 @@ export function AdminInbox() {
                 ))}
             </dl>
             {l.pieces.length > 0 && (
-              <p className="mt-3 font-mono text-sm text-ink-2">
+              <p className="mt-3 tabular-nums text-sm text-ink-2">
                 {l.pieces.map((p) => `${p.karat} ${p.kind}${p.grams ? ` ${p.grams}g` : ""}${p.low ? ` $${Math.round(p.low)}–${Math.round(p.high ?? p.low)}` : ""}`).join(" · ")}
               </p>
             )}

@@ -96,23 +96,15 @@ export default function SellDentalGoldPage() {
       {/*  HERO                                                        */}
       {/* ============================================================ */}
       <section className="relative py-32 sm:py-40 px-6 text-center">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%)",
-          }}
-        />
 
         <div className="relative z-10 max-w-4xl mx-auto">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Dental Gold
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.08]">
             Sell Dental Gold
             <br />
-            <span className="text-gold-shimmer">for Cash</span>
+            <span className="text-gold-500">for Cash</span>
           </h1>
           <p className="mt-8 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
             Offramp buys dental gold including crowns, bridges, inlays, and
@@ -124,14 +116,14 @@ export default function SellDentalGoldPage() {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/get-kit"
-              className="group relative inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group relative"
             >
               Get Your Free Kit
               <ArrowIcon className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
               href="/calculators/dental"
-              className="inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-gold-500 rounded-full border border-gold-500/40 transition-all duration-300 hover:border-gold-500 hover:bg-gold-500/5"
+              className="btn btn-secondary"
             >
               Dental Gold Calculator
             </Link>
@@ -163,7 +155,7 @@ export default function SellDentalGoldPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Accepted Items
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -179,7 +171,7 @@ export default function SellDentalGoldPage() {
             {DENTAL_ITEMS.map((item) => (
               <div
                 key={item.name}
-                className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="flex items-start gap-6">
                   <div className="shrink-0 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gold-500/10 text-gold-500 transition-colors group-hover:bg-gold-500/20">
@@ -199,14 +191,14 @@ export default function SellDentalGoldPage() {
           </div>
 
           {/* Clean or unclean callout */}
-          <div className="mt-10 border-gold-gradient rounded-2xl p-8 sm:p-10">
+          <div className="mt-10 border border-line bg-paper rounded-2xl p-8 sm:p-10">
             <div className="flex flex-col sm:flex-row items-center gap-6 text-center sm:text-left">
               <div className="shrink-0 inline-flex h-16 w-16 items-center justify-center rounded-full bg-gold-500/15 text-gold-400">
                 <CheckIcon />
               </div>
               <div>
                 <h3 className="font-display text-2xl font-semibold text-cream mb-2">
-                  Clean or Unclean &mdash; We Accept Both
+                  Clean or Unclean, We Accept Both
                 </h3>
                 <p className="text-cream-60 font-body leading-relaxed">
                   You do not need to clean or prepare your dental gold in any
@@ -228,7 +220,7 @@ export default function SellDentalGoldPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
             {/* Left */}
             <div>
-              <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+              <p className="eyebrow mb-4">
                 Purity Range
               </p>
               <h2 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight mb-8">
@@ -238,7 +230,7 @@ export default function SellDentalGoldPage() {
                 <p>
                   Dental gold is typically alloyed to be extremely durable,
                   resulting in purities ranging from 10K to 22K. The most common
-                  dental gold alloys fall in the 16K to 20K range &mdash;
+                  dental gold alloys fall in the 16K to 20K range,
                   significantly higher than the 10K&ndash;14K typical of fashion
                   jewelry.
                 </p>
@@ -246,7 +238,7 @@ export default function SellDentalGoldPage() {
                   Many dental gold alloys also contain platinum and palladium,
                   which are valuable precious metals in their own right. Our assay
                   spectrometer detects all precious metals present, so you get
-                  paid for everything &mdash; not just the gold.
+                  paid for everything, not just the gold.
                 </p>
                 <p>
                   A single dental crown typically weighs 2&ndash;5 grams and at
@@ -257,7 +249,7 @@ export default function SellDentalGoldPage() {
             </div>
 
             {/* Right - purity breakdown */}
-            <div className="border-gold-gradient rounded-2xl p-8 sm:p-10">
+            <div className="border border-line bg-paper rounded-2xl p-8 sm:p-10">
               <h3 className="font-display text-2xl font-semibold mb-8 text-cream">
                 Typical Dental Gold Purity
               </h3>
@@ -288,13 +280,13 @@ export default function SellDentalGoldPage() {
                       <span className="font-body text-sm font-medium text-cream">
                         {item.label}
                       </span>
-                      <span className="font-mono text-xs text-gold-400">
+                      <span className="tabular-nums text-xs text-gold-400">
                         {item.range}
                       </span>
                     </div>
-                    <div className="h-2 rounded-full bg-cream-08 overflow-hidden">
+                    <div className="h-2 rounded-full bg-brand-50 overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-gradient-to-r from-gold-600 to-gold-400"
+                        className="h-full rounded-full bg-gold-500"
                         style={{ width: `${item.bar}%` }}
                       />
                     </div>
@@ -309,8 +301,8 @@ export default function SellDentalGoldPage() {
                 <p className="text-sm text-cream-60 font-body leading-relaxed">
                   <span className="text-gold-400 font-medium">
                     Most dental gold is 16K&ndash;20K
-                  </span>{" "}
-                  &mdash; often purer than jewelry gold. Our precision assay equipment
+                  </span>{" "},
+                  often purer than jewelry gold. Our precision assay equipment
                   determines the exact composition.
                 </p>
               </div>
@@ -325,7 +317,7 @@ export default function SellDentalGoldPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               The Process
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -341,10 +333,10 @@ export default function SellDentalGoldPage() {
             {assay_STEPS.map((item) => (
               <div
                 key={item.step}
-                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold-500/30 transition-colors group-hover:border-gold-500 group-hover:bg-gold-500/10">
-                  <span className="font-mono text-lg text-gold-500 font-medium">
+                  <span className="tabular-nums text-lg text-gold-500 font-medium">
                     {item.step}
                   </span>
                 </div>
@@ -379,13 +371,13 @@ export default function SellDentalGoldPage() {
                 },
               ].map((item) => (
                 <div key={item.label}>
-                  <p className="font-mono text-3xl sm:text-4xl font-medium text-gold-400">
+                  <p className="tabular-nums text-3xl sm:text-4xl font-medium text-gold-400">
                     {item.stat}
                   </p>
                   <p className="mt-2 font-body text-sm text-cream font-medium">
                     {item.label}
                   </p>
-                  <p className="mt-1 font-mono text-xs text-cream-35">
+                  <p className="mt-1 tabular-nums text-xs text-cream-35">
                     {item.sub}
                   </p>
                 </div>
@@ -400,14 +392,6 @@ export default function SellDentalGoldPage() {
       {/* ============================================================ */}
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="relative max-w-3xl mx-auto text-center">
-          <div
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 w-[600px] h-[400px]"
-            aria-hidden="true"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%)",
-            }}
-          />
 
           <h2 className="relative font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
             Ready to sell your dental gold?
@@ -419,7 +403,7 @@ export default function SellDentalGoldPage() {
           <div className="relative mt-10">
             <Link
               href="/get-kit"
-              className="group inline-flex items-center justify-center px-10 py-5 text-lg font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group"
             >
               Get Your Free Kit
               <ArrowIcon className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />

@@ -11,47 +11,17 @@ export default function GoldToBitcoinPage() {
       {/*  HERO                                                        */}
       {/* ============================================================ */}
       <section className="relative min-h-[90vh] flex flex-col items-center justify-center px-6 text-center">
-        {/* Radial gold glow */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 80% 50% at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 70%)",
-          }}
-        />
 
-        {/* Concentric rings */}
-        <div
-          className="pointer-events-none absolute inset-0 flex items-center justify-center"
-          aria-hidden="true"
-        >
-          <div className="absolute h-[500px] w-[500px] rounded-full border border-gold-500/[0.04]" />
-          <div
-            className="absolute h-[800px] w-[800px] rounded-full border border-gold-500/[0.03]"
-            style={{
-              animation:
-                "pulse 3s cubic-bezier(0.4,0,0.6,1) infinite",
-            }}
-          />
-          <div
-            className="absolute h-[1100px] w-[1100px] rounded-full border border-gold-500/[0.02]"
-            style={{
-              animation:
-                "pulse 4.5s cubic-bezier(0.4,0,0.6,1) infinite",
-            }}
-          />
-        </div>
 
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             The Bridge from Gold to BTC
           </p>
 
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.08]">
             Turn Physical Gold
             <br />
-            Into <span className="text-gold-shimmer">Bitcoin</span>
+            Into <span className="text-gold-500">Bitcoin</span>
           </h1>
 
           <p className="mt-8 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
@@ -64,7 +34,7 @@ export default function GoldToBitcoinPage() {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/sell"
-              className="group relative inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group relative"
             >
               Start the Process
               <svg
@@ -83,7 +53,7 @@ export default function GoldToBitcoinPage() {
             </Link>
             <Link
               href="/gold-calculator"
-              className="inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-gold-500 rounded-full border border-gold-500/40 transition-all duration-300 hover:border-gold-500 hover:bg-gold-500/5"
+              className="btn btn-secondary"
             >
               Calculate Gold Value
             </Link>
@@ -97,7 +67,7 @@ export default function GoldToBitcoinPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-5xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               The Bridge
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -113,12 +83,8 @@ export default function GoldToBitcoinPage() {
           <div className="relative">
             {/* Connecting line — desktop only */}
             <div
-              className="hidden lg:block absolute top-1/2 left-0 right-0 h-px -translate-y-1/2"
+              className="hidden lg:block absolute top-1/2 left-0 right-0 h-px -translate-y-1/2 bg-line-2"
               aria-hidden="true"
-              style={{
-                background:
-                  "linear-gradient(90deg, transparent, rgba(201,168,76,0.3) 20%, rgba(201,168,76,0.3) 80%, transparent)",
-              }}
             />
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 lg:gap-4">
@@ -243,7 +209,7 @@ export default function GoldToBitcoinPage() {
                   <div
                     className={`mb-4 flex h-16 w-16 items-center justify-center rounded-2xl border transition-all duration-500 ${
                       i === 0 || i === 4
-                        ? "border-gold-500/40 bg-gold-500/10 text-gold-400 glow-gold"
+                        ? "border-gold-500/40 bg-gold-500/10 text-gold-400"
                         : "border-cream-15 bg-bg-card text-cream-45"
                     }`}
                   >
@@ -268,7 +234,7 @@ export default function GoldToBitcoinPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Why Convert
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -369,7 +335,7 @@ export default function GoldToBitcoinPage() {
             ].map((item) => (
               <div
                 key={item.title}
-                className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="mb-6 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-gold-500/10 text-gold-500 transition-colors group-hover:bg-gold-500/20">
                   {item.icon}
@@ -384,7 +350,7 @@ export default function GoldToBitcoinPage() {
                 {/* Gold vs BTC comparison */}
                 <div className="space-y-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-cream-08 text-cream-35">
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-brand-50 text-cream-35">
                       <svg
                         className="h-2.5 w-2.5"
                         fill="none"
@@ -434,7 +400,7 @@ export default function GoldToBitcoinPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               The Process
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -462,10 +428,10 @@ export default function GoldToBitcoinPage() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold-500/30 transition-colors group-hover:border-gold-500 group-hover:bg-gold-500/10">
-                  <span className="font-mono text-lg text-gold-500 font-medium">
+                  <span className="tabular-nums text-lg text-gold-500 font-medium">
                     {item.step}
                   </span>
                 </div>
@@ -487,13 +453,13 @@ export default function GoldToBitcoinPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               The Thesis
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
               Old Hard Money.
               <br />
-              <span className="text-gold-shimmer">New Hard Money.</span>
+              <span className="text-gold-500">New Hard Money.</span>
             </h2>
           </div>
 
@@ -510,19 +476,19 @@ export default function GoldToBitcoinPage() {
               durability, but adds the qualities the digital age demands:
               portability across borders, divisibility down to the hundred
               millionth, programmable self-custody without vaults or guards, and
-              a supply cap that is mathematically fixed &mdash; not just
+              a supply cap that is mathematically fixed, not just
               geologically constrained.
             </p>
 
             <p className="text-cream-60 font-body text-lg sm:text-xl leading-relaxed">
               Gold is old hard money. Bitcoin is new hard money. Offramp exists
-              to bridge the two &mdash; so that those who stored value in gold
+              to bridge the two, so that those who stored value in gold
               can access the next era of sound money without friction, with full
               transparency, and on their own terms.
             </p>
 
-            <blockquote className="border-l-2 border-gold-500/40 pl-6 py-2">
-              <p className="font-display text-2xl sm:text-3xl font-semibold text-cream italic leading-snug">
+            <blockquote className="border-l-[3px] border-accent pl-6 py-2">
+              <p className="font-display text-2xl sm:text-3xl font-semibold text-cream leading-snug">
                 &ldquo;Gold preserved wealth for 5,000 years. Bitcoin will
                 preserve it for the next 5,000.&rdquo;
               </p>
@@ -536,14 +502,6 @@ export default function GoldToBitcoinPage() {
       {/* ============================================================ */}
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-3xl mx-auto text-center relative">
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px]"
-            aria-hidden="true"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%)",
-            }}
-          />
 
           <h2 className="relative font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
             Ready to make the switch?
@@ -555,7 +513,7 @@ export default function GoldToBitcoinPage() {
           <div className="relative mt-10">
             <Link
               href="/sell"
-              className="group inline-flex items-center justify-center px-10 py-5 text-lg font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group"
             >
               Start the Process
               <svg

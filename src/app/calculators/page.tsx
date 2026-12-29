@@ -97,7 +97,7 @@ export default function CalculatorsHubPage() {
         >
           Ask Offramp
         </Link>{" "}
-        reads the hallmarks and gives you a provisional range — the final number
+        reads the hallmarks and gives you a provisional range, the final number
         always comes from the assay.
       </p>
 
@@ -107,9 +107,9 @@ export default function CalculatorsHubPage() {
         </p>
         <Link
           href="/get-kit"
-          className="mt-4 inline-block rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper hover:opacity-90"
+          className="btn btn-primary mt-4"
         >
-          Lock this price — free kit
+          Lock this price, free kit
         </Link>
       </div>
     </div>

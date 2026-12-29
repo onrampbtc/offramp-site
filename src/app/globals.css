@@ -1,134 +1,309 @@
 @import "tailwindcss";
 
 /*
-  ESTATE PAPER — design tokens per docs/BUILD-SPEC.md §4.
-  Light paper is the default world; dark exists only as instrument panels
-  (--color-panel*) set INTO light pages, and the /gold-to-bitcoin dark room.
+  HOUSE DESIGN SYSTEM, Night Slate & Oxblood.
+  Aileron headings, Inter body and numerals, white cards with 1px lines, one
+  deep band per page, one accent used only as a short rule. No serif, no
+  monospace, no gradients, no cream, no green or gold as a color.
 
-  Legacy semantic names (bg, bg-card, cream-*, gold-400/500) are remapped to
-  Estate Paper values so existing pages re-skin at the token layer; new code
-  should prefer the explicit ink/line/paper names.
+  The older semantic names (bg-card, cream-*, gold-*, teal, coral, ember,
+  panel-*) are kept and pointed at house values, so pages written against
+  them re-skin here. New code should use brand-*, ink, line and accent.
 */
 
 @theme inline {
-  /* Surfaces — inverted 2026-07-11: white world, paper reserved for cards */
+  /* Brand ramp (system/palettes/3-slate-oxblood.css) */
+  --color-brand-25: #F6F7F8;
+  --color-brand-50: #EEEFF1;
+  --color-brand-100: #D9DCE0;
+  --color-brand-200: #BFC4CC;
+  --color-brand-300: #949EAA;
+  --color-brand-400: #5F6D80;
+  --color-brand-500: #2A3C55;
+  --color-brand-600: #25364D;
+  --color-brand-700: #203046;
+  --color-brand-800: #1B293E;
+  --color-brand-900: #152236;
+  --color-brand-950: #0E1A2B;
+  --color-accent: #C0404E;         /* the 44px rule only; never on a dollar figure */
+
+  /* House grays (Untitled UI), under the Tailwind gray names */
+  --color-gray-25: #FDFDFD;
+  --color-gray-50: #FAFAFA;
+  --color-gray-100: #F5F5F5;
+  --color-gray-200: #E9EAEB;
+  --color-gray-300: #D5D7DA;
+  --color-gray-400: #A4A7AE;
+  --color-gray-500: #717680;
+  --color-gray-600: #535862;
+  --color-gray-700: #414651;
+  --color-gray-800: #252B37;
+  --color-gray-900: #181D27;
+  --color-gray-950: #0A0D12;
+
+  /* Surfaces */
   --color-bg: #FFFFFF;             /* page */
   --color-paper: #FFFFFF;
-  --color-raise: #FAF7F1;          /* cards (estate paper) */
-  --color-bg-card: #FAF7F1;
-  --color-bg-card-hover: #F5F0E6;
+  --color-raise: #FFFFFF;          /* cards: white with a 1px line */
+  --color-bg-card: #FFFFFF;
+  --color-bg-card-hover: #FAFAFA;
+  --color-wash: #FAFAFA;           /* alternate section ground */
+  --color-tint: #F6F7F8;           /* highlight rows, notes */
 
-  /* Ink (text) — green-cast charcoal; the "black" is now a deep green */
-  --color-ink: #1D2721;
-  --color-ink-2: #5F6E63;
-  --color-ink-3: #8A968B;
-  --color-cream: #1D2721;                       /* legacy text color → ink */
-  --color-cream-60: rgba(29, 39, 33, 0.74);
-  --color-cream-45: rgba(29, 39, 33, 0.58);
-  --color-cream-35: rgba(29, 39, 33, 0.46);
-  --color-cream-25: rgba(29, 39, 33, 0.34);
-  --color-cream-15: rgba(29, 39, 33, 0.15);     /* hairline borders */
-  --color-cream-08: rgba(29, 39, 33, 0.07);     /* soft washes / dividers */
+  /* Ink (text) */
+  --color-ink: #181D27;
+  --color-ink-2: #535862;
+  --color-ink-3: #535862;          /* was a light gray that failed contrast */
+  --color-cream: #181D27;          /* legacy text names, all AA on white and on wash */
+  --color-cream-60: #535862;
+  --color-cream-45: #535862;
+  --color-cream-35: #535862;
+  --color-cream-25: #535862;
+  --color-cream-15: #D5D7DA;       /* legacy border names */
+  --color-cream-10: #E9EAEB;
+  --color-cream-08: #E9EAEB;
 
-  /* Hairlines */
-  --color-line: #EAE2D0;
-  --color-line-2: #CFC5AD;
+  /* Lines */
+  --color-line: #E9EAEB;
+  --color-line-2: #D5D7DA;
 
-  /* Gold — accent on light, AA-safe. Never a button fill on light. */
-  --color-gold-50: #F9F4E4;
-  --color-gold-100: #F0E6C8;
-  --color-gold-200: #DDCB94;
-  --color-gold-300: #C4A94F;
-  --color-gold-400: #A98D4B;       /* accent text on light */
-  --color-gold-500: #A98D4B;
-  --color-gold-600: #B8941F;       /* stars, small marks */
-  --color-gold-700: #6E5719;
-  --color-gold-800: #574513;
-  --color-gold-900: #3D310B;
-  --color-gold-mark: #B8941F;
+  /* Legacy "gold" names now carry the brand ramp. Gold is only ever a photograph. */
+  --color-gold-50: #F6F7F8;
+  --color-gold-100: #EEEFF1;
+  --color-gold-200: #D9DCE0;
+  --color-gold-300: #BFC4CC;
+  --color-gold-400: #25364D;
+  --color-gold-500: #25364D;
+  --color-gold-600: #203046;
+  --color-gold-700: #1B293E;
+  --color-gold-800: #152236;
+  --color-gold-900: #0E1A2B;
+  --color-gold-mark: #25364D;
 
-  /* Data colors */
-  --color-teal: #3E6152;           /* value-up, positive */
-  --color-coral: #7A3B2E;          /* warnings, pawn comparisons */
-  --color-ember: #A0490A;          /* live-market cognac on light — 5.7:1 on paper */
-  --color-ember-brt: #F39F41;      /* terminal amber on dark green — 5.7:1 on vault */
+  /* Data colors. Better is the deep color at weight 600, worse is gray. No red or green on money. */
+  --color-teal: #0E1A2B;
+  --color-coral: #535862;
+  --color-ember: #181D27;
+  --color-ember-brt: #FFFFFF;
+  --color-green-400: #0E1A2B;
+  --color-green-500: #0E1A2B;
+  --color-emerald-400: #0E1A2B;
+  --color-score-green: #0E1A2B;
+  --color-red-400: #535862;
+  --color-red-500: #535862;
+  --color-yellow-500: #535862;
+  --color-amber-400: #717680;
+  --color-orange-500: #535862;
+  --color-error: #B42318;          /* form errors only */
 
-  /* Instrument panel + dark room — darkest hunter (Harrods #122717 class) */
-  --color-panel: #122717;
-  --color-panel-2: #0E2015;        /* /gold-to-bitcoin page bg */
-  --color-panel-ink: #EDE8D8;
-  --color-panel-mut: #7E9A8C;
-  --color-gold-brt: #D9BC82;       /* gold on dark only */
+  /* The deep band */
+  --color-panel: #0E1A2B;
+  --color-panel-2: #0E1A2B;
+  --color-panel-ink: #FFFFFF;
+  --color-panel-mut: #BFC4CC;
+  --color-gold-brt: #FFFFFF;
 
-  /* Type */
-  --font-display: var(--font-cormorant), Georgia, serif;
-  --font-body: var(--font-sora), system-ui, sans-serif;
-  --font-mono: var(--font-dm-mono), monospace;
+  /* Type. There is no monospace: font-mono is Inter with tabular numerals. */
+  --font-display: var(--font-aileron), "Helvetica Neue", Arial, sans-serif;
+  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+
+  /* Nothing a visitor must read is under 13px, and small copy is 15px. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.55;
 }
 
 html { scroll-behavior: smooth; }
 
 body {
   background-color: #FFFFFF;
-  color: #1D2721;
-  font-family: var(--font-body);
+  color: #181D27;
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
 ::selection {
-  background-color: rgba(184, 148, 31, 0.25);
-  color: #1D2721;
+  background-color: #D9DCE0;
+  color: #181D27;
 }
 
-/* Every number on the site is tabular mono (spec §4) */
+@layer base {
+  :focus-visible {
+    outline: 2px solid #25364D;
+    outline-offset: 2px;
+  }
+}
+
 .font-mono { font-variant-numeric: tabular-nums; }
 
-/* Assay Ledger type discipline: optical sizing on the serif, tight display
-   tracking, balanced headings. */
-.font-display {
-  font-optical-sizing: auto;
-  letter-spacing: -0.008em;
-}
-h1, h2, h3 { text-wrap: balance; }
-h1.font-display { font-weight: 440; }
-h2.font-display, h3.font-display { font-weight: 480; }
-
-/* Maison label: letterspaced uppercase (Cartier nav DNA) */
-.label-maison {
-  font-family: var(--font-body);
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+/* Code samples and preformatted text use Inter too: there is no monospace. */
+pre, code, kbd, samp {
+  font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
 }
 
-/* Atmosphere for the vault moment: vignette + grain, no fake photos */
-.vault-atmosphere {
-  background:
-    radial-gradient(120% 90% at 20% 10%, rgba(217,188,130,0.10), transparent 55%),
-    radial-gradient(90% 120% at 85% 90%, rgba(243,159,65,0.05), transparent 50%),
-    #0E2015;
-  position: relative;
+/* Headings: Aileron 700, tight tracking. Unlayered so it holds on every page.
+   The font variables are set on <body> by next/font, so rules here name them
+   directly; the --font-* theme tokens only feed the Tailwind utilities. */
+h1, h2, h3, h4 {
+  font-family: var(--font-aileron), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  text-wrap: balance;
 }
-.vault-atmosphere::after {
-  content: "";
-  position: absolute; inset: 0;
-  pointer-events: none;
-  opacity: 0.35;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.04 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.font-body { letter-spacing: -0.006em; }
+h1 { letter-spacing: -0.025em; line-height: 1.08; }
+h2 { letter-spacing: -0.02em; line-height: 1.15; }
+h3, h4 { letter-spacing: -0.01em; }
 
-/*
-  LEGACY EFFECT CLASSES — shimmer/glow/pulse deleted per spec §4.
-  Class names kept as inert, estate-paper-sane fallbacks so existing pages
-  keep compiling until each is rebuilt on the new templates.
-*/
-.text-gold-shimmer { color: #A98D4B; }         /* was animated gradient text */
-.glow-gold, .glow-gold-strong { box-shadow: none; }
-.border-gold-gradient {
-  border: 1px solid #CFC5AD;
-  background: #FFFFFF;
+@layer components {
+  .font-display {
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  /* Section opener: kicker, heading, short accent rule, lead. */
+  .eyebrow,
+  .label-maison {
+    font-family: var(--font-aileron), "Helvetica Neue", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #25364D;
+  }
+  .rule {
+    width: 44px;
+    height: 2.5px;
+    margin: 18px 0;
+    background: #C0404E;
+  }
+  /* The same rule, drawn automatically under a page or section heading that
+     follows a kicker, so every section opens the same way. Small card
+     headings do not get one. Skipped where the page places a .rule itself. */
+  .eyebrow + :is(h1, h2[class*="text-3xl"], h2[class*="text-4xl"], h2[class*="text-5xl"], h2[class*="text-6xl"]):not(:has(+ .rule))::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 2.5px;
+    margin-top: 18px;
+    background: #C0404E;
+  }
+  .text-center .eyebrow + :is(h1, h2)::after,
+  .eyebrow + :is(h1, h2).text-center::after {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .lead {
+    max-width: 62ch;
+    font-size: 18px;
+    line-height: 1.6;
+    color: #535862;
+  }
+
+  /* Small data label and table header: Inter 600 caps, gray. */
+  .label-caps {
+    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #535862;
+  }
+
+  /* Buttons: 8px radius, 48px tall. Primary is solid brand 600 with white text. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 12px 20px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+  .btn:disabled { cursor: not-allowed; }
+  .btn-primary {
+    background: #25364D;
+    color: #FFFFFF;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  }
+  .btn-primary:hover { background: #203046; }
+  .btn-secondary {
+    background: #FFFFFF;
+    color: #414651;
+    border-color: #D5D7DA;
+    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
+  }
+  .btn-secondary:hover { background: #FAFAFA; border-color: #A4A7AE; }
+  .btn-light {
+    background: #FFFFFF;
+    color: #0E1A2B;
+  }
+  .btn-light:hover { background: #EEEFF1; }
+  .btn-ghost-light {
+    background: rgba(255, 255, 255, 0.10);
+    color: #FFFFFF;
+    border-color: rgba(255, 255, 255, 0.30);
+  }
+  .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.18); }
+
+  /* Text link in the brand color. */
+  .link {
+    font-weight: 600;
+    color: #25364D;
+    text-decoration: underline;
+    text-decoration-color: #BFC4CC;
+    text-underline-offset: 4px;
+  }
+  .link:hover { text-decoration-color: #25364D; }
+
+  /* Small pill for a tag such as "Sample". */
+  .pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border: 1px solid #BFC4CC;
+    border-radius: 9999px;
+    background: #EEEFF1;
+    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: #203046;
+    white-space: nowrap;
+  }
+
+  /* House table: caps header, 1.5px deep rule under it, 1px row rules. */
+  .tbl { width: 100%; border-collapse: collapse; text-align: left; }
+  .tbl th {
+    padding: 14px 20px 12px;
+    border-bottom: 1.5px solid #0E1A2B;
+    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #535862;
+  }
+  .tbl td {
+    padding: 16px 20px;
+    border-bottom: 1px solid #E9EAEB;
+    font-size: 16px;
+    color: #414651;
+    vertical-align: top;
+  }
+  .tbl tr:last-child td { border-bottom: 0; }
+  .tbl td:first-child { font-weight: 600; color: #0E1A2B; }
 }
 
 @keyframes fadeInUp {
@@ -150,6 +325,7 @@ h2.font-display, h3.font-display { font-weight: 480; }
 @media (prefers-reduced-motion: reduce) {
   .animate-fade-in-up, .animate-fade-in { animation: none; opacity: 1; transform: none; }
   html { scroll-behavior: auto; }
+  .btn { transition: none; }
 }
 
 input[type="number"]::-webkit-inner-spin-button,
@@ -161,5 +337,5 @@ input[type="number"] { -moz-appearance: textfield; }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: #FFFFFF; }
-::-webkit-scrollbar-thumb { background: #CFC5AD; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #B8941F; }
+::-webkit-scrollbar-thumb { background: #D5D7DA; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #A4A7AE; }

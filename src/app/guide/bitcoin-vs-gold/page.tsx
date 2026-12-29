@@ -31,7 +31,7 @@ export default function BitcoinVsGoldPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -42,7 +42,7 @@ export default function BitcoinVsGoldPage() {
             scarcity, portability, divisibility, durability, and censorship
             resistance.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function BitcoinVsGoldPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -84,7 +84,7 @@ export default function BitcoinVsGoldPage() {
               Both assets score highly, but in different ways. Gold excels in
               physical durability and millennia of trust. Bitcoin excels in
               digital portability and verifiable scarcity. Understanding where
-              each one wins &mdash; and where it falls short &mdash; is the key
+              each one wins, and where it falls short, is the key
               to building a resilient portfolio.
             </p>
           </section>
@@ -129,8 +129,8 @@ export default function BitcoinVsGoldPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               Bitcoin is infinitely portable. Gold is not. This single property
-              is why Bitcoin has earned the title &ldquo;digital gold&rdquo;
-              &mdash; it took gold&apos;s most important attribute, store of
+              is why Bitcoin has earned the title &ldquo;digital gold&rdquo;,
+              it took gold&apos;s most important attribute, store of
               value, and made it weightless.
             </p>
           </section>
@@ -148,7 +148,7 @@ export default function BitcoinVsGoldPage() {
             <p className="text-cream-60 font-body leading-relaxed">
               Each Bitcoin is divisible into 100&nbsp;million satoshis. On the
               Lightning Network, you can send fractions of a cent instantly and
-              for almost zero fees. Bitcoin is not only divisible &mdash; it is
+              for almost zero fees. Bitcoin is not only divisible, it is
               micro-divisible.
             </p>
           </section>
@@ -166,8 +166,8 @@ export default function BitcoinVsGoldPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               Bitcoin is durable in a different sense. As long as the network
-              runs &mdash; secured by global hash power and distributed across
-              continents &mdash; your coins are indestructible. They cannot be
+              runs, secured by global hash power and distributed across
+              continents, your coins are indestructible. They cannot be
               seized, burned, or corroded. They exist as entries on a ledger
               replicated across the planet.
             </p>
@@ -188,7 +188,7 @@ export default function BitcoinVsGoldPage() {
               Bitcoin held in self-custody is censorship-resistant by design.
               No government, bank, or institution can freeze or confiscate your
               Bitcoin if you hold your own keys. This is not a feature
-              request &mdash; it is the foundational architecture.
+              request, it is the foundational architecture.
             </p>
           </section>
 
@@ -242,7 +242,7 @@ export default function BitcoinVsGoldPage() {
               Why Own Both
             </h2>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Gold and Bitcoin are not competitors &mdash; they are
+              Gold and Bitcoin are not competitors, they are
               complements. Gold anchors your portfolio in 5,000 years of
               history. Bitcoin gives you exposure to the most disruptive
               monetary technology since the printing press.
@@ -256,7 +256,7 @@ export default function BitcoinVsGoldPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               Offramp exists at the intersection. We let you sell physical gold
-              and receive Bitcoin &mdash; or cash &mdash; bridging the oldest
+              and receive Bitcoin, or cash, bridging the oldest
               store of value with the newest.
             </p>
           </section>
@@ -267,7 +267,7 @@ export default function BitcoinVsGoldPage() {
               href="/gold-to-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -281,7 +281,7 @@ export default function BitcoinVsGoldPage() {
               href="/guide/digital-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Deep Dive
               </p>
               <p className="text-cream font-display text-xl">
@@ -305,7 +305,7 @@ export default function BitcoinVsGoldPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/sell"
-                className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Sell Your Gold
               </Link>

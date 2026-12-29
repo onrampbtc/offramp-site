@@ -71,9 +71,9 @@ export default async function JunkSilverPage() {
                 {US_SILVER_COINS.map((c) => (
                   <tr key={c.name}>
                     <td className="px-5 py-3 font-body text-sm text-ink">{c.name}</td>
-                    <td className="px-5 py-3 font-mono text-sm text-ink-2">{c.spec}</td>
-                    <td className="px-5 py-3 text-right font-mono text-sm text-ink-2">{c.asw.toFixed(4)}</td>
-                    <td className="px-5 py-3 text-right font-mono text-sm text-ink">{usd(c.asw * spot.usdPerOz)}</td>
+                    <td className="px-5 py-3 tabular-nums text-sm text-ink-2">{c.spec}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-sm text-ink-2">{c.asw.toFixed(4)}</td>
+                    <td className="px-5 py-3 text-right tabular-nums text-sm text-ink">{usd(c.asw * spot.usdPerOz)}</td>
                   </tr>
                 ))}
               </tbody>

@@ -7,18 +7,18 @@ export default function BestWayToConvertGoldToBitcoinPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
             The Best Way to Convert Gold to Bitcoin in 2026
           </h1>
           <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
-            Compare every method to convert physical gold to Bitcoin &mdash;
+            Compare every method to convert physical gold to Bitcoin,
             peer-to-peer, exchanges, gold-backed tokens, and direct mail-in
             services. Find the cheapest, fastest, safest option.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 14, 2026 &middot; By Yasmine &middot; 10 min read
           </p>
         </div>
@@ -28,7 +28,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-400 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -78,7 +78,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
           {/* ── Method 1: Sell for Cash, Buy BTC ── */}
           <section>
             <div className="flex items-center gap-4 mb-6">
-              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 font-mono font-bold text-sm">
+              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 tabular-nums font-bold text-sm">
                 1
               </span>
               <h2 className="font-display text-2xl sm:text-3xl text-cream">
@@ -94,13 +94,13 @@ export default function BestWayToConvertGoldToBitcoinPage() {
               </p>
               <div className="grid sm:grid-cols-2 gap-4 mt-6">
                 <div className="rounded-xl border border-green-500/20 bg-green-500/[0.04] p-5">
-                  <p className="text-green-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-green-400 mb-3">
                     Pros
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
-                      Familiar process &mdash; most people have sold things for cash
+                      Familiar process, most people have sold things for cash
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
@@ -113,7 +113,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   </ul>
                 </div>
                 <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-5">
-                  <p className="text-red-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-red-400 mb-3">
                     Cons
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
@@ -148,7 +148,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
           {/* ── Method 2: Peer-to-Peer ── */}
           <section>
             <div className="flex items-center gap-4 mb-6">
-              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 font-mono font-bold text-sm">
+              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 tabular-nums font-bold text-sm">
                 2
               </span>
               <h2 className="font-display text-2xl sm:text-3xl text-cream">
@@ -164,13 +164,13 @@ export default function BestWayToConvertGoldToBitcoinPage() {
               </p>
               <div className="grid sm:grid-cols-2 gap-4 mt-6">
                 <div className="rounded-xl border border-green-500/20 bg-green-500/[0.04] p-5">
-                  <p className="text-green-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-green-400 mb-3">
                     Pros
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
-                      Potentially best price &mdash; negotiate directly
+                      Potentially best price, negotiate directly
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
@@ -183,13 +183,13 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   </ul>
                 </div>
                 <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-5">
-                  <p className="text-red-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-red-400 mb-3">
                     Cons
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
                     <li className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">&minus;</span>
-                      High counterparty risk &mdash; scams are common
+                      High counterparty risk, scams are common
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">&minus;</span>
@@ -197,7 +197,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">&minus;</span>
-                      No assay verification &mdash; disputes over purity
+                      No assay verification, disputes over purity
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">&minus;</span>
@@ -217,7 +217,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
           {/* ── Method 3: Gold-Backed Tokens ── */}
           <section>
             <div className="flex items-center gap-4 mb-6">
-              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 font-mono font-bold text-sm">
+              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 tabular-nums font-bold text-sm">
                 3
               </span>
               <h2 className="font-display text-2xl sm:text-3xl text-cream">
@@ -232,7 +232,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                 the token for Bitcoin on a crypto exchange.
               </p>
               <p>
-                But there&apos;s a catch &mdash; you still need to sell your
+                But there&apos;s a catch, you still need to sell your
                 physical gold for cash (or crypto) first. These tokens don&apos;t
                 accept physical gold directly from individuals. So this is really
                 a three-step process: sell gold &rarr; buy token &rarr; swap for
@@ -240,7 +240,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
               </p>
               <div className="grid sm:grid-cols-2 gap-4 mt-6">
                 <div className="rounded-xl border border-green-500/20 bg-green-500/[0.04] p-5">
-                  <p className="text-green-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-green-400 mb-3">
                     Pros
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
@@ -255,13 +255,13 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   </ul>
                 </div>
                 <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-5">
-                  <p className="text-red-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-red-400 mb-3">
                     Cons
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
                     <li className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">&minus;</span>
-                      Three steps instead of one &mdash; more complexity
+                      Three steps instead of one, more complexity
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-red-400 mt-0.5">&minus;</span>
@@ -289,7 +289,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
           {/* ── Method 4: Direct Mail-In ── */}
           <section>
             <div className="flex items-center gap-4 mb-6">
-              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 font-mono font-bold text-sm">
+              <span className="flex-shrink-0 w-10 h-10 rounded-full bg-gold-500/10 border border-gold-500/30 flex items-center justify-center text-gold-400 tabular-nums font-bold text-sm">
                 4
               </span>
               <h2 className="font-display text-2xl sm:text-3xl text-cream">
@@ -316,13 +316,13 @@ export default function BestWayToConvertGoldToBitcoinPage() {
               </p>
               <div className="grid sm:grid-cols-2 gap-4 mt-6">
                 <div className="rounded-xl border border-green-500/20 bg-green-500/[0.04] p-5">
-                  <p className="text-green-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-green-400 mb-3">
                     Pros
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
-                      Single step &mdash; gold in, Bitcoin out
+                      Single step, gold in, Bitcoin out
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
@@ -330,7 +330,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
-                      Free insured shipping &mdash; no risk in transit
+                      Free insured shipping, no risk in transit
                     </li>
                     <li className="flex items-start gap-2">
                       <span className="text-green-400 mt-0.5">+</span>
@@ -343,7 +343,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   </ul>
                 </div>
                 <div className="rounded-xl border border-red-500/20 bg-red-500/[0.04] p-5">
-                  <p className="text-red-400 font-mono text-xs tracking-widest uppercase mb-3">
+                  <p className="label-caps text-red-400 mb-3">
                     Cons
                   </p>
                   <ul className="space-y-2 text-cream-45 text-sm">
@@ -379,19 +379,19 @@ export default function BestWayToConvertGoldToBitcoinPage() {
               <table className="w-full text-sm font-body border-collapse">
                 <thead>
                   <tr className="border-b border-cream-10">
-                    <th className="text-left text-cream-45 font-mono text-xs tracking-wider uppercase py-3 pr-4">
+                    <th className="label-caps text-left py-3 pr-4">
                       Factor
                     </th>
-                    <th className="text-center text-cream-45 font-mono text-xs tracking-wider uppercase py-3 px-3">
+                    <th className="label-caps text-center py-3 px-3">
                       Cash &rarr; BTC
                     </th>
-                    <th className="text-center text-cream-45 font-mono text-xs tracking-wider uppercase py-3 px-3">
+                    <th className="label-caps text-center py-3 px-3">
                       Peer-to-Peer
                     </th>
-                    <th className="text-center text-cream-45 font-mono text-xs tracking-wider uppercase py-3 px-3">
+                    <th className="label-caps text-center py-3 px-3">
                       Gold Token
                     </th>
-                    <th className="text-center text-gold-400 font-mono text-xs tracking-wider uppercase py-3 pl-3">
+                    <th className="label-caps text-center py-3 pl-3">
                       Direct Mail-In
                     </th>
                   </tr>
@@ -504,7 +504,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   key={item.step}
                   className="rounded-xl border border-cream-10 bg-card p-6"
                 >
-                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold-500/10 text-gold-400 font-mono font-bold text-sm mb-3">
+                  <span className="inline-flex items-center justify-center w-8 h-8 rounded-full bg-gold-500/10 text-gold-400 tabular-nums font-bold text-sm mb-3">
                     {item.step}
                   </span>
                   <h3 className="font-display text-lg text-cream mb-2">
@@ -562,10 +562,10 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                 },
                 {
                   title: "Factor in ALL costs",
-                  desc: "Shipping, insurance, exchange fees, bank transfer fees, gas to drive to a store — these all eat into your effective payout.",
+                  desc: "Shipping, insurance, exchange fees, bank transfer fees, gas to drive to a store, these all eat into your effective payout.",
                 },
                 {
-                  title: "Don't rush — but don't sit on an offer either",
+                  title: "Don't rush, but don't sit on an offer either",
                   desc: "Gold and BTC prices move. Most reputable services lock in a rate for a limited window so you're not exposed to volatility.",
                 },
               ].map((tip, i) => (
@@ -573,7 +573,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   key={i}
                   className="flex items-start gap-4 rounded-xl border border-cream-10 bg-card p-5"
                 >
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-gold-500/10 flex items-center justify-center text-gold-400 font-mono text-xs font-bold mt-0.5">
+                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-gold-500/10 flex items-center justify-center text-gold-400 tabular-nums text-xs font-bold mt-0.5">
                     {i + 1}
                   </span>
                   <div>
@@ -606,7 +606,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                 },
                 {
                   q: "Are gold-backed crypto tokens a good way to convert?",
-                  a: "Gold-backed tokens like PAXG or XAUT represent digital ownership of vault-stored gold. But you can't deposit physical gold into them — you'd sell gold for cash, buy the token, then swap for BTC. If your goal is Bitcoin, this adds unnecessary steps and fees.",
+                  a: "Gold-backed tokens like PAXG or XAUT represent digital ownership of vault-stored gold. But you can't deposit physical gold into them, you'd sell gold for cash, buy the token, then swap for BTC. If your goal is Bitcoin, this adds unnecessary steps and fees.",
                 },
                 {
                   q: "How much does it cost to convert gold to Bitcoin?",
@@ -679,7 +679,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/get-kit"
-                className="inline-flex items-center justify-center px-8 py-4 rounded-xl bg-gold-500 text-black font-semibold hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Get Free Shipping Kit
               </Link>

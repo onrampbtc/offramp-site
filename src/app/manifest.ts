@@ -8,7 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
       "Sell your gold for cash or Bitcoin. Free insured shipping, every piece assayed on camera, wire payment to your bank.",
     start_url: "/",
     display: "standalone",
-    theme_color: "#122717",
+    theme_color: "#0E1A2B",
     background_color: "#FFFFFF",
     icons: [
       { src: "/icon.svg", sizes: "any", type: "image/svg+xml" },

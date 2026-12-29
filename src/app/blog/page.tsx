@@ -8,7 +8,7 @@ const posts = [
     slug: "should-i-sell-gold-for-bitcoin",
     title: "Should I Sell My Gold for Bitcoin? A 2026 Decision Framework",
     excerpt:
-      "Gold and Bitcoin are both stores of value — but they behave very differently. Here's a data-driven framework for deciding whether converting gold to BTC makes sense for your situation.",
+      "Gold and Bitcoin are both stores of value, but they behave very differently. Here's a data-driven framework for deciding whether converting gold to BTC makes sense for your situation.",
     date: "March 14, 2026",
     author: "Yasmine",
     readTime: "8 min read",
@@ -18,7 +18,7 @@ const posts = [
     slug: "best-way-to-convert-gold-to-bitcoin",
     title: "The Best Way to Convert Gold to Bitcoin in 2026",
     excerpt:
-      "There are several ways to turn physical gold into Bitcoin — but most involve unnecessary middlemen, fees, and risk. We break down every method and explain why mail-in conversion wins.",
+      "There are several ways to turn physical gold into Bitcoin, but most involve unnecessary middlemen, fees, and risk. We break down every method and explain why mail-in conversion wins.",
     date: "March 14, 2026",
     author: "Yasmine",
     readTime: "10 min read",
@@ -48,7 +48,7 @@ const posts = [
     slug: "is-bitcoin-the-new-gold",
     title: "Is Bitcoin the New Gold? What the Data Says in 2026",
     excerpt:
-      "The 'digital gold' narrative is Bitcoin's most powerful meme. But does the data support it? An evidence-based analysis of where the comparison holds — and where it breaks down.",
+      "The 'digital gold' narrative is Bitcoin's most powerful meme. But does the data support it? An evidence-based analysis of where the comparison holds, and where it breaks down.",
     date: "March 15, 2026",
     author: "Yasmine",
     readTime: "11 min read",
@@ -58,7 +58,7 @@ const posts = [
     slug: "best-place-to-sell-gold",
     title: "Best Place to Sell Gold in 2026: 7 Options Compared",
     excerpt:
-      "Where is the best place to sell gold? We compare 7 options including online buyers, pawn shops, jewelers, and coin dealers — with payout percentages, speed, and red flags to avoid.",
+      "Where is the best place to sell gold? We compare 7 options including online buyers, pawn shops, jewelers, and coin dealers, with payout percentages, speed, and red flags to avoid.",
     date: "April 7, 2026",
     author: "Offramp",
     readTime: "9 min read",
@@ -76,7 +76,7 @@ export default function BlogIndexPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -102,7 +102,7 @@ export default function BlogIndexPage() {
                 {post.tags.map((tag) => (
                   <span
                     key={tag}
-                    className="text-gold-500 font-mono text-xs tracking-widest uppercase border border-gold-500/20 rounded-full px-3 py-1"
+                    className="pill"
                   >
                     {tag}
                   </span>
@@ -114,7 +114,7 @@ export default function BlogIndexPage() {
               <p className="text-cream-45 font-body leading-relaxed mb-4">
                 {post.excerpt}
               </p>
-              <div className="flex items-center gap-4 text-cream-35 font-mono text-xs tracking-wider">
+              <div className="flex items-center gap-4 text-cream-35 tabular-nums text-xs tracking-wider">
                 <span>{post.date}</span>
                 <span>&middot;</span>
                 <span>By {post.author}</span>
@@ -139,7 +139,7 @@ export default function BlogIndexPage() {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
               href="/get-kit"
-              className="inline-block bg-gold-gradient text-bg font-body font-semibold px-8 py-4 rounded-xl hover:shadow-lg hover:shadow-gold-400/20 transition-all"
+              className="btn btn-primary"
             >
               Get Free Kit
             </Link>

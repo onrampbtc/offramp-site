@@ -31,7 +31,7 @@ export default function PawnShopGoldPricesPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -41,7 +41,7 @@ export default function PawnShopGoldPricesPage() {
             The economics behind pawn shop offers, typical payout ranges by
             item type, and how to get more for your gold.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -51,14 +51,14 @@ export default function PawnShopGoldPricesPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
               Pawn shops typically pay 20&ndash;55% of gold&apos;s melt value
               because they must cover rent, utilities, staff, insurance, and
               profit margins. Online gold buyers like Offramp pay significantly
-              more &mdash; 80%+ of spot value &mdash; because of lower
+              more, 80%+ of spot value, because of lower
               operating costs.
             </p>
           </div>
@@ -81,7 +81,7 @@ export default function PawnShopGoldPricesPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Every dollar they pay you for gold must be recovered when they
-              resell it &mdash; plus their operating costs and profit margin.
+              resell it, plus their operating costs and profit margin.
               The math simply does not allow them to pay high percentages of
               melt value.
             </p>
@@ -156,7 +156,7 @@ export default function PawnShopGoldPricesPage() {
               grams. At current spot prices, the melt value is approximately
               $2,200. A pawn shop might offer $550&ndash;$880 (25&ndash;40%).
               Offramp would pay $1,760+ (80%+). The difference is
-              $880&ndash;$1,210 &mdash; for waiting two extra days.
+              $880&ndash;$1,210, for waiting two extra days.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               Unless you need cash within the hour, selling to an online buyer
@@ -191,7 +191,7 @@ export default function PawnShopGoldPricesPage() {
               href="/calculators/pawn-comparison"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Tool
               </p>
               <p className="text-cream font-display text-xl">
@@ -206,7 +206,7 @@ export default function PawnShopGoldPricesPage() {
               href="/sell"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Get Started
               </p>
               <p className="text-cream font-display text-xl">
@@ -220,7 +220,7 @@ export default function PawnShopGoldPricesPage() {
               href="/blog/best-place-to-sell-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -243,7 +243,7 @@ export default function PawnShopGoldPricesPage() {
             </p>
             <Link
               href="/sell"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Sell Your Gold Now
             </Link>

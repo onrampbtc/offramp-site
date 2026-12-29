@@ -21,7 +21,7 @@ export default async function AppraisePage({ searchParams }: { searchParams: Pro
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
       <BreadcrumbJsonLd items={[{ name: "Home", url: "https://offrampgold.com" }, { name: "Send a photo", url: "https://offrampgold.com/appraise" }]} />
-      <p className="label-maison text-gold-400">Free valuation · Austin, Texas</p>
+      <p className="eyebrow text-gold-400">Free valuation · Austin, Texas</p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         Not sure what you have? Send us a photo.
       </h1>

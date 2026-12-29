@@ -67,28 +67,19 @@ export default function SellPage() {
       {/* ============================================================ */}
       <section className="relative min-h-[85vh] flex flex-col items-center justify-center px-6 text-center">
         {/* Radial gold glow */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,76,0.10) 0%, transparent 70%)",
-          }}
-        />
 
         {/* Concentric rings */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
-          <div className="absolute h-[800px] w-[800px] rounded-full border border-gold-500/[0.03]" style={{ animation: "pulse 3s cubic-bezier(0.4,0,0.6,1) infinite" }} />
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Sell Gold Online
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.1]">
             Sell Your Gold
             <br />
-            <span className="text-gold-shimmer">for Cash</span>
+            <span className="text-gold-500">for Cash</span>
           </h1>
 
           <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
@@ -101,7 +92,7 @@ export default function SellPage() {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/get-kit"
-              className="group relative inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group relative"
             >
               Get Your Free Kit
               <svg className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -110,7 +101,7 @@ export default function SellPage() {
             </Link>
             <Link
               href="/gold-calculator"
-              className="inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-gold-500 rounded-full border border-gold-500/40 transition-all duration-300 hover:border-gold-500 hover:bg-gold-500/5"
+              className="btn btn-secondary"
             >
               Estimate Your Gold&apos;s Value
             </Link>
@@ -123,7 +114,7 @@ export default function SellPage() {
       {/* ============================================================ */}
       <section className="py-16 px-6">
         <div className="max-w-3xl mx-auto">
-          <div className="border-gold-gradient rounded-2xl p-8 sm:p-10">
+          <div className="border border-line bg-paper rounded-2xl p-8 sm:p-10">
             <div className="flex items-start gap-4">
               <div className="hidden sm:flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold-500/10">
                 <svg className="h-5 w-5 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
@@ -131,7 +122,7 @@ export default function SellPage() {
                 </svg>
               </div>
               <div>
-                <p className="text-xs font-mono uppercase tracking-widest text-gold-500 mb-3">
+                <p className="eyebrow mb-3">
                   Quick Answer
                 </p>
                 <p className="font-body text-base sm:text-lg text-cream-60 leading-relaxed">
@@ -152,7 +143,7 @@ export default function SellPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               What We Buy
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -168,7 +159,7 @@ export default function SellPage() {
             {GOLD_TYPES.map((type) => (
               <div
                 key={type.title}
-                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gold-500/10 text-gold-500 transition-colors group-hover:bg-gold-500/20">
                   {type.icon}
@@ -201,7 +192,7 @@ export default function SellPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Pricing
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -214,15 +205,15 @@ export default function SellPage() {
           </div>
 
           {/* Payout Comparison */}
-          <div className="border-gold-gradient rounded-2xl overflow-hidden">
+          <div className="border border-line bg-paper rounded-2xl overflow-hidden">
             <div className="grid grid-cols-2 text-center border-b border-cream-08 bg-bg-card">
               <div className="px-6 py-4">
-                <span className="text-xs font-body uppercase tracking-widest text-cream-45">
+                <span className="label-caps">
                   Buyer
                 </span>
               </div>
               <div className="px-6 py-4">
-                <span className="text-xs font-body uppercase tracking-widest text-cream-45">
+                <span className="label-caps">
                   % of Spot Payout
                 </span>
               </div>
@@ -249,7 +240,7 @@ export default function SellPage() {
                 </div>
                 <div className="px-6 py-5 flex items-center justify-center">
                   <span
-                    className={`font-mono text-lg ${
+                    className={`tabular-nums text-lg ${
                       row.highlight
                         ? "font-semibold text-gold-400"
                         : "text-cream-45"
@@ -268,7 +259,7 @@ export default function SellPage() {
               <Link href="/gold-calculator" className="text-gold-500 hover:text-gold-400 transition-colors underline underline-offset-4">
                 Use our calculator
               </Link>{" "}
-              for an instant estimate — or photograph your pieces and{" "}
+              for an instant estimate, or photograph your pieces and{" "}
               <Link href="/ask" className="text-gold-500 hover:text-gold-400 transition-colors underline underline-offset-4">
                 let Ask Offramp read the hallmarks
               </Link>
@@ -284,7 +275,7 @@ export default function SellPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               The Process
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -312,10 +303,10 @@ export default function SellPage() {
             ].map((item) => (
               <div
                 key={item.step}
-                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group relative bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="mb-8 flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold-500/30 transition-colors group-hover:border-gold-500 group-hover:bg-gold-500/10">
-                  <span className="font-mono text-lg text-gold-500 font-medium">
+                  <span className="tabular-nums text-lg text-gold-500 font-medium">
                     {item.step}
                   </span>
                 </div>
@@ -382,7 +373,7 @@ export default function SellPage() {
                 <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-full bg-gold-500/10 text-gold-500">
                   {item.icon}
                 </div>
-                <p className="font-mono text-3xl sm:text-4xl font-semibold text-cream">
+                <p className="tabular-nums text-3xl sm:text-4xl font-semibold text-cream">
                   {item.stat}
                 </p>
                 <p className="mt-2 text-cream-45 font-body text-sm">
@@ -413,17 +404,17 @@ export default function SellPage() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
               <a
-                href="tel:+15551234567"
-                className="inline-flex items-center gap-2 rounded-full border border-gold-500/40 px-8 py-3.5 font-body text-base font-medium text-gold-500 transition-all hover:bg-gold-500/10 hover:border-gold-500/60"
+                href="tel:+15129835997"
+                className="btn btn-secondary"
               >
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
                 </svg>
-                Call (555) 123-4567
+                Call (512) 983-5997
               </a>
               <Link
                 href="/get-kit"
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 px-8 py-3.5 font-body text-base font-semibold text-bg transition-all hover:shadow-lg hover:shadow-gold-500/20"
+                className="btn btn-primary"
               >
                 Request Free Kit
                 <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -461,7 +452,7 @@ export default function SellPage() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="group bg-bg-card rounded-xl p-6 border border-cream-08 transition-all duration-300 hover:border-gold-500/20 hover:shadow-[0_0_30px_rgba(201,168,76,0.04)]"
+                className="group bg-bg-card rounded-xl p-6 border border-cream-08 transition-all duration-300 hover:border-gold-500/20"
               >
                 <h3 className="font-body text-base font-semibold text-cream group-hover:text-gold-500 transition-colors">
                   {link.label}
@@ -486,19 +477,11 @@ export default function SellPage() {
       {/* ============================================================ */}
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="relative max-w-3xl mx-auto text-center">
-          <div
-            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px]"
-            aria-hidden="true"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%)",
-            }}
-          />
 
           <h2 className="relative font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
             Ready to turn your gold
             <br />
-            <span className="text-gold-shimmer">into cash?</span>
+            <span className="text-gold-500">into cash?</span>
           </h2>
           <p className="relative mt-4 text-xl sm:text-2xl text-cream-60 font-body">
             Get your free insured kit and find out what your gold is worth.
@@ -507,7 +490,7 @@ export default function SellPage() {
           <div className="relative mt-10">
             <Link
               href="/get-kit"
-              className="group inline-flex items-center justify-center px-10 py-5 text-lg font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group"
             >
               Get Your Free Kit
               <svg className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

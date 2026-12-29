@@ -31,7 +31,7 @@ export default function CurrencyDebasementPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Thesis
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -41,7 +41,7 @@ export default function CurrencyDebasementPage() {
             From the Roman Empire to the Federal Reserve, every fiat currency
             follows the same arc. The pattern has repeated for 5,000 years.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -51,12 +51,12 @@ export default function CurrencyDebasementPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
-              Currency debasement &mdash; the deliberate reduction of a
-              currency&apos;s value &mdash; has been practiced by every major
+              Currency debasement, the deliberate reduction of a
+              currency&apos;s value, has been practiced by every major
               civilization. The Roman denarius, the Byzantine solidus, the
               British pound, and the US dollar have all been debased. Hard
               assets like gold survive every debasement. Bitcoin is the
@@ -137,7 +137,7 @@ export default function CurrencyDebasementPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
               This is not unique to the dollar. The Japanese yen, the
-              European euro, the British pound &mdash; all fiat currencies are
+              European euro, the British pound, all fiat currencies are
               being debased simultaneously. Central banks worldwide are
               engaged in competitive devaluation, each trying to weaken their
               currency to boost exports and reduce the real burden of
@@ -154,7 +154,7 @@ export default function CurrencyDebasementPage() {
               currency has a lifespan of roughly 27 years. Some last longer.
               Many do not. The German papiermark lasted 4 years before
               hyperinflation destroyed it. The Zimbabwean dollar lasted about
-              28 years. The current US dollar has been fiat since 1971 &mdash;
+              28 years. The current US dollar has been fiat since 1971,
               55 years and counting.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
@@ -181,7 +181,7 @@ export default function CurrencyDebasementPage() {
               Gold does not promise returns. It promises survival. An ounce of
               gold bought a fine men&apos;s suit in ancient Rome, in
               Victorian England, and today. Its purchasing power has remained
-              remarkably stable across millennia &mdash; not because gold is
+              remarkably stable across millennia, not because gold is
               magical, but because its supply cannot be inflated by political
               decree.
             </p>
@@ -192,7 +192,7 @@ export default function CurrencyDebasementPage() {
               Bitcoin: Gold for the Digital Age
             </h2>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Bitcoin was born from the 2008 financial crisis &mdash; the most
+              Bitcoin was born from the 2008 financial crisis, the most
               recent episode of monetary excess. Satoshi Nakamoto embedded a
               newspaper headline in Bitcoin&apos;s genesis block:
               &ldquo;Chancellor on brink of second bailout for banks.&rdquo;
@@ -200,8 +200,8 @@ export default function CurrencyDebasementPage() {
               monetary system failed.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
-              Bitcoin carries gold&apos;s most important property &mdash;
-              resistance to debasement &mdash; into the digital age. Its
+              Bitcoin carries gold&apos;s most important property,
+              resistance to debasement, into the digital age. Its
               21&nbsp;million coin cap cannot be changed. No central bank, no
               government, no corporation can print more Bitcoin. It is the
               first purely digital hard money, and its existence is a direct
@@ -215,7 +215,7 @@ export default function CurrencyDebasementPage() {
               href="/guide/store-of-value"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Next
               </p>
               <p className="text-cream font-display text-xl">
@@ -229,7 +229,7 @@ export default function CurrencyDebasementPage() {
               href="/guide/hard-money"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -243,7 +243,7 @@ export default function CurrencyDebasementPage() {
               href="/guide/money-printing"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -267,7 +267,7 @@ export default function CurrencyDebasementPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/gold-to-bitcoin"
-                className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Gold to Bitcoin
               </Link>

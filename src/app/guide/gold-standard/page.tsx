@@ -30,7 +30,7 @@ export default function GoldStandardPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Thesis
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -41,7 +41,7 @@ export default function GoldStandardPage() {
             Its removal unleashed an era of unprecedented money creation.
             The next chapter is being written now.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -51,7 +51,7 @@ export default function GoldStandardPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -59,8 +59,8 @@ export default function GoldStandardPage() {
               imposing fiscal discipline on governments and preserving
               purchasing power for citizens. Its removal in 1971 launched
               the modern fiat experiment. Bitcoin represents a return to the
-              principles of the gold standard &mdash; hard, predictable
-              money &mdash; adapted for a digital world.
+              principles of the gold standard, hard, predictable
+              money, adapted for a digital world.
             </p>
           </div>
         </div>
@@ -126,7 +126,7 @@ export default function GoldStandardPage() {
               imposed. Governments could not simply print money to fund
               spending. If a country ran persistent trade deficits, gold
               flowed out, the money supply contracted, and the economy
-              adjusted. The system was self-correcting &mdash; painful at
+              adjusted. The system was self-correcting, painful at
               times, but fundamentally honest.
             </p>
           </section>
@@ -154,7 +154,7 @@ export default function GoldStandardPage() {
               the political will to accept the necessary fiscal discipline had
               weakened. The interwar period saw a series of failed attempts to
               restore gold convertibility, currency crises, and ultimately
-              the Great Depression &mdash; which many economists blamed, rightly
+              the Great Depression, which many economists blamed, rightly
               or wrongly, on the constraints of gold.
             </p>
           </section>
@@ -171,8 +171,8 @@ export default function GoldStandardPage() {
               pegged to the dollar.
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
-              This system placed enormous responsibility &mdash; and privilege
-              &mdash; on the United States. America held the world&apos;s
+              This system placed enormous responsibility, and privilege,
+              on the United States. America held the world&apos;s
               largest gold reserves and pledged to exchange dollars for gold
               on demand. Other nations held dollars as reserves, trusting
               that each one was worth 1/35th of an ounce of gold.
@@ -203,7 +203,7 @@ export default function GoldStandardPage() {
               Nixon called the suspension temporary. It was not. More than
               five decades later, no major currency is backed by gold. The
               Nixon Shock was the final severing of money from the physical
-              world &mdash; the moment when the constraints that had governed
+              world, the moment when the constraints that had governed
               monetary systems for millennia were abandoned.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
@@ -212,7 +212,7 @@ export default function GoldStandardPage() {
               exploded from $400 billion to over $36 trillion. Income
               inequality has widened dramatically. Financial crises have
               become larger and more frequent. These outcomes are not
-              coincidences &mdash; they are the predictable results of
+              coincidences, they are the predictable results of
               removing the discipline that hard money imposed.
             </p>
           </section>
@@ -224,9 +224,9 @@ export default function GoldStandardPage() {
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               The gold standard was not perfect. It could be rigid during
               economic downturns, and it concentrated monetary power in
-              nations with gold mines. But its core principle &mdash; that
+              nations with gold mines. But its core principle, that
               money should be hard, scarce, and resistant to political
-              manipulation &mdash; produced better outcomes for ordinary
+              manipulation, produced better outcomes for ordinary
               people than any fiat system has achieved.
             </p>
             <div className="space-y-4 mt-6">
@@ -298,7 +298,7 @@ export default function GoldStandardPage() {
               href="/guide/hard-money"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -313,7 +313,7 @@ export default function GoldStandardPage() {
               href="/guide/currency-debasement"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -327,7 +327,7 @@ export default function GoldStandardPage() {
               href="/guide/bitcoin-vs-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Comparison
               </p>
               <p className="text-cream font-display text-xl">
@@ -352,7 +352,7 @@ export default function GoldStandardPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/gold-to-bitcoin"
-                className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Gold to Bitcoin
               </Link>
