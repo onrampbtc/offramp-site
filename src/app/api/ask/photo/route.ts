@@ -6,6 +6,7 @@ import {
   uploadObject,
 } from "@/lib/supabase";
 import { randomUUID } from "crypto";
+import { clientIp, crossSite, isObject, stripJpegMetadata } from "@/lib/intake";
 
 // POST /api/ask/photo — persist a piece photo AFTER the seller saves their
 // breakdown (FLOW-SPEC step 4: nothing uploads before the save/sign-in
@@ -39,7 +40,7 @@ function rateLimited(ip: string): boolean {
   return false;
 }
 
-const UUID_RE = /^[0-9a-f-]{36}$/i;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 interface PhotoBody {
   leadId?: unknown;
@@ -49,9 +50,10 @@ interface PhotoBody {
 }
 
 export async function POST(request: Request) {
-  const ip =
-    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (rateLimited(ip)) {
+  if (crossSite(request)) {
+    return NextResponse.json({ error: "Not allowed from another site" }, { status: 403 });
+  }
+  if (rateLimited(clientIp(request))) {
     return NextResponse.json({ error: "Too many uploads" }, { status: 429 });
   }
 
@@ -60,6 +62,9 @@ export async function POST(request: Request) {
     body = (await request.json()) as PhotoBody;
   } catch {
     return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
+  }
+  if (!isObject(body)) {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
 
   const leadId = typeof body.leadId === "string" ? body.leadId : "";
@@ -99,14 +104,10 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Item already has a photo" }, { status: 409 });
   }
 
-  let bytes: Uint8Array;
-  try {
-    bytes = Uint8Array.from(Buffer.from(b64, "base64"));
-  } catch {
-    return NextResponse.json({ error: "Invalid base64" }, { status: 400 });
-  }
-  // JPEG magic bytes (the client always sends the downscaled jpeg).
-  if (bytes.length < 4 || bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+  // A real JPEG only (the client always sends the downscaled jpeg), stored
+  // without EXIF, GPS or any other embedded metadata.
+  const bytes = stripJpegMetadata(Uint8Array.from(Buffer.from(b64, "base64")));
+  if (!bytes) {
     return NextResponse.json({ error: "Not a JPEG" }, { status: 400 });
   }
 

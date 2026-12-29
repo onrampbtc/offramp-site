@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { recordIntake } from "@/lib/notify";
 import { getSpot } from "@/lib/ask";
-import { clientIp, email as parseEmail, emailSpamReason, honeypotTripped, makeLimiter } from "@/lib/intake";
+import { clientIp, crossSite, email as parseEmail, emailSpamReason, honeypotTripped, isObject, makeLimiter } from "@/lib/intake";
 
 // POST /api/price-alert — "Email me when gold reaches $X."
 // The capture-now, convert-on-the-rebound tool for sellers who would rather
@@ -14,6 +14,9 @@ export const dynamic = "force-dynamic";
 const limited = makeLimiter(5);
 
 export async function POST(request: Request) {
+  if (crossSite(request)) {
+    return NextResponse.json({ error: "Please send this from offrampgold.com." }, { status: 403 });
+  }
   if (limited(clientIp(request))) {
     return NextResponse.json({ error: "Too many requests. Try again in a minute." }, { status: 429 });
   }
@@ -21,6 +24,9 @@ export async function POST(request: Request) {
   try {
     body = (await request.json()) as Record<string, unknown>;
   } catch {
+    return NextResponse.json({ error: "Invalid request" }, { status: 400 });
+  }
+  if (!isObject(body)) {
     return NextResponse.json({ error: "Invalid request" }, { status: 400 });
   }
   const email = parseEmail(body.email);

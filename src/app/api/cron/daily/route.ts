@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { selectRows, updateRows, isSupabaseConfigured } from "@/lib/supabase";
 import { getSpot } from "@/lib/ask";
 import { isResendConfigured, ownerInbox, sendEmail } from "@/lib/notify";
+import { cronAuthorized } from "@/lib/intake";
 
 // Daily (after the spot snapshot): (1) owner digest of the last 24h of real
 // intakes plus the count still marked "new"; (2) price alerts whose target
@@ -36,8 +37,7 @@ function line(l: Lead): string {
 }
 
 export async function GET(request: Request) {
-  const auth = request.headers.get("authorization");
-  if (process.env.CRON_SECRET && auth !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!cronAuthorized(request)) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
   if (!isSupabaseConfigured()) return NextResponse.json({ skipped: "supabase" });

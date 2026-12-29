@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { clientIp, crossSite, makeLimiter } from "@/lib/intake";
 
 /* ──────────────────────────────────────────────────────────────────────
  *  POST /api/indexnow
@@ -29,17 +30,35 @@ const SITEMAP_URLS = [
   "/guide/store-of-value", "/guide/hard-money", "/guide/gold-standard",
 ];
 
-export async function POST(request: Request) {
-  let urls: string[];
+const MAX_URLS = 200;
+// One address may ask twice a minute; this route calls another service with our key.
+const limited = makeLimiter(2);
 
-  try {
-    const body = await request.json();
-    urls = Array.isArray(body?.urls) ? body.urls : SITEMAP_URLS;
-  } catch {
-    urls = SITEMAP_URLS;
+export async function POST(request: Request) {
+  if (crossSite(request)) {
+    return NextResponse.json({ error: "Not allowed from another site" }, { status: 403 });
+  }
+  if (limited(clientIp(request))) {
+    return NextResponse.json({ error: "Too many requests" }, { status: 429 });
   }
 
-  const fullUrls = urls.map((u) => (u.startsWith("http") ? u : `${HOST}${u}`));
+  let urls: unknown = SITEMAP_URLS;
+  try {
+    const body = await request.json();
+    if (Array.isArray(body?.urls)) urls = body.urls;
+  } catch {
+    // no body: ping the default list
+  }
+
+  // Only this site's own pages, as paths or full offrampgold.com addresses.
+  const fullUrls = (urls as unknown[])
+    .slice(0, MAX_URLS)
+    .filter((u): u is string => typeof u === "string" && u.length <= 300)
+    .map((u) => (u.startsWith(`${HOST}/`) || u === HOST ? u : u.startsWith("/") && !u.startsWith("//") ? `${HOST}${u}` : ""))
+    .filter(Boolean);
+  if (fullUrls.length === 0) {
+    return NextResponse.json({ error: "No offrampgold.com URLs to submit" }, { status: 400 });
+  }
 
   const payload = {
     host: "offrampgold.com",
@@ -61,10 +80,8 @@ export async function POST(request: Request) {
       urlCount: fullUrls.length,
     });
   } catch (err) {
-    return NextResponse.json(
-      { error: "IndexNow ping failed", detail: String(err) },
-      { status: 502 }
-    );
+    console.error("IndexNow ping failed:", err);
+    return NextResponse.json({ error: "IndexNow ping failed" }, { status: 502 });
   }
 }
 
