@@ -19,7 +19,21 @@
   A 200 from HubSpot means "received", not "kept": its spam filter can still
   quarantine a submission (Forms > this form > Spam). Check there if a lead is
   in Supabase with hubspot_at set but missing from HubSpot.
+
+  What limits abuse (Dec 29 2026 review):
+    - From this site: spam-tagged intakes are never sent, and recordIntake
+      holds the hand-off once alerts pass the hourly or daily cap or one
+      address keeps writing (intakeHold in src/lib/notify.ts).
+    - The page a visitor was on is reduced to a plain path before it is put
+      in a link HubSpot shows the owner.
+    - Not from here: the endpoint accepts a post from anyone who knows the two
+      ids below, with no key, and this repository is public. Only HubSpot's
+      own spam filter stands in front of that. To close it, keep the form id
+      in the HUBSPOT_FORM_GUID environment variable only (new form, old one
+      deleted), or move this hand-off to a private-app token.
 */
+
+import { pagePath } from "@/lib/intake";
 
 const PORTAL = process.env.HUBSPOT_PORTAL_ID ?? "246721963";
 const FORM = process.env.HUBSPOT_FORM_GUID ?? "6dcbedca-af8a-4373-ae64-25626bdde575";
@@ -90,7 +104,7 @@ export async function sendToHubSpot(
   const first = s("firstName") || name.split(" ")[0] || "";
   const last = s("lastName") || name.split(" ").slice(1).join(" ");
   const reason = s("reason") || REASONS[type] || type;
-  const page = s("page");
+  const page = pagePath(payload.page);
   const photos = Array.isArray(payload.photos) ? payload.photos.length : 0;
 
   const details = Object.entries(payload)
