@@ -90,6 +90,18 @@ const usd2 = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDig
 const perGram = (r: Range) => (r.low.toFixed(2) === r.high.toFixed(2) ? usd2(r.low) : `${usd2(r.low)} to ${usd2(r.high)}`);
 const span = (r: Range) => (Math.round(r.low) === Math.round(r.high) ? usd(r.low) : `${usd(r.low)} to ${usd(r.high)}`);
 const label = (list: readonly (readonly [string, string])[], v: string) => list.find((x) => x[0] === v)?.[1] ?? v;
+// Shops quote pennyweight and troy ounces as often as grams. Convert in code.
+const UNITS = [
+  ["g", "grams", 1],
+  ["dwt", "dwt", 1.55517384],
+  ["ozt", "troy oz", 31.1034768],
+] as const;
+const toGrams = (value: string, unit: string) => {
+  const n = parseFloat(value);
+  const k = UNITS.find((u) => u[0] === unit)?.[2] ?? 1;
+  return n > 0 ? Math.round(n * k * 1000) / 1000 : 0;
+};
+const STORE = "offramp-panel-pieces";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 async function post<T>(path: string, body: unknown): Promise<{ ok: boolean; data: T | null }> {
@@ -140,6 +152,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
   const [kind, setKind] = useState("");
   const [plated, setPlated] = useState(false);
   const [grams, setGrams] = useState("");
+  const [unit, setUnit] = useState("g");
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [photoB64, setPhotoB64] = useState<string | null>(null);
   const [reading, setReading] = useState(false);
@@ -215,6 +228,35 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     [brand]
   );
 
+  // Restore the pieces from earlier in this browser session, then re-price them.
+  const restored = useRef(false);
+  useEffect(() => {
+    if (restored.current) return;
+    restored.current = true;
+    let saved: Piece[] = [];
+    try {
+      const raw = JSON.parse(sessionStorage.getItem(STORE) ?? "[]") as Piece[];
+      saved = Array.isArray(raw) ? raw.slice(0, 20).map((x) => ({ kind: String(x.kind), karat: String(x.karat), grams: typeof x.grams === "number" ? x.grams : null, photoB64: null })) : [];
+    } catch {
+      /* storage blocked or bad data: start fresh */
+    }
+    if (saved.length === 0) return;
+    void estimate(saved).then((data) => {
+      if (!data) return;
+      setPieces(saved);
+      setEst(data);
+    });
+  }, [estimate]);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      sessionStorage.setItem(STORE, JSON.stringify(pieces.map(({ kind, karat, grams }) => ({ kind, karat, grams }))));
+    } catch {
+      /* storage blocked */
+    }
+  }, [pieces]);
+
+
   const onPhoto = useCallback(async (file: File | null) => {
     if (!file) return;
     setPhotoUrl((old) => {
@@ -228,6 +270,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setPhotoB64(b64);
     if (!b64) {
       setReading(false);
+      track("panel_photo_read", { site: brand, result: "unreadable_file" });
       setReadNote("This browser couldn't open that photo. Pick the karat below instead.");
       return;
     }
@@ -238,9 +281,11 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setReading(false);
     const read = r.data?.read;
     if (!r.ok || !read) {
+      track("panel_photo_read", { site: brand, result: "service_error" });
       setReadNote("The photo read isn't available right now. Pick the karat below instead.");
       return;
     }
+    track("panel_photo_read", { site: brand, result: read.plated ? "plated" : read.karat ? "karat_read" : read.looksGold ? "no_stamp" : "not_gold" });
     if (read.kindGuess) setKind(read.kindGuess);
     if (read.plated) {
       setPlated(true);
@@ -258,11 +303,11 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
           ? "The AI couldn't read a stamp in this photo. Look inside the band or on the clasp, then pick the karat."
           : "The AI couldn't confirm gold from this photo. Look for a stamp such as 14K, 585 or 750."
     );
-  }, []);
+  }, [brand]);
 
   const showValue = useCallback(async () => {
     if (!karat) return setErr("Pick the karat stamped on the piece, or Not sure.");
-    const g = parseFloat(grams);
+    const g = toGrams(grams, unit);
     const next = [...pieces, { kind: kind || "other", karat, grams: g > 0 && g < 100000 ? g : null, photoB64 }];
     setBusy(true);
     setErr(null);
@@ -281,13 +326,13 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setSaved(false);
     track("panel_estimate", { site: brand, pieces: next.length, weighed: g > 0, karat, had_photo: Boolean(photoB64) });
     setView("result");
-  }, [grams, pieces, kind, karat, photoB64, estimate, setView, brand]);
+  }, [grams, unit, pieces, kind, karat, photoB64, estimate, setView, brand]);
 
   const checkOffer = useCallback(async () => {
-    const g = parseFloat(grams);
+    const g = toGrams(grams, unit);
     const o = parseFloat(offer);
     if (!karat || karat === "not-sure") return setErr("Pick the karat stamped on the piece to check an offer.");
-    if (!(g > 0) || !(o > 0)) return setErr("Enter the weight in grams and the offer in dollars.");
+    if (!(g > 0) || !(o > 0)) return setErr("Enter the weight and the offer in dollars.");
     setBusy(true);
     setErr(null);
     const data = await estimate([{ kind: "other", karat, grams: g, photoB64: null }]);
@@ -296,7 +341,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     if (!melt) return setErr("The live gold price isn't loading right now. Try again in a moment.");
     setOfferRes({ melt, pct: Math.round((o / melt) * 100) });
     track("panel_offer_checked", { site: brand, pct_of_melt: Math.round((o / melt) * 100), karat });
-  }, [grams, offer, karat, estimate, brand]);
+  }, [grams, unit, offer, karat, estimate, brand]);
 
   const ask = useCallback(
     async (text: string) => {
@@ -380,6 +425,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     setOffer("");
     setOfferRes(null);
     setGrams("");
+    setUnit("g");
     setKarat("");
     setKind("");
     setPlated(false);
@@ -402,10 +448,21 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
     </div>
   );
   const gramsField = (hint: string) => (
-    <label className="op-l">
-      Weight in grams <small>{hint}</small>
-      <input className="op-i" type="number" inputMode="decimal" min={0} step="0.1" value={grams} onChange={(e) => setGrams(e.target.value)} />
-    </label>
+    <div className="op-l">
+      <label htmlFor="op-weight">
+        Weight <small>{hint}</small>
+      </label>
+      <div className="op-wt">
+        <input id="op-weight" className="op-i" type="number" inputMode="decimal" min={0} step="0.01" value={grams} onChange={(e) => setGrams(e.target.value)} />
+        <select className="op-i" aria-label="Unit of weight" value={unit} onChange={(e) => setUnit(e.target.value)}>
+          {UNITS.map(([v, l]) => (
+            <option key={v} value={v}>{l}</option>
+          ))}
+        </select>
+      </div>
+      {unit !== "g" && toGrams(grams, unit) > 0 && <small>That is {toGrams(grams, unit)} grams.</small>}
+      {unit === "dwt" && !grams && <small>dwt is pennyweight, the unit many shops weigh in.</small>}
+    </div>
   );
   const honeypot = (
     <input className="op-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={company} onChange={(e) => setCompany(e.target.value)} />
@@ -442,6 +499,12 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
           <>
             <h1 className="op-t">{copy.title}</h1>
             <p className="op-p">{copy.lead}</p>
+            {est && pieces.length > 0 && (
+              <button type="button" className="op-o op-back" onClick={() => setView("result")}>
+                <b>Back to your estimate</b>
+                <span>{pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`} from earlier</span>
+              </button>
+            )}
             {copy.order.map(option)}
           </>
         )}
@@ -610,6 +673,13 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
                     </small>
                   )}
                 </div>
+                {i === chat.length - 1 && (
+                  <div className="op-next">
+                    {x.sources.length === 0 && <p className="op-s" style={{ marginTop: 0 }}>For a price, the value step is quicker than a question.</p>}
+                    <button type="button" className="op-c" onClick={() => setView("value")}>Value a piece</button>
+                    <button type="button" className="op-c" onClick={() => setView("contact")}>Ask a person</button>
+                  </div>
+                )}
               </div>
             ))}
             <form
@@ -633,8 +703,8 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
             <h1 className="op-t">Call or text</h1>
             <a className="op-tel" href={`tel:${PHONE_E164}`} target="_top">{PHONE}</a>
             <div className="op-two">
-              <a className="op-go" href={`tel:${PHONE_E164}`} target="_top">Call</a>
-              <a className="op-go op-alt" href={`sms:${PHONE_E164}`} target="_top">Text</a>
+              <a className="op-go" href={`tel:${PHONE_E164}`} target="_top" onClick={() => track("panel_call_click", { site: brand })}>Call</a>
+              <a className="op-go op-alt" href={`sms:${PHONE_E164}`} target="_top" onClick={() => track("panel_text_click", { site: brand })}>Text</a>
             </div>
             <p className="op-p">This is Offramp&apos;s line in Austin. A text with a photo of the stamp works too.</p>
             <hr className="op-hr" />
@@ -682,7 +752,7 @@ export function PanelClient({ brand, page, initialView }: { brand: Brand; page: 
             <h1 className="op-t">Book 15 minutes</h1>
             <p className="op-p">A free call with Michael at Offramp, in Austin or by phone. No fee, and no requirement to sell.</p>
             {embedded ? (
-              <button type="button" className="op-go" onClick={() => tell({ type: "go", to: "consult" })}>See open times</button>
+              <button type="button" className="op-go" onClick={() => { track("panel_book_click", { site: brand }); tell({ type: "go", to: "consult" }); }}>See open times</button>
             ) : (
               <a className="op-go" href="/consult">See open times</a>
             )}

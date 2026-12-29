@@ -69,6 +69,14 @@ body:has(.op) > :not(main):not(script):not(style) { display: none !important; }
 .op-i { display: block; width: 100%; min-height: 46px; margin-top: 6px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 8px; background: #fff; font-size: 16px; font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
 textarea.op-i { min-height: 96px; resize: vertical; }
 .op-i:focus { outline: 0; border-color: var(--main); box-shadow: 0 0 0 4px rgba(37, 54, 77, 0.16); }
+.op-l > label { display: block; }
+.op-l > small { display: block; margin-top: 6px; font-weight: 400; color: var(--mut); }
+.op-wt { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 8px; }
+.op-wt select.op-i { appearance: auto; padding-right: 8px; }
+select.op-i { font-variant-numeric: normal; }
+.op-back { border-color: var(--main); background: var(--wash); }
+.op-next { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 16px; }
+.op-next .op-s { flex-basis: 100%; }
 .op-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
 
 .op-cs { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 16px; }
