@@ -18,7 +18,7 @@
   --accent: #C0404E; /* dark surfaces only */
   --ink: #181D27;
   --ink2: #535862;
-  --mut: #717680;
+  --mut: #535862; /* same as the panel: small text no lighter than this */
   --line: #E9EAEB;
   --line2: #D5D7DA;
   --ok: #067647;
