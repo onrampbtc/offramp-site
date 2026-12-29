@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, Suspense } from "react";
+import { useState, useMemo, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import { useGoldPrice } from "@/hooks/useGoldPrice";
 import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
 import { SellNext } from "@/components/SellNext";
@@ -25,7 +24,8 @@ const KARAT_SLUGS = ["10k", "14k", "18k", "22k", "24k"] as const;
 
 function karatIndexFromSlug(slug: string | null): number | null {
   if (!slug) return null;
-  const i = KARAT_SLUGS.indexOf(slug.toLowerCase() as (typeof KARAT_SLUGS)[number]);
+  // Accept both "14" and "14k" so hand-written links work.
+  const i = KARAT_SLUGS.findIndex((k) => k.replace("k", "") === slug.toLowerCase().replace("k", ""));
   return i >= 0 ? i : null;
 }
 
@@ -84,21 +84,33 @@ function fmtSats(btc: number) {
 /* ──────────────────────────── component ──────────────────────────── */
 
 function CalculatorInner() {
-  const searchParams = useSearchParams();
+  /* ── state ──
+     Defaults render on the server. useSearchParams() here made the whole page
+     bail out to client rendering, so crawlers received an empty <main> on the
+     site's best-ranking calculator. Shared-link params apply after mount. */
+  const [selectedKarat, setSelectedKarat] = useState(1); // default 14K
+  const [weightGrams, setWeightGrams] = useState(10);
+  const firstSync = useRef(true);
 
-  /* ── state (initialized from shareable URL params if present) ── */
-  const [selectedKarat, setSelectedKarat] = useState(
-    () => karatIndexFromSlug(searchParams.get("k")) ?? 1 // default 14K
-  );
-  const [weightGrams, setWeightGrams] = useState(() => {
-    const g = parseFloat(searchParams.get("g") ?? "");
-    return !isNaN(g) && g > 0 ? g : 10;
-  });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const k = karatIndexFromSlug(params.get("k"));
+    const g = parseFloat(params.get("g") ?? "");
+    /* eslint-disable react-hooks/set-state-in-effect -- one-time read of the URL, which the server can't see */
+    if (k !== null && k !== undefined) setSelectedKarat(k);
+    if (!isNaN(g) && g > 0) setWeightGrams(g);
+    /* eslint-enable react-hooks/set-state-in-effect */
+  }, []);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
 
   /* ── keep the URL in sync so every result is a shareable, indexable page ── */
   useEffect(() => {
+    // Leave the URL alone until the visitor changes something.
+    if (firstSync.current) {
+      firstSync.current = false;
+      return;
+    }
     const params = new URLSearchParams();
     params.set("k", KARAT_SLUGS[selectedKarat]);
     params.set("g", String(weightGrams));
@@ -562,7 +574,7 @@ function CalculatorInner() {
   );
 }
 
-/* ──────────────────────────── page (Suspense + structured data) ──────────────────────────── */
+/* ──────────────────────────── page (structured data) ──────────────────────────── */
 
 export default function GoldCalculatorPage() {
   return (
@@ -581,9 +593,7 @@ export default function GoldCalculatorPage() {
       <FAQJsonLd
         questions={FAQS.map((f) => ({ question: f.q, answer: f.a }))}
       />
-      <Suspense fallback={null}>
-        <CalculatorInner />
-      </Suspense>
+      <CalculatorInner />
     </>
   );
 }

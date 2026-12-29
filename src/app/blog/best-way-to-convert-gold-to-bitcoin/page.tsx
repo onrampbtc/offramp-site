@@ -648,7 +648,7 @@ export default function BestWayToConvertGoldToBitcoinPage() {
                   desc: "A decision framework for 2026",
                 },
                 {
-                  href: "/guide/gold-vs-bitcoin-investment",
+                  href: "/blog/gold-vs-bitcoin-investment-comparison",
                   label: "Gold vs Bitcoin as an Investment",
                   desc: "Deep dive into both asset classes",
                 },

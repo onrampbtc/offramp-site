@@ -3,7 +3,7 @@ import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
 
 export const metadata: Metadata = {
-  title: "Gold Calculators | What Your Gold Is Worth",
+  title: "Gold and Silver Calculators | What Yours Is Worth",
   description:
     "Free gold calculators with live spot prices: scrap gold, 14k, 10k, 18k, dental gold, and a pawn shop comparison. See melt value and what a fair buyer pays.",
   alternates: { canonical: "https://offrampgold.com/calculators" },
@@ -39,6 +39,16 @@ const CALCULATORS = [
     href: "/calculators/dental",
     title: "Dental gold calculator",
     body: "Crowns and bridgework, typically 10k-18k equivalent alloys.",
+  },
+  {
+    href: "/calculators/silver",
+    title: "Silver calculator",
+    body: "Sterling, scrap, coin and fine silver by the gram, ounce or pound.",
+  },
+  {
+    href: "/calculators/junk-silver",
+    title: "Junk silver calculator",
+    body: "Pre-1965 US coins by face value, plus melt values coin by coin.",
   },
   {
     href: "/calculators/pawn-comparison",

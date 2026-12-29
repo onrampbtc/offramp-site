@@ -13,6 +13,12 @@ const nextConfig: NextConfig = {
       { source: "/sell-gold-coins-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
       { source: "/convert-gold-to-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
       { source: "/mail-in-gold-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
+      // Pages that competed with each other for the same search (Dec 28 2026).
+      // Each pair now resolves to the one Google already ranks higher.
+      { source: "/guide/when-to-sell-gold", destination: "/learn/is-now-a-good-time-to-sell-gold", permanent: true },
+      { source: "/guide/best-place-sell-gold", destination: "/blog/best-place-to-sell-gold", permanent: true },
+      { source: "/guide/where-to-sell-gold", destination: "/blog/best-place-to-sell-gold", permanent: true },
+      { source: "/guide/gold-vs-bitcoin-investment", destination: "/blog/gold-vs-bitcoin-investment-comparison", permanent: true },
       { source: "/precious-metals-to-crypto", destination: "/gold-to-bitcoin", permanent: true },
     ];
   },

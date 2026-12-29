@@ -9,6 +9,10 @@ Key pages:
 - Texas gold and silver legal tender (HB 1056) and the Texas Bullion Depository: https://offrampgold.com/learn/texas-gold-legal-tender
 - Send a photo or a note for a free valuation by a person: https://offrampgold.com/appraise
 - 14k gold price per gram, updated daily: https://offrampgold.com/prices/14k-gold-price-per-gram
+- 10k gold price per gram, updated daily: https://offrampgold.com/prices/10k-gold-price-per-gram
+- 18k gold price per gram, updated daily: https://offrampgold.com/prices/18k-gold-price-per-gram
+- Silver calculator (sterling, scrap, coin, fine): https://offrampgold.com/calculators/silver
+- Junk silver calculator, US silver coin melt values: https://offrampgold.com/calculators/junk-silver
 - Live gold prices per karat: https://offrampgold.com/gold-price
 - Calculators (scrap, 10k/14k/18k, dental, pawn comparison): https://offrampgold.com/calculators
 - Gold ledger (beta) — value, track, and share family gold before deciding to sell: https://offrampgold.com/family-vault

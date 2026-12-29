@@ -217,7 +217,7 @@ export default function PawnShopGoldPricesPage() {
               </p>
             </Link>
             <Link
-              href="/guide/where-to-sell-gold"
+              href="/blog/best-place-to-sell-gold"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
               <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">

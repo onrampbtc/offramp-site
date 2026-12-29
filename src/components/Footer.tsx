@@ -30,7 +30,7 @@ const LINK_COLUMNS = [
     links: [
       { label: "Learn hub", href: "/learn" },
       { label: "Ask Offramp", href: "/ask" },
-      { label: "Where to sell gold", href: "/guide/where-to-sell-gold" },
+      { label: "Where to sell gold", href: "/blog/best-place-to-sell-gold" },
       { label: "Bitcoin vs gold", href: "/guide/bitcoin-vs-gold" },
       { label: "Gold to bitcoin", href: "/gold-to-bitcoin" },
       { label: "Gold ledger (beta)", href: "/family-vault" },

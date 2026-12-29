@@ -679,7 +679,7 @@ export default function GoldPricePage() {
             { href: "/gold-calculator", label: "Gold Calculator" },
             { href: "/sell", label: "Sell Gold" },
             {
-              href: "/guide/when-to-sell-gold",
+              href: "/learn/is-now-a-good-time-to-sell-gold",
               label: "When to Sell Gold",
             },
           ].map((link) => (

@@ -415,7 +415,7 @@ export default function ShouldISellGoldForBitcoinPage() {
               </p>
             </Link>
             <Link
-              href="/guide/gold-vs-bitcoin-investment"
+              href="/blog/gold-vs-bitcoin-investment-comparison"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
               <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
