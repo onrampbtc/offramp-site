@@ -7,10 +7,6 @@
     {
       "path": "/api/cron/daily",
       "schedule": "30 12 * * *"
-    },
-    {
-      "path": "/api/ledger/updates",
-      "schedule": "45 12 * * *"
     }
   ]
 }

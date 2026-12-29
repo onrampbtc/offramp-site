@@ -16,9 +16,10 @@ declare global {
 /*
   Loads the same panel launcher the sister sites use (/embed/ask.js) on
   every page of offrampgold.com. Hidden where a button would get in the way:
-  the panel itself, the full-page /ask flow, and the owner inbox.
+  the panel itself, the full-page /ask flow, the ledger (its own forms sit
+  where the button would) and the owner inbox.
 */
-const QUIET = ["/panel", "/ask", "/admin"];
+const QUIET = ["/panel", "/ask", "/admin", "/ledger"];
 
 export function PanelLauncher() {
   const pathname = usePathname() ?? "/";
