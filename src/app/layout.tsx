@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Navigation } from "@/components/Navigation";
-import { AssayLine } from "@/components/AssayLine";
 import { Footer } from "@/components/Footer";
 import { OrganizationJsonLd, WebSiteJsonLd, ServiceJsonLd } from "@/components/JsonLd";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
@@ -13,25 +12,21 @@ import { PanelLauncher } from "@/components/PanelLauncher";
 import { HubSpotTracking } from "@/components/HubSpotTracking";
 import { PostHogTracking } from "@/components/PostHogTracking";
 
-// Fonts are bundled with the site (src/fonts), not fetched from Google at
-// build time: three production builds failed on that download on Dec 29 2026.
-const cormorant = localFont({
-  src: "../fonts/SourceSerif4-latin.woff2",
-  variable: "--font-cormorant",
-  weight: "200 900",
+// Fonts are bundled with the site, not fetched from Google at build time:
+// three production builds failed on that download on Dec 29 2026.
+// House type: Aileron for headings, Inter for body and every numeral.
+const aileron = localFont({
+  src: [
+    { path: "../../public/fonts/Aileron_SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../../public/fonts/Aileron_Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-aileron",
   display: "swap",
 });
 
-const sora = localFont({
-  src: "../fonts/Geist.woff2",
-  variable: "--font-sora",
-  weight: "100 900",
-  display: "swap",
-});
-
-const dmMono = localFont({
-  src: "../fonts/GeistMono.woff2",
-  variable: "--font-dm-mono",
+const inter = localFont({
+  src: "../fonts/Inter-latin.woff2",
+  variable: "--font-inter",
   weight: "100 900",
   display: "swap",
 });
@@ -96,13 +91,12 @@ export default async function RootLayout({
         <GoogleAnalytics />
       </head>
       <body
-        className={`${cormorant.variable} ${sora.variable} ${dmMono.variable} font-body antialiased bg-paper text-ink`}
+        className={`${aileron.variable} ${inter.variable} font-body antialiased bg-paper text-ink`}
       >
         <OrganizationJsonLd />
         <WebSiteJsonLd />
         <ServiceJsonLd />
         <PriceSeedProvider seed={seed}>
-          <AssayLine />
           <Navigation />
           <main className="min-h-screen">{children}</main>
           <Footer />

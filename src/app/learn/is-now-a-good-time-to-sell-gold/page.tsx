@@ -57,17 +57,17 @@ export default async function TimingPage() {
         }}
       />
 
-      <p className="label-maison text-gold-400">Updated {today}</p>
+      <p className="eyebrow text-gold-400">Updated {today}</p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         Is now a good time to sell gold?
       </h1>
       {spot ? (
         <p className="mt-5 max-w-3xl font-body text-lg leading-relaxed text-ink-2">
-          As of {today}, gold is <span className="font-mono text-ink">${s.toLocaleString()}</span> an ounce. That is{" "}
-          <span className="font-mono text-ink">{fromRecord}%</span> from its record of ${RECORD.price.toLocaleString()} on
-          January 28, 2026, and <span className="font-mono text-ink">{fromYearAgo}%</span> from a year ago{" "}
+          As of {today}, gold is <span className="tabular-nums text-ink">${s.toLocaleString()}</span> an ounce. That is{" "}
+          <span className="tabular-nums text-ink">{fromRecord}%</span> from its record of ${RECORD.price.toLocaleString()} on
+          January 28, 2026, and <span className="tabular-nums text-ink">{fromYearAgo}%</span> from a year ago{" "}
           {`($${YEAR_AGO.price.toLocaleString()} on ${YEAR_AGO.date}).`} A gram of 14k gold melts at{" "}
-          <span className="font-mono text-ink">${per14kGram.toFixed(2)}</span> today. Nobody knows the next move, so the
+          <span className="tabular-nums text-ink">${per14kGram.toFixed(2)}</span> today. Nobody knows the next move, so the
           honest answer depends on why you&apos;re selling, not on the chart.
         </p>
       ) : (
@@ -127,13 +127,13 @@ export default async function TimingPage() {
           Whatever you decide, decide with your number, not the average. It takes a minute and costs nothing.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/ask" className="rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper hover:opacity-90">
+          <Link href="/ask" className="btn btn-primary">
             Photograph it
           </Link>
-          <Link href="/appraise" className="rounded-full border border-line-2 px-7 py-3.5 font-body text-sm font-semibold text-ink hover:border-ink">
+          <Link href="/appraise" className="btn btn-secondary">
             Send a note to a person
           </Link>
-          <Link href="/calculators" className="rounded-full border border-line-2 px-7 py-3.5 font-body text-sm font-semibold text-ink hover:border-ink">
+          <Link href="/calculators" className="btn btn-secondary">
             Use a calculator
           </Link>
         </div>

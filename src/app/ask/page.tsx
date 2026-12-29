@@ -50,13 +50,13 @@ export default async function AskPage({
         ]}
       />
 
-      <p className="label-maison text-gold-400">Ask Offramp</p>
+      <p className="eyebrow text-gold-400">Ask Offramp</p>
       <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         What is your gold worth?
       </h1>
       <p className="mt-4 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
         Describe your pieces and get a provisional range at today&apos;s spot
-        price — about a minute, no account. Provisional means honest: the
+        price, in about a minute, with no account. Provisional means honest: the
         final number comes from a recorded assay of the actual metal, not a
         guess over the internet.
       </p>

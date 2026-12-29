@@ -30,7 +30,7 @@ export default function MoneyPrintingPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -40,7 +40,7 @@ export default function MoneyPrintingPage() {
             How quantitative easing works, what it does to your purchasing
             power, and why gold and Bitcoin are the antidote.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -50,7 +50,7 @@ export default function MoneyPrintingPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -74,7 +74,7 @@ export default function MoneyPrintingPage() {
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Quantitative easing (QE) is a monetary policy tool where a
               central bank creates new money electronically and uses it to buy
-              financial assets &mdash; typically government bonds and
+              financial assets, typically government bonds and
               mortgage-backed securities. The goal is to lower interest rates,
               stimulate lending, and boost economic activity.
             </p>
@@ -103,7 +103,7 @@ export default function MoneyPrintingPage() {
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               In January 2020, US M2 stood at approximately $15.4 trillion.
-              By early 2022, it had surged to over $21.7 trillion &mdash; an
+              By early 2022, it had surged to over $21.7 trillion, an
               increase of more than 40% in just two years. This was the
               fastest expansion of the money supply in modern American history.
             </p>
@@ -153,7 +153,7 @@ export default function MoneyPrintingPage() {
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               When the money supply increases, the price of hard assets rises
               in nominal terms. This is not because gold or Bitcoin have become
-              more valuable in absolute terms &mdash; it is because the
+              more valuable in absolute terms, it is because the
               dollars used to measure them have become less valuable.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
@@ -170,10 +170,10 @@ export default function MoneyPrintingPage() {
             </h2>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Not everyone is affected equally by money printing. Those who
-              receive new money first &mdash; banks, large corporations,
-              government contractors &mdash; benefit because they spend it
-              before prices adjust. Those who receive it last &mdash; wage
-              earners, savers, retirees &mdash; are hurt because they face
+              receive new money first, banks, large corporations,
+              government contractors, benefit because they spend it
+              before prices adjust. Those who receive it last, wage
+              earners, savers, retirees, are hurt because they face
               higher prices without corresponding income increases.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
@@ -191,7 +191,7 @@ export default function MoneyPrintingPage() {
               href="/guide/currency-debasement"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related
               </p>
               <p className="text-cream font-display text-xl">
@@ -205,7 +205,7 @@ export default function MoneyPrintingPage() {
               href="/guide/store-of-value"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Deep Dive
               </p>
               <p className="text-cream font-display text-xl">
@@ -220,7 +220,7 @@ export default function MoneyPrintingPage() {
               href="/gold-to-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Action
               </p>
               <p className="text-cream font-display text-xl">
@@ -243,7 +243,7 @@ export default function MoneyPrintingPage() {
             </p>
             <Link
               href="/sell"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Sell Your Gold
             </Link>

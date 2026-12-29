@@ -31,7 +31,7 @@ export default function HowToSellGoldJewelryPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -41,7 +41,7 @@ export default function HowToSellGoldJewelryPage() {
             A step-by-step process for identifying, weighing, valuing, and
             selling your gold jewelry at the best possible price.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -51,7 +51,7 @@ export default function HowToSellGoldJewelryPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -109,7 +109,7 @@ export default function HowToSellGoldJewelryPage() {
                       key={stamp}
                       className="border-b border-cream-08 last:border-0"
                     >
-                      <td className="px-6 py-4 font-mono text-cream">
+                      <td className="px-6 py-4 tabular-nums text-cream">
                         {stamp}
                       </td>
                       <td className="px-6 py-4">{karat}</td>
@@ -133,7 +133,7 @@ export default function HowToSellGoldJewelryPage() {
             </h2>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
               Use a kitchen scale, postal scale, or jewelry scale to weigh each
-              piece in grams. Separate pieces by karat &mdash; do not mix 10K
+              piece in grams. Separate pieces by karat, do not mix 10K
               and 14K jewelry on the same weighing.
             </p>
             <p className="text-cream-60 font-body leading-relaxed mb-4">
@@ -202,7 +202,7 @@ export default function HowToSellGoldJewelryPage() {
             <p className="text-cream-60 font-body leading-relaxed">
               When your gold arrives, we test every piece with an assay
               spectrometer and record the entire process on video. You receive
-              your payout &mdash; by wire transfer or Bitcoin &mdash; within
+              your payout, by wire transfer or Bitcoin, within
               48 hours.
             </p>
           </section>
@@ -224,7 +224,7 @@ export default function HowToSellGoldJewelryPage() {
                   key={i}
                   className="flex gap-4 bg-bg-card border border-cream-08 rounded-xl p-5"
                 >
-                  <span className="text-gold-500 font-mono text-sm font-semibold shrink-0">
+                  <span className="text-gold-500 tabular-nums text-sm font-semibold shrink-0">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                   <p className="text-cream-60 font-body text-sm leading-relaxed">
@@ -241,7 +241,7 @@ export default function HowToSellGoldJewelryPage() {
               href="/sell-jewelry"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Get Started
               </p>
               <p className="text-cream font-display text-xl">
@@ -255,7 +255,7 @@ export default function HowToSellGoldJewelryPage() {
               href="/gold-calculator"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Tool
               </p>
               <p className="text-cream font-display text-xl">
@@ -269,7 +269,7 @@ export default function HowToSellGoldJewelryPage() {
               href="/calculators/14k"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Calculator
               </p>
               <p className="text-cream font-display text-xl">
@@ -292,7 +292,7 @@ export default function HowToSellGoldJewelryPage() {
             </p>
             <Link
               href="/sell-jewelry"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Sell Gold Jewelry
             </Link>

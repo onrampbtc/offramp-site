@@ -31,18 +31,18 @@ export default function HowToSellScrapGoldPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
             How to Sell Scrap Gold for the Best Price
           </h1>
           <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
-            Broken chains, single earrings, dental gold, old watches &mdash;
+            Broken chains, single earrings, dental gold, old watches,
             your scrap gold is worth real money. Here is how to maximize your
             payout.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 2026 &middot; By Yasmine
           </p>
         </div>
@@ -52,7 +52,7 @@ export default function HowToSellScrapGoldPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -118,7 +118,7 @@ export default function HowToSellScrapGoldPage() {
             <p className="text-cream-60 font-body leading-relaxed">
               Unmarked pieces should go in their own pile. These will need
               professional testing with an precision assay equipment or acid test to
-              determine purity. Do not assume they are worthless &mdash; many
+              determine purity. Do not assume they are worthless, many
               older pieces were not stamped but contain genuine gold.
             </p>
           </section>
@@ -151,8 +151,8 @@ export default function HowToSellScrapGoldPage() {
               1 to 3 grams of gold.
             </p>
             <p className="text-cream-60 font-body leading-relaxed">
-              If you have dental gold &mdash; from a relative&apos;s estate or
-              your own dental work &mdash; include it with your scrap gold
+              If you have dental gold, from a relative&apos;s estate or
+              your own dental work, include it with your scrap gold
               shipment. Offramp tests dental gold with the same assay
               spectrometer used for jewelry, ensuring you get paid for the
               exact purity.
@@ -186,7 +186,7 @@ export default function HowToSellScrapGoldPage() {
               href="/calculators/scrap"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Tool
               </p>
               <p className="text-cream font-display text-xl">
@@ -200,7 +200,7 @@ export default function HowToSellScrapGoldPage() {
               href="/sell"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Get Started
               </p>
               <p className="text-cream font-display text-xl">
@@ -214,7 +214,7 @@ export default function HowToSellScrapGoldPage() {
               href="/gold-calculator"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Calculator
               </p>
               <p className="text-cream font-display text-xl">
@@ -232,12 +232,12 @@ export default function HowToSellScrapGoldPage() {
               Turn Your Scrap into Cash
             </h2>
             <p className="text-cream-45 font-body mb-8 max-w-lg mx-auto">
-              Broken jewelry, dental gold, old watches &mdash; Offramp buys it
+              Broken jewelry, dental gold, old watches, Offramp buys it
               all. 80%+ of spot value with free insured shipping.
             </p>
             <Link
               href="/sell"
-              className="inline-block bg-gold-500 text-bg font-body font-semibold px-8 py-4 rounded-lg hover:bg-gold-400 transition-colors"
+              className="btn btn-primary"
             >
               Sell Scrap Gold
             </Link>

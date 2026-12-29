@@ -20,14 +20,14 @@ export const metadata: Metadata = {
 const FEATURES = [
   {
     title: "A valuation, not a guess",
-    body: "Start with a photo. Every piece gets an honest range — grams, karat, and the math shown — refreshed against the live gold price, every day.",
+    body: "Start with a photo. Every piece gets an honest range, grams, karat, and the math shown, refreshed against the live gold price, every day.",
   },
   {
     title: "Tracked until you're ready",
     body: "Name pieces by their story, not a SKU. Watch values move, set an alert at your number, and decide on your own schedule. Nothing about this obligates you to sell.",
   },
   {
-    title: "One step to sold — family optional",
+    title: "One step to sold, family optional",
     body: "When it's time: a free insured kit or an Austin appointment, an assay you can watch, payment by wire or bitcoin. And if the pieces belong to more than one of you, invite family so everyone sees the same numbers.",
   },
 ] as const;
@@ -43,12 +43,12 @@ export default function FamilyVaultPage() {
       />
 
       <div className="max-w-2xl">
-        <p className="label-maison text-gold-400">New &middot; in beta</p>
+        <p className="eyebrow text-gold-400">New &middot; in beta</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
           Know what it&rsquo;s worth. Watch it until you&rsquo;re ready.
         </h1>
         <p className="mt-4 font-body text-lg leading-relaxed text-ink-2">
-          The ledger is a tech-enabled valuation of everything in the drawer —
+          The ledger is a tech-enabled valuation of everything in the drawer,
           the inheritance, the pieces from another chapter of life, the jewelry
           you never wear. Photograph it once, get honest numbers, and track them
           against the live market until selling actually makes sense.
@@ -56,7 +56,7 @@ export default function FamilyVaultPage() {
         <div className="mt-6">
           <Link
             href="/ledger"
-            className="inline-block rounded-full bg-ink px-7 py-3 font-body text-sm font-semibold text-paper hover:opacity-90"
+            className="btn btn-primary"
           >
             Sign in / create your ledger
           </Link>
@@ -77,12 +77,12 @@ export default function FamilyVaultPage() {
           The beta is open
         </h2>
         <p className="mt-2 font-body text-sm text-ink-2">
-          One email, no password — your ledger opens in about a minute, and
+          One email, no password, your ledger opens in about a minute, and
           any pieces you saved from an estimate are already inside.
         </p>
         <Link
           href="/ledger"
-          className="mt-4 inline-block rounded-full bg-ink px-7 py-3 font-body text-sm font-semibold text-paper hover:opacity-90"
+          className="btn btn-primary mt-4"
         >
           Sign in / create your ledger
         </Link>

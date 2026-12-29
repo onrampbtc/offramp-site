@@ -49,7 +49,7 @@ export default function ConsultPage() {
 
       <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
         <div>
-          <p className="font-display text-base italic text-gold-400">
+          <p className="eyebrow">
             Free · no fee · no requirement to sell
           </p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
@@ -73,7 +73,7 @@ export default function ConsultPage() {
 
           <p className="mt-8 font-body text-sm text-ink-2">
             Prefer the phone? Call or text{" "}
-            <a href={PHONE_HREF} className="font-mono text-ink hover:text-gold-400">
+            <a href={PHONE_HREF} className="link whitespace-nowrap">
               {PHONE_DISPLAY}
             </a>
             . Rather start with a number?{" "}

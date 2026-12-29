@@ -76,10 +76,10 @@ export function AskChat({ brand = "offramp" }: { brand?: string }) {
           ]);
           setQuestion("");
         } else {
-          setError(data.error ?? "Something went wrong — try again.");
+          setError(data.error ?? "Something went wrong. Try again.");
         }
       } catch {
-        setError("Something went wrong — try again.");
+        setError("Something went wrong. Try again.");
       } finally {
         inFlight.current = false;
         setPending(false);
@@ -90,7 +90,7 @@ export function AskChat({ brand = "offramp" }: { brand?: string }) {
 
   return (
     <div className="mt-8 rounded-xl border border-line bg-raise p-6">
-      <p className="label-maison text-gold-400">Or just ask</p>
+      <p className="eyebrow text-gold-400">Or just ask</p>
       <h2 className="mt-2 font-display text-2xl font-semibold text-ink">
         Questions before you value anything?
       </h2>
@@ -114,7 +114,7 @@ export function AskChat({ brand = "offramp" }: { brand?: string }) {
         <button
           type="submit"
           disabled={pending || question.trim().length < 3}
-          className="shrink-0 rounded-full bg-ink px-7 py-3 font-body text-sm font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+          className="btn btn-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
         >
           {pending ? "Thinking…" : "Ask"}
         </button>
@@ -166,7 +166,7 @@ export function AskChat({ brand = "offramp" }: { brand?: string }) {
       ))}
 
       <p className="mt-4 font-body text-xs text-ink-3">
-        Answers come from our published guides — the free consult is a person.
+        Answers come from our published guides. The free consult is a person.
       </p>
     </div>
   );

@@ -3,50 +3,53 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Gold Value Calculator — Offramp</title>
+<title>Gold Value Calculator | Offramp</title>
 <meta name="robots" content="noindex" />
 <style>
+  /* House design system: white card, 1px lines, brand 600 for the action,
+     system Inter stack with tabular numerals. No serif, no monospace. */
   :root {
-    --bg: #0A0A0A; --card: #111111; --gold: #C9A84C; --gold-bright: #D4AF37;
-    --cream: #F5F0E8; --cream-60: rgba(245,240,232,.6); --cream-35: rgba(245,240,232,.35);
-    --cream-15: rgba(245,240,232,.15); --cream-08: rgba(245,240,232,.08); --green: #22c55e;
+    --bg: #FFFFFF; --card: #FFFFFF; --brand: #25364D; --brand-dark: #203046; --deep: #0E1A2B;
+    --tint: #F6F7F8; --ink: #181D27; --ink-2: #535862; --line: #E9EAEB; --line-2: #D5D7DA;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { background: var(--bg); color: var(--cream);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  html, body { background: var(--bg); color: var(--ink);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   .wrap { max-width: 420px; margin: 0 auto; padding: 18px; }
-  .card { background: var(--card); border: 1px solid var(--cream-15); border-radius: 16px; padding: 20px; }
-  h1 { font-size: 16px; font-weight: 600; letter-spacing: -.01em; margin-bottom: 2px; }
-  .sub { font-size: 12px; color: var(--cream-35); margin-bottom: 18px; }
-  label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .12em;
-    color: var(--cream-35); margin-bottom: 8px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 2px; }
+  .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 18px; }
+  label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
   .karats { display: flex; gap: 6px; margin-bottom: 16px; }
-  .karat { flex: 1; padding: 8px 0; border: 1px solid var(--cream-15); background: var(--card);
-    color: var(--cream-60); border-radius: 8px; font-size: 13px; font-family: monospace; cursor: pointer;
-    transition: all .15s; }
-  .karat.active { border-color: var(--gold); background: rgba(201,168,76,.1); color: var(--gold-bright); }
+  .karat { flex: 1; min-height: 44px; padding: 8px 0; border: 1px solid var(--line-2); background: var(--card);
+    color: var(--ink-2); border-radius: 8px; font-size: 15px; font-family: inherit; font-weight: 600;
+    font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .15s, border-color .15s; }
+  .karat.active { border-color: var(--brand); background: var(--brand); color: #FFFFFF; }
   .wrow { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
-  .wbtn { width: 40px; height: 44px; border: 1px solid var(--cream-15); background: var(--card);
-    color: var(--cream-60); border-radius: 8px; font-size: 18px; cursor: pointer; }
-  .winput { flex: 1; background: var(--bg); border: 1px solid var(--cream-15); border-radius: 8px;
-    color: var(--cream); font-size: 20px; font-family: monospace; padding: 10px 14px; width: 100%; }
-  .winput:focus { outline: none; border-color: var(--gold); }
-  .result { border: 1px solid rgba(201,168,76,.4); border-radius: 12px; padding: 16px;
-    background: linear-gradient(180deg, rgba(201,168,76,.05), transparent); margin-bottom: 14px; }
-  .rrow { display: flex; justify-content: space-between; align-items: baseline; padding: 6px 0; }
-  .rlabel { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--cream-35); }
-  .rval { font-family: monospace; font-size: 15px; }
-  .pays { padding: 12px 0; border-top: 1px solid var(--cream-08); border-bottom: 1px solid var(--cream-08); margin: 6px 0; }
-  .pays .rval { font-size: 26px; color: var(--gold-bright); font-weight: 500; }
-  .pays .rlabel { color: var(--gold); }
-  .btc { font-size: 13px; color: var(--cream-60); }
-  .save { color: var(--green); }
-  .cta { display: block; text-align: center; text-decoration: none; background: var(--gold);
-    color: var(--bg); font-weight: 600; font-size: 14px; padding: 12px; border-radius: 999px; margin-top: 4px; }
-  .live { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--cream-35); margin-bottom: 12px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
-  .credit { text-align: center; font-size: 10px; color: var(--cream-35); margin-top: 12px; }
-  .credit a { color: var(--gold); text-decoration: none; }
+  .wbtn { width: 44px; height: 48px; border: 1px solid var(--line-2); background: var(--card);
+    color: var(--ink); border-radius: 8px; font-size: 18px; cursor: pointer; }
+  .winput { flex: 1; background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px;
+    color: var(--ink); font-size: 20px; font-family: inherit; font-variant-numeric: tabular-nums;
+    padding: 10px 14px; width: 100%; min-height: 48px; }
+  .winput:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
+  .result { border: 1px solid var(--line-2); border-radius: 12px; padding: 16px;
+    background: var(--tint); margin-bottom: 14px; }
+  .rrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
+  .rlabel { font-size: 14px; color: var(--ink-2); }
+  .rval { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--ink); }
+  .pays { padding: 12px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin: 6px 0; }
+  .pays .rval { font-size: 26px; color: var(--deep); font-weight: 600; }
+  .pays .rlabel { color: var(--deep); font-weight: 600; }
+  .btc { font-size: 15px; color: var(--ink-2); }
+  .save { color: var(--deep); }
+  .cta { display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
+    text-decoration: none; background: var(--brand); color: #FFFFFF; font-weight: 600; font-size: 16px;
+    padding: 12px; border-radius: 8px; margin-top: 4px; }
+  .cta:hover { background: var(--brand-dark); }
+  .live { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--deep); }
+  .credit { text-align: center; font-size: 13px; color: var(--ink-2); margin-top: 12px; }
+  .credit a { color: var(--brand); font-weight: 600; }
 </style>
 </head>
 <body>
@@ -55,7 +58,7 @@
     <h1>Gold Value Calculator</h1>
     <p class="sub">Live spot price · updated every 60s</p>
 
-    <label>Gold Purity (Karat)</label>
+    <label>Gold purity (karat)</label>
     <div class="karats" id="karats"></div>
 
     <label>Weight (grams)</label>
@@ -75,7 +78,7 @@
     </div>
 
     <a class="cta" id="cta" href="https://offrampgold.com/get-kit" target="_blank" rel="noopener">Get a Free Insured Kit →</a>
-    <p class="credit">Powered by <a href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">Offramp</a> — sell gold for cash or Bitcoin</p>
+    <p class="credit">Powered by <a href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">Offramp</a>. Sell gold for cash or bitcoin.</p>
   </div>
 </div>
 
@@ -137,7 +140,7 @@
   function fetchPrices() {
     fetch("https://offrampgold.com/api/prices").then(function (r) { return r.json(); }).then(function (d) {
       if (d.goldPerOz > 0 && d.btcPrice > 0) { gold = d.goldPerOz; btc = d.btcPrice; isLive = true; }
-      document.getElementById("dot").style.background = isLive ? "#22c55e" : "#eab308";
+      document.getElementById("dot").style.background = isLive ? "#0E1A2B" : "#A4A7AE";
       document.getElementById("livetxt").textContent = isLive
         ? "Live · " + usd(gold) + "/oz gold"
         : "Estimated price";

@@ -7,7 +7,7 @@ export default function HowToSellGoldCoinsOnlinePage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -15,10 +15,10 @@ export default function HowToSellGoldCoinsOnlinePage() {
           </h1>
           <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
             Whether you have American Eagles, Krugerrands, or inherited coins
-            you can&apos;t identify &mdash; here&apos;s how to sell them
+            you can&apos;t identify, here&apos;s how to sell them
             online for the best possible price.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 15, 2026 &middot; By Yasmine &middot; 8 min read
           </p>
         </div>
@@ -28,13 +28,13 @@ export default function HowToSellGoldCoinsOnlinePage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
               Most gold coins are worth their melt value (weight &times;
               purity &times; spot price) plus a small premium. Online gold
-              buyers pay 85&ndash;97% of this value &mdash; significantly more
+              buyers pay 85&ndash;97% of this value, significantly more
               than pawn shops (40&ndash;60%). Before selling, check whether
               your coins have numismatic (collector) value, which could be
               worth 2&ndash;10&times; melt.
@@ -211,7 +211,7 @@ export default function HowToSellGoldCoinsOnlinePage() {
                   className="flex gap-4 items-start bg-bg-card border border-cream-10 rounded-xl p-5"
                 >
                   <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gold-500/10 border border-gold-500/20 flex items-center justify-center">
-                    <span className="text-sm font-mono text-gold-500">
+                    <span className="text-sm tabular-nums text-gold-500">
                       {item.step}
                     </span>
                   </div>
@@ -288,7 +288,7 @@ export default function HowToSellGoldCoinsOnlinePage() {
                 },
                 {
                   q: "Can I sell gold coins for Bitcoin?",
-                  a: "Yes. Offramp accepts gold coins and pays in Bitcoin or cash — your choice. You ship with a free insured kit, receive an assay-verified valuation, and get paid in BTC to your wallet within 48 hours.",
+                  a: "Yes. Offramp accepts gold coins and pays in Bitcoin or cash, your choice. You ship with a free insured kit, receive an assay-verified valuation, and get paid in BTC to your wallet within 48 hours.",
                 },
               ].map((faq) => (
                 <details
@@ -332,7 +332,7 @@ export default function HowToSellGoldCoinsOnlinePage() {
                   href={post.href}
                   className="group bg-bg-card border border-cream-10 rounded-xl p-5 hover:border-gold-500/30 transition-colors"
                 >
-                  <span className="text-gold-500 font-mono text-xs">
+                  <span className="text-gold-500 tabular-nums text-xs">
                     {post.tag}
                   </span>
                   <h3 className="mt-2 text-cream font-medium group-hover:text-gold-500 transition-colors">
@@ -355,7 +355,7 @@ export default function HowToSellGoldCoinsOnlinePage() {
               </p>
               <Link
                 href="/get-kit"
-                className="inline-flex items-center gap-2 bg-gold-500 text-bg font-semibold px-6 py-3 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Get Your Free Kit &rarr;
               </Link>

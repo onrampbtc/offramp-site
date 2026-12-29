@@ -51,7 +51,7 @@ export default function TenKaratCalculator() {
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
         {/* ── Hero ── */}
         <div className="text-center mb-12 animate-fade-in-up">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Live {KARAT_LABEL} Gold Price
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream mb-6">
@@ -65,14 +65,14 @@ export default function TenKaratCalculator() {
 
         {/* ── Large Price Display ── */}
         <div className="text-center mb-12 animate-fade-in-up" style={{ animationDelay: "100ms" }}>
-          <div className="inline-block border-gold-gradient rounded-2xl p-8 glow-gold">
-            <p className="text-cream-45 font-body text-sm uppercase tracking-wider mb-2">
+          <div className="inline-block border border-line bg-paper rounded-2xl p-8">
+            <p className="label-caps mb-2">
               {KARAT_LABEL} Gold Per Gram
             </p>
-            <p className="text-gold-shimmer font-display text-5xl sm:text-6xl md:text-7xl font-bold">
+            <p className="text-gold-500 font-display text-5xl sm:text-6xl md:text-7xl font-bold">
               {fmtUSD(pricePerGram10K)}
             </p>
-            <p className="text-cream-35 font-mono text-xs mt-3">
+            <p className="text-cream-35 tabular-nums text-xs mt-3">
               Spot: {fmtUSD(goldPerOz)}/oz &middot; Purity: {(PURITY * 100).toFixed(1)}%
             </p>
           </div>
@@ -80,7 +80,7 @@ export default function TenKaratCalculator() {
 
         {/* ── Calculator Card ── */}
         <div
-          className="border-gold-gradient rounded-2xl p-6 sm:p-8 glow-gold mb-12 animate-fade-in-up"
+          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
           style={{ animationDelay: "200ms" }}
         >
           <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
@@ -101,16 +101,16 @@ export default function TenKaratCalculator() {
                   placeholder="Enter weight"
                   min="0"
                   step="0.1"
-                  className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream font-mono text-lg focus:outline-none focus:border-gold-500 transition-colors"
+                  className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream tabular-nums text-lg focus:outline-none focus:border-gold-500 transition-colors"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 font-mono text-sm">
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 tabular-nums text-sm">
                   {unit === "g" ? "grams" : "troy oz"}
                 </span>
               </div>
               <div className="flex rounded-xl border border-cream-08 overflow-hidden">
                 <button
                   onClick={() => setUnit("g")}
-                  className={`px-4 py-3 font-mono text-sm transition-colors ${
+                  className={`px-4 py-3 tabular-nums text-sm transition-colors ${
                     unit === "g"
                       ? "bg-gold-500 text-bg"
                       : "bg-bg text-cream-45 hover:text-cream"
@@ -120,7 +120,7 @@ export default function TenKaratCalculator() {
                 </button>
                 <button
                   onClick={() => setUnit("oz")}
-                  className={`px-4 py-3 font-mono text-sm transition-colors ${
+                  className={`px-4 py-3 tabular-nums text-sm transition-colors ${
                     unit === "oz"
                       ? "bg-gold-500 text-bg"
                       : "bg-bg text-cream-45 hover:text-cream"
@@ -136,33 +136,33 @@ export default function TenKaratCalculator() {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
             <div className="bg-bg rounded-xl p-5 border border-cream-08">
               <p className="text-cream-45 font-body text-sm mb-1">Melt Value</p>
-              <p className="text-cream font-mono text-2xl">{fmtUSD(results.meltValue)}</p>
-              <p className="text-cream-35 font-mono text-xs mt-1">
+              <p className="text-cream tabular-nums text-2xl">{fmtUSD(results.meltValue)}</p>
+              <p className="text-cream-35 tabular-nums text-xs mt-1">
                 {fmt(results.grams, 2)}g &times; {fmtUSD(pricePerGram10K)}/g
               </p>
             </div>
-            <div className="bg-bg rounded-xl p-5 border border-gold-500/30 glow-gold">
+            <div className="bg-bg rounded-xl p-5 border border-gold-500/30">
               <p className="text-gold-500 font-body text-sm mb-1">Offramp Pays (80%)</p>
-              <p className="text-gold-400 font-mono text-2xl font-bold">
+              <p className="text-gold-400 tabular-nums text-2xl font-bold">
                 {fmtUSD(results.offrampPays)}
               </p>
-              <p className="text-cream-35 font-mono text-xs mt-1">
+              <p className="text-cream-35 tabular-nums text-xs mt-1">
                 Best online offer
               </p>
             </div>
             <div className="bg-bg rounded-xl p-5 border border-cream-08">
               <p className="text-cream-45 font-body text-sm mb-1">Pawn Shop Pays (~35%)</p>
-              <p className="text-red-400 font-mono text-2xl">{fmtUSD(results.pawnPays)}</p>
-              <p className="text-cream-35 font-mono text-xs mt-1">
+              <p className="text-red-400 tabular-nums text-2xl">{fmtUSD(results.pawnPays)}</p>
+              <p className="text-cream-35 tabular-nums text-xs mt-1">
                 You lose {fmtUSD(results.offrampPays - results.pawnPays)} vs Offramp
               </p>
             </div>
             <div className="bg-bg rounded-xl p-5 border border-cream-08">
               <p className="text-cream-45 font-body text-sm mb-1">BTC Equivalent</p>
-              <p className="text-cream font-mono text-2xl">
+              <p className="text-cream tabular-nums text-2xl">
                 {results.btcEquivalent.toFixed(6)} BTC
               </p>
-              <p className="text-cream-35 font-mono text-xs mt-1">
+              <p className="text-cream-35 tabular-nums text-xs mt-1">
                 @ {fmtUSD(btcPrice)}/BTC
               </p>
             </div>
@@ -171,7 +171,7 @@ export default function TenKaratCalculator() {
           {/* CTA */}
           <Link
             href="/sell"
-            className="block w-full text-center bg-gold-gradient text-bg font-body font-semibold py-4 rounded-xl hover:opacity-90 transition-opacity"
+            className="btn btn-primary w-full"
           >
             Sell Your {KARAT_LABEL} Gold to Offramp
           </Link>
@@ -179,7 +179,7 @@ export default function TenKaratCalculator() {
 
         {/* ── Info Section ── */}
         <div
-          className="border-gold-gradient rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
+          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
           style={{ animationDelay: "300ms" }}
         >
           <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">

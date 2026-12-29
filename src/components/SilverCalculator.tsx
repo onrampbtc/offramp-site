@@ -13,7 +13,7 @@ const UNITS = [
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 const field =
-  "mt-2 w-full rounded-xl border border-line-2 bg-paper px-4 py-3 font-mono text-lg text-ink focus:border-ink focus:outline-none";
+  "mt-2 w-full rounded-xl border border-line-2 bg-paper px-4 py-3 tabular-nums text-lg text-ink focus:border-ink focus:outline-none";
 
 export function SilverCalculator({ spot, mode }: { spot: number; mode: "weight" | "face" }) {
   const [purity, setPurity] = useState(0);

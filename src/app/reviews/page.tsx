@@ -9,7 +9,7 @@ const REVIEWS = [
     location: "Austin, TX",
     rating: 5,
     title: "Way more than the pawn shop offered",
-    body: "I almost took my gold chain to a pawn shop but decided to try Offramp first. They paid me more than double what the pawn shop quoted. The professional testing video was a nice touch — I could see exactly what my chain was worth.",
+    body: "I almost took my gold chain to a pawn shop but decided to try Offramp first. They paid me more than double what the pawn shop quoted. The professional testing video was a nice touch, I could see exactly what my chain was worth.",
     item: "14K Gold Chain",
   },
   {
@@ -25,7 +25,7 @@ const REVIEWS = [
     location: "Miami, FL",
     rating: 5,
     title: "Bitcoin option is a game changer",
-    body: "I wanted to convert some old gold coins into Bitcoin. Offramp made it seamless — tested the coins, gave me a great offer, and sent BTC to my wallet within 24 hours.",
+    body: "I wanted to convert some old gold coins into Bitcoin. Offramp made it seamless, tested the coins, gave me a great offer, and sent BTC to my wallet within 24 hours.",
     item: "Gold Eagle Coins",
   },
   {
@@ -41,7 +41,7 @@ const REVIEWS = [
     location: "Chicago, IL",
     rating: 5,
     title: "Best price I found anywhere",
-    body: "I got quotes from three local jewelers before trying Offramp. Offramp beat every single one by a significant margin. Free shipping and insured the whole way — couldn't ask for more.",
+    body: "I got quotes from three local jewelers before trying Offramp. Offramp beat every single one by a significant margin. Free shipping and insured the whole way, couldn't ask for more.",
     item: "10K Scrap Gold",
   },
   {
@@ -75,22 +75,14 @@ export default function ReviewsPage() {
     <>
       {/* ── Hero ── */}
       <section className="relative min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,76,0.10) 0%, transparent 70%)",
-          }}
-        />
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Testimonials
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.1]">
             What Our
             <br />
-            <span className="text-gold-shimmer">Customers Say</span>
+            <span className="text-gold-500">Customers Say</span>
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
             Real reviews from real sellers. See why people trust Offramp to get
@@ -146,7 +138,7 @@ export default function ReviewsPage() {
           </p>
           <Link
             href="/get-kit"
-            className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-8 py-4 font-body text-sm font-semibold uppercase tracking-widest text-bg transition-transform hover:scale-105"
+            className="btn btn-primary"
           >
             Get Your Free Kit
             <svg

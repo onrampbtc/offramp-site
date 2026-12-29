@@ -34,7 +34,7 @@ export function SellNext({ source }: { source?: string }) {
   return (
     <section className="mx-auto mt-16 max-w-6xl px-4 sm:px-6 lg:px-8" aria-labelledby="sellnext-h">
       <div className="rounded-2xl border border-line bg-raise p-6 sm:p-10">
-        <p className="label-maison text-gold-400">Your gold, not the average</p>
+        <p className="eyebrow text-gold-400">Your gold, not the average</p>
         <h2 id="sellnext-h" className="mt-2 max-w-2xl font-display text-3xl font-semibold tracking-tight text-ink">
           The calculator gives you melt value. Here&apos;s what your pieces would actually pay.
         </h2>
@@ -56,7 +56,7 @@ export function SellNext({ source }: { source?: string }) {
           <Link href="/learn/is-now-a-good-time-to-sell-gold" className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
             Set a price alert and decide later
           </Link>
-          . Or call <a href="tel:+15129835997" className="font-mono text-ink">(512) 983-5997</a>.
+          . Or call <a href="tel:+15129835997" className="link whitespace-nowrap">(512) 983-5997</a>.
         </p>
       </div>
     </section>

@@ -7,18 +7,18 @@ export default function ShouldISellGoldForBitcoinPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
             Should I Sell My Gold for Bitcoin?
           </h1>
           <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
-            Gold and Bitcoin are both stores of value &mdash; but they behave
+            Gold and Bitcoin are both stores of value, but they behave
             very differently. Here&apos;s a data-driven framework for deciding
             whether converting gold to BTC makes sense for your situation.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 14, 2026 &middot; By Yasmine &middot; 8 min read
           </p>
         </div>
@@ -28,7 +28,7 @@ export default function ShouldISellGoldForBitcoinPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
@@ -83,17 +83,17 @@ export default function ShouldISellGoldForBitcoinPage() {
                 {
                   num: "02",
                   q: "Do I already have an emergency fund?",
-                  a: "Never convert your last line of financial defense into a volatile asset. If your gold is your safety net, keep it. Bitcoin is not a substitute for liquid emergency savings. But if your gold is an investment sitting in a drawer or a safe deposit box — gold you won't touch for years — converting some to Bitcoin is a reasonable portfolio decision.",
+                  a: "Never convert your last line of financial defense into a volatile asset. If your gold is your safety net, keep it. Bitcoin is not a substitute for liquid emergency savings. But if your gold is an investment sitting in a drawer or a safe deposit box, gold you won't touch for years, converting some to Bitcoin is a reasonable portfolio decision.",
                 },
                 {
                   num: "03",
                   q: "What percentage of my net worth is in gold?",
-                  a: "If gold is 50%+ of your portfolio, you're heavily concentrated in a single asset class. Diversifying some into Bitcoin reduces single-asset risk while keeping your allocation in hard, scarce assets. If gold is only 5% of your portfolio, the decision matters less — either way your risk profile doesn't change dramatically.",
+                  a: "If gold is 50%+ of your portfolio, you're heavily concentrated in a single asset class. Diversifying some into Bitcoin reduces single-asset risk while keeping your allocation in hard, scarce assets. If gold is only 5% of your portfolio, the decision matters less, either way your risk profile doesn't change dramatically.",
                 },
                 {
                   num: "04",
                   q: "Do I believe in Bitcoin's long-term thesis?",
-                  a: "This isn't a FOMO question. It's a conviction question. Bitcoin's value proposition is digital scarcity — 21 million coins, ever. If you believe the world is moving toward digital stores of value and that Bitcoin will capture some of gold's $15 trillion market cap, converting gold to BTC is a rational bet. If you don't, it isn't.",
+                  a: "This isn't a FOMO question. It's a conviction question. Bitcoin's value proposition is digital scarcity, 21 million coins, ever. If you believe the world is moving toward digital stores of value and that Bitcoin will capture some of gold's $15 trillion market cap, converting gold to BTC is a rational bet. If you don't, it isn't.",
                 },
                 {
                   num: "05",
@@ -106,7 +106,7 @@ export default function ShouldISellGoldForBitcoinPage() {
                   className="bg-bg-card border border-cream-08 rounded-xl p-6"
                 >
                   <div className="flex items-start gap-4">
-                    <span className="text-gold-500 font-mono text-sm font-bold mt-1 shrink-0">
+                    <span className="text-gold-500 tabular-nums text-sm font-bold mt-1 shrink-0">
                       {item.num}
                     </span>
                     <div>
@@ -136,13 +136,13 @@ export default function ShouldISellGoldForBitcoinPage() {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b border-cream-15">
-                    <th className="text-left py-3 pr-4 text-cream-35 font-mono text-xs tracking-widest uppercase">
+                    <th className="label-caps text-left py-3 pr-4">
                       Metric
                     </th>
-                    <th className="text-right py-3 px-4 text-cream-35 font-mono text-xs tracking-widest uppercase">
+                    <th className="label-caps text-right py-3 px-4">
                       Gold
                     </th>
-                    <th className="text-right py-3 pl-4 text-cream-35 font-mono text-xs tracking-widest uppercase">
+                    <th className="label-caps text-right py-3 pl-4">
                       Bitcoin
                     </th>
                   </tr>
@@ -162,10 +162,10 @@ export default function ShouldISellGoldForBitcoinPage() {
                       <td className="py-3 pr-4 font-medium text-cream">
                         {metric}
                       </td>
-                      <td className="text-right py-3 px-4 font-mono text-sm">
+                      <td className="text-right py-3 px-4 tabular-nums text-sm">
                         {gold}
                       </td>
-                      <td className="text-right py-3 pl-4 font-mono text-sm text-gold-400">
+                      <td className="text-right py-3 pl-4 tabular-nums text-sm text-gold-400">
                         {btc}
                       </td>
                     </tr>
@@ -274,7 +274,7 @@ export default function ShouldISellGoldForBitcoinPage() {
             <p className="text-cream-60 font-body leading-relaxed">
               The key is that both gold and Bitcoin are hard money. Both have
               limited supply. Both exist outside the traditional banking system.
-              They are more alike than different &mdash; but their risk-reward
+              They are more alike than different, but their risk-reward
               profiles suit different needs.
             </p>
           </section>
@@ -315,7 +315,7 @@ export default function ShouldISellGoldForBitcoinPage() {
                   key={item.step}
                   className="flex items-start gap-4 bg-bg-card border border-cream-08 rounded-xl p-6"
                 >
-                  <span className="bg-gold-gradient text-bg font-mono font-bold text-sm h-8 w-8 rounded-lg flex items-center justify-center shrink-0">
+                  <span className="bg-gold-500 text-bg tabular-nums font-bold text-sm h-8 w-8 rounded-lg flex items-center justify-center shrink-0">
                     {item.step}
                   </span>
                   <div>
@@ -348,11 +348,11 @@ export default function ShouldISellGoldForBitcoinPage() {
                 },
                 {
                   q: "How do I convert physical gold to Bitcoin?",
-                  a: "The simplest method is to sell your gold to a buyer like Offramp that offers Bitcoin payouts. You mail in your gold, it's assayed and valued, and you receive Bitcoin directly to your wallet — no need to sell gold for cash and then buy BTC separately.",
+                  a: "The simplest method is to sell your gold to a buyer like Offramp that offers Bitcoin payouts. You mail in your gold, it's assayed and valued, and you receive Bitcoin directly to your wallet, no need to sell gold for cash and then buy BTC separately.",
                 },
                 {
                   q: "What are the tax implications of selling gold for Bitcoin?",
-                  a: "Selling gold is a taxable event — you may owe capital gains tax on the difference between your cost basis and the sale price. Receiving Bitcoin instead of cash does not change the tax treatment. Consult a tax professional for your specific situation.",
+                  a: "Selling gold is a taxable event, you may owe capital gains tax on the difference between your cost basis and the sale price. Receiving Bitcoin instead of cash does not change the tax treatment. Consult a tax professional for your specific situation.",
                 },
               ].map((item) => (
                 <div
@@ -376,7 +376,7 @@ export default function ShouldISellGoldForBitcoinPage() {
               href="/sell-gold-for-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Service
               </p>
               <p className="text-cream font-display text-xl">
@@ -390,7 +390,7 @@ export default function ShouldISellGoldForBitcoinPage() {
               href="/gold-to-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Calculator
               </p>
               <p className="text-cream font-display text-xl">
@@ -404,7 +404,7 @@ export default function ShouldISellGoldForBitcoinPage() {
               href="/blog/best-way-to-convert-gold-to-bitcoin"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Related Article
               </p>
               <p className="text-cream font-display text-xl">
@@ -418,7 +418,7 @@ export default function ShouldISellGoldForBitcoinPage() {
               href="/blog/gold-vs-bitcoin-investment-comparison"
               className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
             >
-              <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-2">
+              <p className="eyebrow mb-2">
                 Guide
               </p>
               <p className="text-cream font-display text-xl">
@@ -442,7 +442,7 @@ export default function ShouldISellGoldForBitcoinPage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 href="/get-kit"
-                className="inline-block bg-gold-gradient text-bg font-body font-semibold px-8 py-4 rounded-xl hover:shadow-lg hover:shadow-gold-400/20 transition-all"
+                className="btn btn-primary"
               >
                 Get Free Shipping Kit
               </Link>

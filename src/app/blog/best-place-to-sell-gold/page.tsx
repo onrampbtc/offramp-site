@@ -6,13 +6,13 @@ export default function BestPlaceToSellGoldPage() {
       {/* Hero */}
       <section className="pt-32 pb-16 px-6 border-b border-cream-08">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Selling Guide
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
             Best Place to Sell Gold in 2026: 7 Options Compared
           </h1>
-          <p className="text-cream-45 font-mono text-xs tracking-wider">
+          <p className="text-cream-45 tabular-nums text-xs tracking-wider">
             April 7, 2026 · By Offramp · 9 min read
           </p>
         </div>
@@ -22,7 +22,7 @@ export default function BestPlaceToSellGoldPage() {
       <section className="py-12 px-6">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream text-lg leading-relaxed">
@@ -53,16 +53,16 @@ export default function BestPlaceToSellGoldPage() {
               <table className="w-full text-sm border border-cream-08 rounded-xl overflow-hidden">
                 <thead className="bg-bg-card">
                   <tr>
-                    <th className="text-left p-3 font-mono text-xs uppercase text-cream-60">
+                    <th className="label-caps text-left p-3">
                       Where to Sell
                     </th>
-                    <th className="text-left p-3 font-mono text-xs uppercase text-cream-60">
+                    <th className="label-caps text-left p-3">
                       Payout (% of Spot)
                     </th>
-                    <th className="text-left p-3 font-mono text-xs uppercase text-cream-60">
+                    <th className="label-caps text-left p-3">
                       Speed
                     </th>
-                    <th className="text-left p-3 font-mono text-xs uppercase text-cream-60">
+                    <th className="label-caps text-left p-3">
                       Best For
                     </th>
                   </tr>
@@ -180,7 +180,7 @@ export default function BestPlaceToSellGoldPage() {
               Established jewelers (especially those in business 20+ years) often
               offer fair payouts of 70-85% of spot. They can also evaluate
               gemstone, design, and craftsmanship value separately from gold
-              content. The trade-off is variability — jeweler payouts depend
+              content. The trade-off is variability, jeweler payouts depend
               heavily on the individual buyer&apos;s mood, inventory needs, and
               whether they recognize you. Always get 2-3 quotes.
             </p>
@@ -240,7 +240,7 @@ export default function BestPlaceToSellGoldPage() {
             </h2>
             <p className="text-cream-45 leading-relaxed">
               These are the strip-mall shops with neon signs. They&apos;re
-              typically the worst option — payout often falls to 35-55% of spot.
+              typically the worst option, payout often falls to 35-55% of spot.
               Many use rigged scales, melt jewelry on the spot to obscure value,
               or grade your 14K as 10K. If you must visit one, get quotes from 3
               shops and never let them melt anything before you accept the
@@ -287,7 +287,7 @@ export default function BestPlaceToSellGoldPage() {
               </li>
               <li>
                 <strong className="text-cream">Never accept the first offer</strong>{" "}
-                at a pawn shop or cash-for-gold store — they expect negotiation.
+                at a pawn shop or cash-for-gold store, they expect negotiation.
               </li>
               <li>
                 <strong className="text-cream">Walk away if anything feels off.</strong>{" "}
@@ -371,14 +371,14 @@ export default function BestPlaceToSellGoldPage() {
                 href="/blog/how-to-sell-gold-coins-online"
                 className="border border-cream-08 rounded-xl p-5 bg-bg-card hover:border-gold-500/30 hover:bg-gold-500/[0.04] transition-all"
               >
-                <p className="text-gold-500 font-mono text-xs uppercase mb-1">Guide</p>
+                <p className="eyebrow mb-1">Guide</p>
                 <p className="text-cream font-medium">How to Sell Gold Coins Online</p>
               </Link>
               <Link
                 href="/blog/gold-vs-bitcoin-investment-comparison"
                 className="border border-cream-08 rounded-xl p-5 bg-bg-card hover:border-gold-500/30 hover:bg-gold-500/[0.04] transition-all"
               >
-                <p className="text-gold-500 font-mono text-xs uppercase mb-1">Analysis</p>
+                <p className="eyebrow mb-1">Analysis</p>
                 <p className="text-cream font-medium">Gold vs Bitcoin Investment Comparison</p>
               </Link>
             </div>
@@ -395,7 +395,7 @@ export default function BestPlaceToSellGoldPage() {
             </p>
             <Link
               href="/get-kit"
-              className="inline-block bg-gold-gradient text-bg font-semibold px-6 py-3 rounded-lg hover:shadow-md hover:shadow-gold-500/20 transition-all"
+              className="btn btn-primary"
             >
               Get Your Free Kit →
             </Link>

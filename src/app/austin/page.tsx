@@ -51,18 +51,18 @@ export default function AustinPage() {
       />
 
       <div className="max-w-2xl">
-        <p className="font-display text-base italic text-gold-400">Downtown Austin</p>
+        <p className="eyebrow">Downtown Austin</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
           Sell gold in Austin, by appointment
         </h1>
         <p className="mt-4 font-body text-lg leading-relaxed text-ink-2">
           Bring your gold downtown and watch the professional assay yourself. Honest range up
           front, final price from the reading, paid by wire or bitcoin. Appointment
-          only — call or request a time and we&rsquo;ll confirm same day.
+          only: call or request a time and we&rsquo;ll confirm same day.
         </p>
         <p className="mt-3 font-body text-base leading-relaxed text-ink-2">
-          We meet on the 19th floor of 500 W 2nd — the downtown tower Austinites
-          know as the Google building — in a private office suite with a staffed
+          We meet on the 19th floor of 500 W 2nd, the downtown tower Austinites
+          know as the Google building, in a private office suite with a staffed
           front desk and glass-walled meeting rooms. Professional, quiet, and
           nothing like a pawn counter.
         </p>
@@ -86,7 +86,7 @@ export default function AustinPage() {
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-raise p-6 sm:p-8">
           <h2 className="font-display text-2xl font-semibold text-ink">Book a drop-off</h2>
-          <address className="mt-4 space-y-1 font-mono text-sm not-italic text-ink-2">
+          <address className="mt-4 space-y-1 tabular-nums text-sm not-italic text-ink-2">
             <p>500 W 2nd St Ste 1900</p>
             <p>Austin, TX 78701</p>
             <p className="text-ink-3">Mon-Fri 9:00-5:00 CT · by appointment</p>
@@ -94,19 +94,19 @@ export default function AustinPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <a
               href={PHONE_HREF}
-              className="rounded-full bg-ink px-6 py-3 font-mono text-sm font-medium text-paper hover:opacity-90"
+              className="btn btn-primary"
             >
               {PHONE_DISPLAY}
             </a>
             <Link
               href="/get-kit"
-              className="rounded-full border border-line-2 px-6 py-3 font-body text-sm font-semibold text-ink hover:border-ink"
+              className="btn btn-secondary"
             >
               Prefer mail? Free insured kit
             </Link>
             <Link
               href="/consult"
-              className="rounded-full border border-line-2 px-6 py-3 font-body text-sm font-semibold text-ink hover:border-ink"
+              className="btn btn-secondary"
             >
               Not sure yet? Free consult
             </Link>
@@ -118,7 +118,7 @@ export default function AustinPage() {
             What to bring
           </h2>
           <ul className="mt-4 space-y-3 font-body text-sm leading-relaxed text-ink-2">
-            <li>Your gold — jewelry, coins, dental, scrap. Sorted or not.</li>
+            <li>Your gold: jewelry, coins, dental, scrap. Sorted or not.</li>
             <li>A government ID (required by Texas law at payout).</li>
             <li>
               Nothing else. Weighing, testing, and paperwork happen here, in front of

@@ -96,11 +96,11 @@ export function InquiryForm({
   if (status === "sent") {
     return (
       <div className="rounded-xl border border-line bg-raise p-7">
-        <p className="label-maison text-gold-400">Received</p>
+        <p className="eyebrow text-gold-400">Received</p>
         <h3 className="mt-2 font-display text-2xl font-semibold text-ink">Thanks. We&apos;ll take a look.</h3>
         <p className="mt-2 max-w-xl font-body text-sm leading-relaxed text-ink-2">
           You&apos;ll hear back within one business day at the email you gave us. Prefer to talk? Call or text{" "}
-          <a href="tel:+15129835997" className="font-mono text-ink underline decoration-line-2 underline-offset-4">(512) 983-5997</a>.
+          <a href="tel:+15129835997" className="link whitespace-nowrap">(512) 983-5997</a>.
         </p>
         <button type="button" onClick={() => setStatus("idle")} className="mt-5 font-body text-sm font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
           Send another
@@ -195,12 +195,12 @@ export function InquiryForm({
         <button
           type="submit"
           disabled={status === "sending"}
-          className="rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper transition-transform hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
+          className="btn btn-primary disabled:opacity-50"
         >
           {status === "sending" ? "Sending…" : "Send to a person"}
         </button>
         <span className="font-body text-xs text-ink-3">
-          Or call or text <a href="tel:+15129835997" className="font-mono text-ink-2">(512) 983-5997</a>
+          Or call or text <a href="tel:+15129835997" className="link whitespace-nowrap">(512) 983-5997</a>
         </span>
       </div>
     </form>

@@ -6,16 +6,8 @@ export default function ContactPage() {
     <>
       {/* ── Hero ── */}
       <section className="relative min-h-[60vh] flex flex-col items-center justify-center px-6 text-center">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,76,0.10) 0%, transparent 70%)",
-          }}
-        />
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Get In Touch
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-[1.1]">
@@ -87,7 +79,7 @@ export default function ContactPage() {
       {/* ── CTA ── */}
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-3xl mx-auto text-center">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             Ready to Sell?
           </p>
           <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight mb-6">
@@ -95,11 +87,11 @@ export default function ContactPage() {
           </h2>
           <p className="text-cream-60 font-body text-lg leading-relaxed mb-10 max-w-xl mx-auto">
             Request a free insured shipping kit and sell your gold for top dollar.
-            No fees, no obligation &mdash; just the best payout.
+            No fees, no obligation, just the best payout.
           </p>
           <Link
             href="/get-kit"
-            className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-8 py-4 font-body text-sm font-semibold uppercase tracking-widest text-bg transition-transform hover:scale-105"
+            className="btn btn-primary"
           >
             Request Your Free Kit
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">

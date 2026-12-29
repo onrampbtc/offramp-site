@@ -48,7 +48,7 @@ export default function TexasLegalTenderPage() {
         }}
       />
 
-      <p className="label-maison text-gold-400">Updated December 20, 2026 · Austin, Texas</p>
+      <p className="eyebrow text-gold-400">Updated December 20, 2026 · Austin, Texas</p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         Gold and silver are becoming legal tender in Texas. Here&apos;s what that means.
       </h1>
@@ -64,7 +64,7 @@ export default function TexasLegalTenderPage() {
         <ol className="mt-5 space-y-4">
           {TIMELINE.map((t) => (
             <li key={t.when} className="grid gap-1 border-l-2 border-gold-400 pl-5 sm:grid-cols-[170px_1fr] sm:gap-6">
-              <span className="font-mono text-sm text-ink">{t.when}</span>
+              <span className="tabular-nums text-sm text-ink">{t.when}</span>
               <span className="font-body text-base text-ink-2">{t.what}</span>
             </li>
           ))}
@@ -119,13 +119,13 @@ export default function TexasLegalTenderPage() {
           person.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/ask" className="rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper hover:opacity-90">
+          <Link href="/ask" className="btn btn-primary">
             Photograph it
           </Link>
-          <Link href="/appraise" className="rounded-full border border-line-2 px-7 py-3.5 font-body text-sm font-semibold text-ink hover:border-ink">
+          <Link href="/appraise" className="btn btn-secondary">
             Send a note or photos
           </Link>
-          <Link href="/austin" className="rounded-full border border-line-2 px-7 py-3.5 font-body text-sm font-semibold text-ink hover:border-ink">
+          <Link href="/austin" className="btn btn-secondary">
             Austin appointments
           </Link>
         </div>

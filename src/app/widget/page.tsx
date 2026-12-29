@@ -50,7 +50,7 @@ export default function WidgetPage() {
         <div className="grid gap-8 lg:grid-cols-2">
           {/* Live preview */}
           <div>
-            <h2 className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-cream-45">
+            <h2 className="label-caps mb-4">
               Live Preview
             </h2>
             <iframe
@@ -65,16 +65,16 @@ export default function WidgetPage() {
 
           {/* Embed code */}
           <div>
-            <h2 className="mb-4 font-body text-sm font-semibold uppercase tracking-widest text-cream-45">
+            <h2 className="label-caps mb-4">
               Copy &amp; Paste This Code
             </h2>
             <div className="rounded-xl border border-cream-15 bg-bg-card p-5">
-              <pre className="overflow-x-auto whitespace-pre-wrap break-all font-mono text-xs leading-relaxed text-cream-60">
+              <pre className="overflow-x-auto whitespace-pre-wrap break-all tabular-nums text-xs leading-relaxed text-cream-60">
 {EMBED_CODE}
               </pre>
               <button
                 onClick={copy}
-                className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-gold-gradient px-6 py-3 font-body text-sm font-semibold text-bg transition-all hover:brightness-110 active:scale-[0.98]"
+                className="btn btn-primary mt-4 w-full"
               >
                 {copied ? "Copied to clipboard" : "Copy embed code"}
               </button>
@@ -91,7 +91,7 @@ export default function WidgetPage() {
                 <span className="text-gold-400">✓</span> Mobile-responsive, loads in milliseconds, no tracking
               </p>
               <p className="flex gap-2">
-                <span className="text-gold-400">✓</span> 100% free — just keep the small &ldquo;Powered by Offramp&rdquo; credit
+                <span className="text-gold-400">✓</span> 100% free, just keep the small &ldquo;Powered by Offramp&rdquo; credit
               </p>
             </div>
           </div>

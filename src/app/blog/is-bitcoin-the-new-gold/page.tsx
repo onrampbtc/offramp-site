@@ -7,7 +7,7 @@ export default function IsBitcoinTheNewGoldPage() {
       <section className="relative pt-32 pb-20 px-6">
         <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
         <div className="relative max-w-3xl mx-auto text-center">
-          <p className="text-gold-500 font-mono text-sm tracking-widest uppercase mb-4">
+          <p className="eyebrow mb-4">
             Blog
           </p>
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
@@ -16,10 +16,10 @@ export default function IsBitcoinTheNewGoldPage() {
           <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
             The &ldquo;digital gold&rdquo; narrative is Bitcoin&apos;s most
             powerful meme. But does the data actually support it? Here&apos;s an
-            evidence-based analysis of where the comparison holds up &mdash;
+            evidence-based analysis of where the comparison holds up,
             and where it breaks down.
           </p>
-          <p className="text-cream-35 font-mono text-xs tracking-wider">
+          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
             March 15, 2026 &middot; By Yasmine &middot; 11 min read
           </p>
         </div>
@@ -29,13 +29,13 @@ export default function IsBitcoinTheNewGoldPage() {
       <section className="px-6 pb-16">
         <div className="max-w-3xl mx-auto">
           <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="text-gold-500 font-mono text-xs tracking-widest uppercase mb-3">
+            <p className="eyebrow mb-3">
               Key Takeaway
             </p>
             <p className="text-cream font-body text-lg leading-relaxed">
-              Bitcoin genuinely shares gold&apos;s core monetary properties
-              &mdash; scarcity, durability, and independence from central
-              authority &mdash; while adding digital advantages that gold cannot
+              Bitcoin genuinely shares gold&apos;s core monetary properties,
+              scarcity, durability, and independence from central
+              authority, while adding digital advantages that gold cannot
               match. But it hasn&apos;t yet proven itself as a stability anchor
               in the way gold has over 5,000 years. The most accurate framing:
               Bitcoin is a new form of gold, not a replacement for it.
@@ -129,7 +129,7 @@ export default function IsBitcoinTheNewGoldPage() {
                   period: "Short-term (1 year)",
                   gold: "Gold: +8% (stable, predictable)",
                   btc: "BTC: +120% (but had -77% in 2022)",
-                  winner: "Gold — more reliable over short periods",
+                  winner: "Gold, more reliable over short periods",
                 },
                 {
                   period: "Medium-term (5 years)",
@@ -141,13 +141,13 @@ export default function IsBitcoinTheNewGoldPage() {
                   period: "Long-term (10+ years)",
                   gold: "Gold: +90% (beat inflation)",
                   btc: "BTC: +12,000% (extraordinary)",
-                  winner: "Bitcoin — but survivorship bias caveat",
+                  winner: "Bitcoin, but survivorship bias caveat",
                 },
                 {
                   period: "Very long-term (50+ years)",
                   gold: "Gold: ~35x (1974-2026)",
                   btc: "BTC: N/A (only 17 years of data)",
-                  winner: "Gold — the only one with data",
+                  winner: "Gold, the only one with data",
                 },
               ].map((item) => (
                 <div
@@ -161,7 +161,7 @@ export default function IsBitcoinTheNewGoldPage() {
                     <p>{item.gold}</p>
                     <p>{item.btc}</p>
                   </div>
-                  <p className="text-xs text-gold-500 font-mono">
+                  <p className="text-xs text-gold-500 tabular-nums">
                     {item.winner}
                   </p>
                 </div>
@@ -191,7 +191,7 @@ export default function IsBitcoinTheNewGoldPage() {
                   key={item.year}
                   className="flex gap-4 items-start bg-bg-card border border-cream-10 rounded-xl p-4"
                 >
-                  <span className="flex-shrink-0 text-gold-500 font-mono text-sm font-bold">
+                  <span className="flex-shrink-0 text-gold-500 tabular-nums text-sm font-bold">
                     {item.year}
                   </span>
                   <p className="text-sm text-cream-45">{item.event}</p>
@@ -210,7 +210,7 @@ export default function IsBitcoinTheNewGoldPage() {
                 "Both have a fixed or limited supply outside government control",
                 "Both serve as hedges against currency debasement and inflation",
                 "Both are globally liquid 24/7 (gold via ETFs, Bitcoin natively)",
-                "Both require no counterparty — you can hold them directly",
+                "Both require no counterparty, you can hold them directly",
                 "Both have been adopted by institutions as portfolio diversifiers",
                 "Both have a 'halvening' dynamic (gold: declining ore grades; Bitcoin: programmatic halving)",
               ].map((point) => (
@@ -261,7 +261,7 @@ export default function IsBitcoinTheNewGoldPage() {
             </h2>
             <p className="text-cream-45 font-body leading-relaxed mb-4">
               The most nuanced take on &ldquo;Bitcoin as digital gold&rdquo;
-              isn&apos;t that Bitcoin replaces gold &mdash; it&apos;s that both
+              isn&apos;t that Bitcoin replaces gold, it&apos;s that both
               represent the same fundamental idea: money should be scarce,
               durable, and independent of government.
             </p>
@@ -275,7 +275,7 @@ export default function IsBitcoinTheNewGoldPage() {
               <p className="text-cream font-body text-lg leading-relaxed italic">
                 &ldquo;Gold is the money of kings, silver is the money of
                 gentlemen, barter is the money of peasants, debt is the money of
-                slaves &mdash; and Bitcoin is the money of the internet.&rdquo;
+                slaves, and Bitcoin is the money of the internet.&rdquo;
               </p>
             </div>
           </section>
@@ -305,7 +305,7 @@ export default function IsBitcoinTheNewGoldPage() {
                 },
                 {
                   q: "Should I hold Bitcoin instead of gold?",
-                  a: "Most advisors recommend both — 10% gold for stability + 5% Bitcoin for growth. If you want to rebalance, Offramp lets you convert gold directly to Bitcoin with a free insured shipping kit.",
+                  a: "Most advisors recommend both, 10% gold for stability + 5% Bitcoin for growth. If you want to rebalance, Offramp lets you convert gold directly to Bitcoin with a free insured shipping kit.",
                 },
               ].map((faq) => (
                 <details
@@ -349,7 +349,7 @@ export default function IsBitcoinTheNewGoldPage() {
                   href={post.href}
                   className="group bg-bg-card border border-cream-10 rounded-xl p-5 hover:border-gold-500/30 transition-colors"
                 >
-                  <span className="text-gold-500 font-mono text-xs">
+                  <span className="text-gold-500 tabular-nums text-xs">
                     {post.tag}
                   </span>
                   <h3 className="mt-2 text-cream font-medium group-hover:text-gold-500 transition-colors">
@@ -368,11 +368,11 @@ export default function IsBitcoinTheNewGoldPage() {
               </h2>
               <p className="text-cream-45 max-w-lg mx-auto mb-6">
                 Own both forms of sound money. Convert some of your gold to
-                Bitcoin with a free insured shipping kit &mdash; no obligation.
+                Bitcoin with a free insured shipping kit, no obligation.
               </p>
               <Link
                 href="/get-kit"
-                className="inline-flex items-center gap-2 bg-gold-500 text-bg font-semibold px-6 py-3 rounded-lg hover:bg-gold-400 transition-colors"
+                className="btn btn-primary"
               >
                 Get Your Free Kit &rarr;
               </Link>

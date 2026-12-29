@@ -6,11 +6,13 @@ import Link from "next/link";
   The flagship's primary CTA: opens the Offramp panel in place (no
   navigation), falling back to /ask when the launcher hasn't loaded yet.
   The launcher itself is loaded sitewide by PanelLauncher in the root layout.
+  tone="dark" is for the deep hero band; "light" for white sections.
 */
-export function AskLaunch() {
+export function AskLaunch({ tone = "light" }: { tone?: "light" | "dark" }) {
+  const dark = tone === "dark";
   return (
     <div>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Link
           href="/ask"
           onClick={(e) => {
@@ -19,20 +21,25 @@ export function AskLaunch() {
               window.AskOfframp.open("value");
             }
           }}
-          className="rounded-full bg-ink px-7 py-3.5 font-body text-sm font-semibold text-paper transition-transform hover:opacity-90 active:scale-[0.98]"
+          className={`btn w-full sm:w-auto ${dark ? "btn-light" : "btn-primary"}`}
         >
           See what it&rsquo;s worth
         </Link>
-        <Link
-          href="/sell"
-          className="rounded-full border border-line-2 px-7 py-3.5 font-body text-sm font-semibold text-ink transition-colors hover:border-ink active:scale-[0.98]"
-        >
+        <Link href="/sell" className={`btn w-full sm:w-auto ${dark ? "btn-ghost-light" : "btn-secondary"}`}>
           Sell gold for cash
         </Link>
       </div>
-      <p className="mt-3 font-body text-sm text-ink-2">
+      <p className={`mt-5 font-body text-base ${dark ? "text-white/85" : "text-ink-2"}`}>
         Free. No account needed. Questions? Call or text{" "}
-        <a href="tel:+15129835997" className="font-semibold text-ink underline decoration-line-2 underline-offset-4">(512) 983-5997</a>.
+        <a
+          href="tel:+15129835997"
+          className={`whitespace-nowrap font-semibold underline underline-offset-4 ${
+            dark ? "text-white decoration-white/50" : "text-ink decoration-line-2"
+          }`}
+        >
+          (512) 983-5997
+        </a>
+        .
       </p>
     </div>
   );

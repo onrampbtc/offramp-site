@@ -41,9 +41,9 @@ const WEIGHT_HINTS: Record<string, string> = {
 
 const GRAMS_PER_OZ = 31.1035;
 const PROVISIONAL_NOTE =
-  "provisional — your final price comes from the recorded assay.";
+  "provisional: your final price comes from the recorded assay.";
 const CONSENT_COPY =
-  "Email me this breakdown — and occasional market notes when gold moves";
+  "Email me this breakdown, and occasional market notes when gold moves";
 
 interface Piece {
   key: number;
@@ -54,7 +54,7 @@ interface Piece {
   notSureWeight: boolean;
   photoUrl: string | null; // object URL, local preview only
   photoName: string | null;
-  photoB64: string | null; // the ~1024px downscale — uploaded ONLY after save
+  photoB64: string | null; // the ~1024px downscale, uploaded ONLY after save
   aiPending: boolean;
   aiNote: string | null; // what the vision read found, for the seller to confirm
 }
@@ -73,7 +73,7 @@ async function toVisionPayload(file: File): Promise<{ b64: string; mediaType: st
     const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
     return { b64: dataUrl.split(",")[1], mediaType: "image/jpeg" };
   } catch {
-    return null; // e.g. HEIC in a browser that can't decode it — photo stays a preview
+    return null; // e.g. HEIC in a browser that can't decode it, photo stays a preview
   }
 }
 
@@ -258,10 +258,10 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
               if (read.note) bits.push(read.note);
               const aiNote =
                 bits.length > 0
-                  ? `Read from your photo: ${bits.join(" · ")} — confirm below.`
+                  ? `Read from your photo: ${bits.join(" · ")}. Confirm below.`
                   : read.looksGold
-                    ? "We couldn't read a stamp in this photo — details below are yours to set."
-                    : "We couldn't confirm gold from this photo — worth checking for a stamp (14K, 585, 750).";
+                    ? "We couldn't read a stamp in this photo. Details below are yours to set."
+                    : "We couldn't confirm gold from this photo. Worth checking for a stamp (14K, 585, 750).";
               return {
                 ...p,
                 aiPending: false,
@@ -328,10 +328,10 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
           });
         }
       } else {
-        setSubmitError(data.error ?? "Something went wrong — try again.");
+        setSubmitError(data.error ?? "Something went wrong. Try again.");
       }
     } catch {
-      setSubmitError("Something went wrong — try again.");
+      setSubmitError("Something went wrong. Try again.");
     } finally {
       setSubmitting(false);
     }
@@ -362,12 +362,12 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
       {embed && (
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <p className="label-maison text-gold-400">Ask Offramp</p>
+            <p className="eyebrow text-gold-400">Ask Offramp</p>
             <h1 className="mt-2 font-display text-2xl font-semibold tracking-tight text-ink">
               What is your gold worth?
             </h1>
             <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">
-              Provisional ranges at today&apos;s spot — the final price comes
+              Provisional ranges at today&apos;s spot. The final price comes
               from a recorded assay.
             </p>
           </div>
@@ -395,11 +395,11 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
               alt=""
               fill
               sizes="(min-width: 640px) 50vw, 100vw"
-              className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#0E2015] via-[#0E2015]/55 to-transparent" />
+            <div className="absolute inset-0 bg-panel/70" />
             <div className="relative">
-              <p className="label-maison text-gold-brt">Fastest</p>
+              <p className="eyebrow text-gold-brt">Fastest</p>
               <h2 className="mt-2 font-display text-2xl font-semibold text-panel-ink">
                 Photograph it
               </h2>
@@ -407,7 +407,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                 Snap your pieces with your phone, confirm a couple of details,
                 and we&apos;ll sharpen your range in the emailed breakdown.
               </p>
-              <span className="mt-4 inline-block rounded-full bg-paper px-5 py-2.5 font-body text-sm font-semibold text-ink">
+              <span className="btn btn-light mt-4">
                 Upload photos
               </span>
             </div>
@@ -418,15 +418,15 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
             onClick={() => setEntry("manual")}
             className="flex min-h-[260px] flex-col justify-end rounded-xl border border-line bg-raise p-6 text-left transition-colors hover:border-ink"
           >
-            <p className="label-maison text-gold-400">No photos needed</p>
+            <p className="eyebrow text-gold-400">No photos needed</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-ink">
               Enter the details
             </h2>
             <p className="mt-1.5 max-w-xs font-body text-sm leading-relaxed text-ink-2">
-              Know the karat and roughly what it weighs? Type it in — your
+              Know the karat and roughly what it weighs? Type it in, and your
               range appears in seconds. &ldquo;Not sure&rdquo; works too.
             </p>
-            <span className="mt-4 inline-block self-start rounded-full border border-line-2 px-5 py-2.5 font-body text-sm font-semibold text-ink">
+            <span className="btn btn-secondary mt-4 self-start">
               Start typing
             </span>
           </button>
@@ -436,7 +436,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
       <div className={entry === null ? "hidden" : undefined}>
       {/* ── Add your pieces ── */}
       <div className="space-y-4">
-        <p className="label-maison text-ink-3">Add your pieces</p>
+        <p className="eyebrow text-ink-3">Add your pieces</p>
 
         {pieces.map((p, i) => {
           const range = estimate?.items[i];
@@ -459,7 +459,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
 
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <label className="block">
-                  <span className="font-body text-xs font-medium uppercase tracking-wide text-ink-3">
+                  <span className="label-caps">
                     What is it?
                   </span>
                   <select
@@ -474,7 +474,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                 </label>
 
                 <label className="block">
-                  <span className="font-body text-xs font-medium uppercase tracking-wide text-ink-3">
+                  <span className="label-caps">
                     Karat
                   </span>
                   <select
@@ -489,7 +489,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                 </label>
 
                 <div>
-                  <span className="font-body text-xs font-medium uppercase tracking-wide text-ink-3">
+                  <span className="label-caps">
                     Weight
                   </span>
                   <div className="mt-1.5 flex">
@@ -503,14 +503,14 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                       value={p.notSureWeight ? "" : p.weight}
                       onChange={(e) => update(p.key, { weight: e.target.value })}
                       aria-label={`Weight in ${p.unit === "g" ? "grams" : "troy ounces"}`}
-                      className="w-full rounded-l-lg border border-line-2 bg-white px-3 py-2.5 font-mono text-sm text-ink focus:border-ink focus:outline-none disabled:bg-raise disabled:text-ink-3"
+                      className="w-full rounded-l-lg border border-line-2 bg-white px-3 py-2.5 tabular-nums text-sm text-ink focus:border-ink focus:outline-none disabled:bg-raise disabled:text-ink-3"
                     />
                     <button
                       type="button"
                       onClick={() => update(p.key, { unit: p.unit === "g" ? "oz" : "g" })}
                       disabled={p.notSureWeight}
                       aria-label="Toggle weight unit"
-                      className="rounded-r-lg border border-l-0 border-line-2 bg-white px-3 font-mono text-xs text-ink-2 hover:text-ink disabled:text-ink-3"
+                      className="rounded-r-lg border border-l-0 border-line-2 bg-white px-3 tabular-nums text-xs text-ink-2 hover:text-ink disabled:text-ink-3"
                     >
                       {p.unit === "g" ? "g" : "oz t"}
                     </button>
@@ -520,7 +520,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                       type="checkbox"
                       checked={p.notSureWeight}
                       onChange={(e) => update(p.key, { notSureWeight: e.target.checked })}
-                      className="h-3.5 w-3.5 accent-[#122717]"
+                      className="h-3.5 w-3.5 accent-brand-600"
                     />
                     Not sure
                   </label>
@@ -529,14 +529,14 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
 
               {p.notSureWeight && (
                 <p className="mt-3 font-body text-xs leading-relaxed text-ink-2">
-                  No scale needed — {WEIGHT_HINTS[p.kind]} We&apos;ll price the
+                  No scale needed. {WEIGHT_HINTS[p.kind]} We&apos;ll price the
                   typical range.
                 </p>
               )}
 
               {/* Photo — local preview only in Phase A */}
               <div className="mt-4 flex items-center gap-4">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-2 px-4 py-2 font-body text-xs font-medium text-ink hover:border-ink">
+                <label className="btn btn-secondary cursor-pointer">
                   <input
                     type="file"
                     accept="image/*"
@@ -557,7 +557,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                 <p className="font-body text-xs leading-snug text-ink-3">
                   {p.aiPending
                     ? "Reading your photo…"
-                    : "Photos help our team refine your range — kept private."}
+                    : "Photos help our team refine your range. Kept private."}
                 </p>
               </div>
 
@@ -571,11 +571,11 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
               <div className="mt-4 border-t border-line pt-3">
                 {range ? (
                   <p className="font-body text-sm text-ink-2">
-                    <span className="font-mono text-base text-ink">
+                    <span className="tabular-nums text-base text-ink">
                       ${usd(range.low)} – ${usd(range.high)}
                     </span>
                     {range.gramsAssumed && (
-                      <span className="ml-2 font-mono text-xs text-ink-3">
+                      <span className="ml-2 tabular-nums text-xs text-ink-3">
                         at {range.gramsAssumed.low}–{range.gramsAssumed.high} g typical
                       </span>
                     )}
@@ -596,7 +596,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
         <button
           type="button"
           onClick={() => setPieces((prev) => [...prev, newPiece()])}
-          className="rounded-full border border-line-2 px-6 py-3 font-body text-sm font-semibold text-ink hover:border-ink"
+          className="btn btn-secondary"
         >
           + Add another piece
         </button>
@@ -605,16 +605,16 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
       {/* ── Running total — the page's one dark moment ── */}
       <div className="mt-8 rounded-xl bg-panel p-6">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="font-mono text-xs uppercase tracking-wider text-panel-mut">
+          <p className="label-caps text-panel-mut">
             Provisional total · {pieces.length} piece{pieces.length === 1 ? "" : "s"}
           </p>
           {estimate && (
-            <p className="font-mono text-xs text-panel-mut">
+            <p className="tabular-nums text-xs text-panel-mut">
               XAU <span className="text-ember-brt">${usd(estimate.spot)}</span>/oz
             </p>
           )}
         </div>
-        <p className="mt-2 font-mono text-3xl text-panel-ink sm:text-4xl">
+        <p className="mt-2 tabular-nums text-3xl text-panel-ink sm:text-4xl">
           {estimate ? (
             <>
               <span className="text-ember-brt">${usd(estimate.total.low)}</span>
@@ -634,7 +634,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
       <div className="mt-8 rounded-xl border border-line bg-raise p-6">
         {saved ? (
           <div>
-            <p className="label-maison text-gold-400">Saved</p>
+            <p className="eyebrow text-gold-400">Saved</p>
             <h2 className="mt-2 font-display text-2xl font-semibold text-ink">
               Your breakdown is saved
             </h2>
@@ -650,21 +650,21 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                     : "/ledger"
                 }
                 target={ctaTarget}
-                className="rounded-full bg-ink px-6 py-3 font-body text-sm font-semibold text-paper hover:opacity-90"
+                className="btn btn-primary"
               >
                 Save these to your ledger
               </Link>
               <Link
                 href="/get-kit"
                 target={ctaTarget}
-                className="rounded-full border border-line-2 px-6 py-3 font-body text-sm font-semibold text-ink hover:border-ink"
+                className="btn btn-secondary"
               >
                 Get a free insured kit
               </Link>
               <Link
                 href="/consult"
                 target={ctaTarget}
-                className="rounded-full border border-line-2 px-6 py-3 font-body text-sm font-semibold text-ink hover:border-ink"
+                className="btn btn-secondary"
               >
                 Book a consultation
               </Link>
@@ -689,7 +689,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                 type="button"
                 onClick={submitLead}
                 disabled={!canSubmit}
-                className="shrink-0 rounded-full bg-ink px-7 py-3 font-body text-sm font-semibold text-paper hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+                className="btn btn-primary shrink-0 disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {submitting ? "Sending…" : "Send my breakdown"}
               </button>
@@ -699,7 +699,7 @@ export function AskClient({ embed = false, brand = "offramp" }: { embed?: boolea
                 type="checkbox"
                 checked={consent}
                 onChange={(e) => setConsent(e.target.checked)}
-                className="mt-1 h-4 w-4 accent-[#122717]"
+                className="mt-1 h-4 w-4 accent-brand-600"
               />
               {CONSENT_COPY}
             </label>

@@ -179,10 +179,10 @@ function CalculatorInner() {
 
       {/* ════════════════════════ CALCULATOR ════════════════════════ */}
       <section className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-cream-15 bg-bg-card p-6 shadow-2xl sm:p-10">
+        <div className="rounded-2xl border border-cream-15 bg-bg-card p-6 sm:p-10">
           {/* ── Karat Selector ── */}
           <div className="mb-8">
-            <label className="mb-3 block font-body text-sm font-medium uppercase tracking-widest text-cream-45">
+            <label className="mb-3 block font-body text-sm font-semibold text-ink">
               Gold Purity (Karat)
             </label>
             <div className="flex flex-wrap gap-2 sm:gap-3">
@@ -190,14 +190,14 @@ function CalculatorInner() {
                 <button
                   key={k.label}
                   onClick={() => setSelectedKarat(i)}
-                  className={`relative rounded-lg border px-5 py-3 font-mono text-sm font-medium transition-all duration-200 sm:px-6 sm:text-base ${
+                  className={`relative rounded-lg border px-5 py-3 tabular-nums text-sm font-medium transition-all duration-200 sm:px-6 sm:text-base ${
                     selectedKarat === i
-                      ? "border-gold-500 bg-gold-500/10 text-gold-400 shadow-[0_0_20px_rgba(201,168,76,0.15)]"
+                      ? "border-gold-500 bg-gold-500/10 text-gold-400"
                       : "border-cream-15 bg-bg-card text-cream-60 hover:border-cream-25 hover:text-cream"
                   }`}
                 >
                   {k.label}
-                  <span className="mt-0.5 block text-[10px] text-cream-35">
+                  <span className="mt-0.5 block text-xs text-cream-35">
                     {(k.purity * 100).toFixed(1)}%
                   </span>
                 </button>
@@ -207,13 +207,13 @@ function CalculatorInner() {
 
           {/* ── Weight Input ── */}
           <div className="mb-8">
-            <label className="mb-3 block font-body text-sm font-medium uppercase tracking-widest text-cream-45">
+            <label className="mb-3 block font-body text-sm font-semibold text-ink">
               Weight
             </label>
             <div className="flex items-center gap-3">
               <button
                 onClick={() => adjustWeight(-1)}
-                className="flex h-12 w-12 items-center justify-center rounded-lg border border-cream-15 bg-bg-card text-xl text-cream-60 transition-colors hover:border-cream-25 hover:text-cream active:bg-cream-08"
+                className="flex h-12 w-12 items-center justify-center rounded-lg border border-cream-15 bg-bg-card text-xl text-cream-60 transition-colors hover:border-cream-25 hover:text-cream active:bg-brand-50"
               >
                 &minus;
               </button>
@@ -227,21 +227,21 @@ function CalculatorInner() {
                     const v = parseFloat(e.target.value);
                     if (!isNaN(v) && v > 0) setWeightGrams(v);
                   }}
-                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 pr-16 font-mono text-2xl text-cream outline-none transition-colors focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 pr-16 tabular-nums text-2xl text-cream outline-none transition-colors focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                 />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 font-mono text-sm text-cream-45">
+                <span className="absolute right-4 top-1/2 -translate-y-1/2 tabular-nums text-sm text-cream-45">
                   grams
                 </span>
               </div>
               <button
                 onClick={() => adjustWeight(1)}
-                className="flex h-12 w-12 items-center justify-center rounded-lg border border-cream-15 bg-bg-card text-xl text-cream-60 transition-colors hover:border-cream-25 hover:text-cream active:bg-cream-08"
+                className="flex h-12 w-12 items-center justify-center rounded-lg border border-cream-15 bg-bg-card text-xl text-cream-60 transition-colors hover:border-cream-25 hover:text-cream active:bg-brand-50"
               >
                 +
               </button>
             </div>
             {/* conversion readout */}
-            <div className="mt-2 flex gap-4 font-mono text-xs text-cream-35">
+            <div className="mt-2 flex gap-4 tabular-nums text-xs text-cream-35">
               <span>{fmt(calc.weightOz, 3)} oz</span>
               <span>{fmt(calc.weightDwt, 2)} dwt</span>
             </div>
@@ -251,20 +251,20 @@ function CalculatorInner() {
           <div className="mb-8 flex flex-col gap-3 rounded-xl border border-cream-08 bg-bg/60 p-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-6">
               <div>
-                <span className="block font-body text-[11px] uppercase tracking-widest text-cream-35">
+                <span className="label-caps block">
                   Gold Spot
                 </span>
-                <span className="font-mono text-lg text-cream sm:text-xl">
+                <span className="tabular-nums text-lg text-cream sm:text-xl">
                   {fmtUSD(spotPricePerOz)}
                   <span className="text-xs text-cream-35"> /oz</span>
                 </span>
               </div>
-              <div className="h-8 w-px bg-cream-08" />
+              <div className="h-8 w-px bg-brand-50" />
               <div>
-                <span className="block font-body text-[11px] uppercase tracking-widest text-cream-35">
+                <span className="label-caps block">
                   Bitcoin
                 </span>
-                <span className="font-mono text-lg text-cream sm:text-xl">
+                <span className="tabular-nums text-lg text-cream sm:text-xl">
                   {fmtUSD(btcPrice)}
                 </span>
               </div>
@@ -280,9 +280,7 @@ function CalculatorInner() {
           </div>
 
           {/* ── Results Panel ── */}
-          <div className="relative overflow-hidden rounded-xl border border-gold-500/40 bg-gradient-to-b from-gold-500/[0.04] to-transparent p-6 shadow-[0_0_40px_rgba(201,168,76,0.06)] sm:p-8">
-            {/* corner glow decoration */}
-            <div className="pointer-events-none absolute -right-20 -top-20 h-60 w-60 rounded-full bg-gold-500/[0.07] blur-3xl" />
+          <div className="relative overflow-hidden rounded-xl border border-line-2 bg-tint p-6 sm:p-8">
 
             <h3 className="mb-6 font-display text-xl text-cream-60 sm:text-2xl">
               Your Gold&rsquo;s Value
@@ -291,10 +289,10 @@ function CalculatorInner() {
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
               {/* Melt Value */}
               <div className="rounded-lg border border-cream-08 bg-bg/50 p-4">
-                <span className="block text-[11px] font-medium uppercase tracking-widest text-cream-35">
+                <span className="label-caps block">
                   Melt Value
                 </span>
-                <span className="mt-1 block font-mono text-2xl text-cream sm:text-3xl">
+                <span className="mt-1 block tabular-nums text-2xl text-cream sm:text-3xl">
                   {fmtUSD(calc.meltValue)}
                 </span>
                 <span className="mt-1 block text-xs text-cream-35">
@@ -304,11 +302,11 @@ function CalculatorInner() {
               </div>
 
               {/* Offramp Pays */}
-              <div className="rounded-lg border border-gold-500/30 bg-gold-500/[0.06] p-4 shadow-[0_0_24px_rgba(201,168,76,0.08)]">
-                <span className="block text-[11px] font-medium uppercase tracking-widest text-gold-500">
+              <div className="rounded-lg border border-gold-500/30 bg-gold-500/[0.06] p-4">
+                <span className="eyebrow block">
                   Offramp Pays
                 </span>
-                <span className="mt-1 block font-mono text-3xl font-medium text-gold-400 sm:text-4xl">
+                <span className="mt-1 block tabular-nums text-3xl font-medium text-gold-400 sm:text-4xl">
                   {fmtUSD(calc.offrampPays)}
                 </span>
                 <span className="mt-1 block text-xs text-gold-600">
@@ -318,24 +316,24 @@ function CalculatorInner() {
 
               {/* In Bitcoin */}
               <div className="rounded-lg border border-cream-08 bg-bg/50 p-4">
-                <span className="block text-[11px] font-medium uppercase tracking-widest text-cream-35">
+                <span className="label-caps block">
                   In Bitcoin
                 </span>
-                <span className="mt-1 block font-mono text-2xl text-cream sm:text-3xl">
+                <span className="mt-1 block tabular-nums text-2xl text-cream sm:text-3xl">
                   {fmtBTC(calc.offrampBTC)}
                   <span className="ml-1 text-sm text-cream-35">BTC</span>
                 </span>
-                <span className="mt-1 block font-mono text-xs text-cream-35">
+                <span className="mt-1 block tabular-nums text-xs text-cream-35">
                   {fmtSats(calc.offrampBTC)} sats
                 </span>
               </div>
 
               {/* Pawn Shop Pays */}
               <div className="rounded-lg border border-cream-08 bg-bg/50 p-4">
-                <span className="block text-[11px] font-medium uppercase tracking-widest text-cream-35">
+                <span className="label-caps block">
                   Pawn Shop Pays
                 </span>
-                <span className="mt-1 block font-mono text-2xl text-red-400/80 sm:text-3xl">
+                <span className="mt-1 block tabular-nums text-2xl text-red-400/80 sm:text-3xl">
                   {fmtUSD(calc.pawnPays)}
                 </span>
                 <span className="mt-1 block text-xs text-cream-35">
@@ -345,10 +343,10 @@ function CalculatorInner() {
 
               {/* You Save */}
               <div className="rounded-lg border border-green-500/20 bg-green-500/[0.04] p-4 sm:col-span-2 lg:col-span-2">
-                <span className="block text-[11px] font-medium uppercase tracking-widest text-green-400">
+                <span className="label-caps block text-green-400">
                   You Save with Offramp
                 </span>
-                <span className="mt-1 block font-mono text-3xl font-medium text-green-400 sm:text-4xl">
+                <span className="mt-1 block tabular-nums text-3xl font-medium text-green-400 sm:text-4xl">
                   +{fmtUSD(calc.savings)}
                 </span>
                 <span className="mt-1 block text-xs text-green-400/60">
@@ -360,11 +358,11 @@ function CalculatorInner() {
             {/* ── Share this result ── */}
             <div className="relative mt-6 flex flex-col items-center gap-3 border-t border-cream-08 pt-6 sm:flex-row sm:justify-between">
               <p className="font-body text-xs text-cream-45">
-                Share this estimate &mdash; the link saves your karat and weight.
+                Share this estimate, the link saves your karat and weight.
               </p>
               <button
                 onClick={copyShareLink}
-                className="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/[0.06] px-5 py-2.5 font-body text-sm font-medium text-gold-400 transition-all hover:border-gold-500 hover:bg-gold-500/10"
+                className="btn btn-secondary"
               >
                 {copied ? (
                   <>
@@ -408,16 +406,16 @@ function CalculatorInner() {
           <table className="w-full min-w-[560px] text-left">
             <thead>
               <tr className="border-b border-cream-08 bg-bg-card">
-                <th className="px-5 py-4 font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-5 py-4">
                   Buyer
                 </th>
-                <th className="px-5 py-4 font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-5 py-4">
                   Typical Payout
                 </th>
-                <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-5 py-4 text-right">
                   Your Gold Value
                 </th>
-                <th className="px-5 py-4 text-right font-body text-xs font-semibold uppercase tracking-widest text-cream-45">
+                <th className="label-caps px-5 py-4 text-right">
                   Difference
                 </th>
               </tr>
@@ -447,7 +445,7 @@ function CalculatorInner() {
                       </span>
                     </td>
                     <td className="px-5 py-4">
-                      <span className="font-mono text-sm text-cream-60">
+                      <span className="tabular-nums text-sm text-cream-60">
                         {(b.low * 100).toFixed(0)}
                         {b.low !== b.high
                           ? `\u2013${(b.high * 100).toFixed(0)}`
@@ -458,18 +456,18 @@ function CalculatorInner() {
                     </td>
                     <td className="px-5 py-4 text-right">
                       <span
-                        className={`font-mono text-base font-medium ${b.accent}`}
+                        className={`tabular-nums text-base font-medium ${b.accent}`}
                       >
                         {fmtUSD(midPayout)}
                       </span>
                     </td>
                     <td className="px-5 py-4 text-right">
                       {isOfframp ? (
-                        <span className="font-mono text-sm font-medium text-gold-400">
+                        <span className="tabular-nums text-sm font-medium text-gold-400">
                           &mdash;
                         </span>
                       ) : (
-                        <span className="font-mono text-sm font-medium text-red-400">
+                        <span className="tabular-nums text-sm font-medium text-red-400">
                           {fmtUSD(diff)}
                         </span>
                       )}
@@ -492,7 +490,7 @@ function CalculatorInner() {
         </p>
         <Link
           href="/get-started"
-          className="mt-8 inline-flex items-center gap-2 rounded-full bg-gold-gradient px-10 py-4 font-body text-base font-semibold text-bg transition-all duration-300 hover:shadow-[0_0_32px_rgba(201,168,76,0.35)] hover:brightness-110 active:scale-[0.98]"
+          className="btn btn-primary mt-8"
         >
           Get Your Free Kit
           <svg
@@ -525,7 +523,7 @@ function CalculatorInner() {
               <div key={i} className="group">
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-cream-08/40"
+                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-brand-50/40"
                 >
                   <span className="font-body text-base font-medium text-cream">
                     {faq.q}

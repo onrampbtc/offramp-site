@@ -5,16 +5,8 @@ export default function TermsPage() {
     <>
       {/* ── Hero ── */}
       <section className="relative min-h-[50vh] flex flex-col items-center justify-center px-6 text-center">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,76,0.10) 0%, transparent 70%)",
-          }}
-        />
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Legal
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-[1.1]">

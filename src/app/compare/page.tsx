@@ -22,7 +22,7 @@ const FEATURES = [
   { feature: "assay Testing", offramp: "Yes, on video", jeweler: "Rarely", pawn: "No" },
   { feature: "Free Shipping", offramp: "Yes, insured", jeweler: "No (in person)", pawn: "No (in person)" },
   { feature: "Bitcoin Payment", offramp: "Yes", jeweler: "No", pawn: "No" },
-  { feature: "No Obligation", offramp: "Yes — free returns", jeweler: "Varies", pawn: "Yes" },
+  { feature: "No Obligation", offramp: "Yes, free returns", jeweler: "Varies", pawn: "Yes" },
   { feature: "Payment Speed", offramp: "24-48 hours", jeweler: "Same day", pawn: "Same day" },
   { feature: "Transparent Pricing", offramp: "Live spot price", jeweler: "Subjective", pawn: "Subjective" },
 ];
@@ -31,7 +31,7 @@ const FAQ_ITEMS = [
   {
     question: "Why does Offramp pay more than pawn shops?",
     answer:
-      "Pawn shops have high overhead costs — rent, staff, inventory — and buy gold as a side business. Offramp is a dedicated online gold buyer with lower overhead, so we pass those savings to you by paying 80% or more of melt value.",
+      "Pawn shops have high overhead costs, rent, staff, inventory, and buy gold as a side business. Offramp is a dedicated online gold buyer with lower overhead, so we pass those savings to you by paying 80% or more of melt value.",
   },
   {
     question: "How does Offramp compare to local jewelers?",
@@ -75,26 +75,18 @@ export default function ComparePage() {
     <>
       {/* ── Hero ── */}
       <section className="relative min-h-[75vh] flex flex-col items-center justify-center px-6 text-center">
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 70% 50% at 50% 0%, rgba(201,168,76,0.10) 0%, transparent 70%)",
-          }}
-        />
         <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Gold Buyer Comparison
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.1]">
             See How Much
             <br />
-            <span className="text-gold-shimmer">More You Earn</span>
+            <span className="text-gold-500">More You Earn</span>
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
             Compare what Offramp pays versus pawn shops, jewelers, and
-            cash-for-gold stores &mdash; using live gold prices.
+            cash-for-gold stores, using live gold prices.
           </p>
         </div>
       </section>
@@ -103,7 +95,7 @@ export default function ComparePage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Live Price Comparison
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -115,7 +107,7 @@ export default function ComparePage() {
           <div className="rounded-2xl border border-cream-08 bg-bg-card p-6 sm:p-8 mb-8">
             <div className="grid gap-6 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-body uppercase tracking-widest text-cream-45 mb-2">
+                <label className="block mb-2 font-body text-sm font-semibold text-ink">
                   Weight (grams)
                 </label>
                 <input
@@ -124,17 +116,17 @@ export default function ComparePage() {
                   step={0.1}
                   value={grams}
                   onChange={(e) => setGrams(Math.max(0.1, +e.target.value))}
-                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 font-mono text-lg text-cream focus:border-gold-500 focus:outline-none transition-colors"
+                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 tabular-nums text-lg text-cream focus:border-gold-500 focus:outline-none transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-body uppercase tracking-widest text-cream-45 mb-2">
+                <label className="block mb-2 font-body text-sm font-semibold text-ink">
                   Karat
                 </label>
                 <select
                   value={karat}
                   onChange={(e) => setKarat(+e.target.value)}
-                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 font-mono text-lg text-cream focus:border-gold-500 focus:outline-none transition-colors"
+                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 tabular-nums text-lg text-cream focus:border-gold-500 focus:outline-none transition-colors"
                 >
                   {Object.keys(purityMap).map((k) => (
                     <option key={k} value={k}>
@@ -164,7 +156,7 @@ export default function ComparePage() {
                   key={buyer.name}
                   className={`rounded-2xl border p-6 sm:p-8 ${
                     buyer.highlight
-                      ? "border-gold-500/20 bg-bg-card shadow-[0_0_30px_rgba(201,168,76,0.04)]"
+                      ? "border-gold-500/20 bg-bg-card"
                       : "border-cream-08 bg-bg-card"
                   }`}
                 >
@@ -178,13 +170,13 @@ export default function ComparePage() {
                         {buyer.name}
                       </span>
                       {buyer.highlight && (
-                        <span className="rounded-full bg-gold-500/10 px-3 py-1 text-xs font-body font-semibold text-gold-500 uppercase tracking-wider">
+                        <span className="eyebrow rounded-full bg-gold-500/10 px-3 py-1">
                           Best
                         </span>
                       )}
                     </div>
                     <span
-                      className={`font-mono text-2xl font-bold ${
+                      className={`tabular-nums text-2xl font-bold ${
                         buyer.highlight ? "text-gold-500" : "text-cream"
                       }`}
                     >
@@ -195,7 +187,7 @@ export default function ComparePage() {
                     <div
                       className={`h-full rounded-full transition-all duration-500 ${
                         buyer.highlight
-                          ? "bg-gradient-to-r from-gold-500 to-gold-400"
+                          ? "bg-gold-500"
                           : "bg-cream/20"
                       }`}
                       style={{ width: `${Math.min(barWidth, 100)}%` }}
@@ -215,7 +207,7 @@ export default function ComparePage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Side by Side
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -226,16 +218,16 @@ export default function ComparePage() {
             <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-cream-08 bg-bg-card">
-                  <th className="px-6 py-4 font-body text-sm font-semibold text-cream-45 uppercase tracking-wider">
+                  <th className="label-caps px-6 py-4">
                     Feature
                   </th>
-                  <th className="px-6 py-4 font-body text-sm font-semibold text-gold-500 uppercase tracking-wider">
+                  <th className="label-caps px-6 py-4">
                     Offramp
                   </th>
-                  <th className="px-6 py-4 font-body text-sm font-semibold text-cream-45 uppercase tracking-wider">
+                  <th className="label-caps px-6 py-4">
                     Jeweler
                   </th>
-                  <th className="px-6 py-4 font-body text-sm font-semibold text-cream-45 uppercase tracking-wider">
+                  <th className="label-caps px-6 py-4">
                     Pawn Shop
                   </th>
                 </tr>
@@ -272,7 +264,7 @@ export default function ComparePage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-16">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Questions
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -295,7 +287,7 @@ export default function ComparePage() {
           </p>
           <Link
             href="/get-kit"
-            className="inline-flex items-center gap-2 rounded-full bg-gold-gradient px-8 py-4 font-body text-sm font-semibold uppercase tracking-widest text-bg transition-transform hover:scale-105"
+            className="btn btn-primary"
           >
             Get Your Free Kit
             <svg
@@ -352,7 +344,7 @@ function FAQAccordion() {
             key={i}
             className={`rounded-xl border transition-all duration-300 ${
               isOpen
-                ? "border-gold-500/20 bg-bg-card shadow-[0_0_30px_rgba(201,168,76,0.04)]"
+                ? "border-gold-500/20 bg-bg-card"
                 : "border-cream-08 bg-bg-card hover:border-cream-15"
             }`}
           >

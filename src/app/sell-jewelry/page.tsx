@@ -96,23 +96,15 @@ export default function SellJewelryPage() {
       {/* ============================================================ */}
       <section className="relative py-32 sm:py-40 px-6 text-center">
         {/* Radial gold glow */}
-        <div
-          className="pointer-events-none absolute inset-0"
-          aria-hidden="true"
-          style={{
-            background:
-              "radial-gradient(ellipse 60% 40% at 50% 0%, rgba(201,168,76,0.08) 0%, transparent 70%)",
-          }}
-        />
 
         <div className="relative z-10 max-w-4xl mx-auto">
-          <p className="text-xs font-body uppercase tracking-[0.3em] text-gold-500 mb-6">
+          <p className="eyebrow mb-6">
             Gold Jewelry
           </p>
           <h1 className="font-display text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-semibold tracking-tight leading-[1.08]">
             Sell Gold Jewelry
             <br />
-            <span className="text-gold-shimmer">for Cash</span>
+            <span className="text-gold-500">for Cash</span>
           </h1>
           <p className="mt-8 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
             Offramp buys gold jewelry in any condition, including broken,
@@ -124,14 +116,14 @@ export default function SellJewelryPage() {
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/get-kit"
-              className="group relative inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group relative"
             >
               Get Your Free Kit
               <ArrowIcon className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </Link>
             <Link
               href="/calculators/14k"
-              className="inline-flex items-center justify-center px-8 py-4 text-base font-body font-semibold text-gold-500 rounded-full border border-gold-500/40 transition-all duration-300 hover:border-gold-500 hover:bg-gold-500/5"
+              className="btn btn-secondary"
             >
               Estimate Value
             </Link>
@@ -164,7 +156,7 @@ export default function SellJewelryPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-20">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Accepted Items
             </p>
             <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -180,7 +172,7 @@ export default function SellJewelryPage() {
             {JEWELRY_TYPES.map((item) => (
               <div
                 key={item.name}
-                className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20 hover:shadow-[0_0_40px_rgba(201,168,76,0.06)]"
+                className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-cream-08 transition-all duration-500 hover:border-gold-500/20"
               >
                 <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gold-500/10 text-gold-500 transition-colors group-hover:bg-gold-500/20">
                   {item.icon}
@@ -195,13 +187,13 @@ export default function SellJewelryPage() {
             ))}
 
             {/* Catch-all card */}
-            <div className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-gold-500/20 glow-gold transition-all duration-500 hover:shadow-[0_0_60px_rgba(201,168,76,0.1)] sm:col-span-2 lg:col-span-1">
+            <div className="group bg-bg-card rounded-2xl p-8 sm:p-10 border border-gold-500/20 transition-all duration-500 sm:col-span-2 lg:col-span-1">
               <div className="mb-6 inline-flex h-14 w-14 items-center justify-center rounded-xl bg-gold-500/15 text-gold-400">
                 <svg className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                 </svg>
               </div>
-              <h3 className="font-display text-2xl sm:text-3xl font-semibold mb-3 text-gold-shimmer">
+              <h3 className="font-display text-2xl sm:text-3xl font-semibold mb-3 text-gold-500">
                 And More
               </h3>
               <p className="text-cream-60 font-body leading-relaxed text-sm">
@@ -222,7 +214,7 @@ export default function SellJewelryPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
             {/* Left - text */}
             <div>
-              <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+              <p className="eyebrow mb-4">
                 Transparent Pricing
               </p>
               <h2 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight mb-8">
@@ -236,7 +228,7 @@ export default function SellJewelryPage() {
                   technology used by refineries and the U.S. Mint.
                 </p>
                 <p>
-                  We calculate your payout based on melt value &mdash; the pure
+                  We calculate your payout based on melt value, the pure
                   gold weight multiplied by the current spot price. Because we
                   pay based on actual gold content rather than subjective resale
                   value, you get a higher and fairer payout.
@@ -259,7 +251,7 @@ export default function SellJewelryPage() {
             </div>
 
             {/* Right - karat table */}
-            <div className="border-gold-gradient rounded-2xl p-8 sm:p-10">
+            <div className="border border-line bg-paper rounded-2xl p-8 sm:p-10">
               <h3 className="font-display text-2xl font-semibold mb-6 text-cream">
                 All Karats Accepted
               </h3>
@@ -270,7 +262,7 @@ export default function SellJewelryPage() {
                     className="flex items-center justify-between py-3 border-b border-cream-08 last:border-0"
                   >
                     <div className="flex items-center gap-4">
-                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gold-500/10 font-mono text-sm text-gold-400 font-medium">
+                      <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gold-500/10 tabular-nums text-sm text-gold-400 font-medium">
                         {k.label}
                       </span>
                       <div>
@@ -279,7 +271,7 @@ export default function SellJewelryPage() {
                         </p>
                       </div>
                     </div>
-                    <span className="font-mono text-sm text-cream-45">
+                    <span className="tabular-nums text-sm text-cream-45">
                       {k.purity} pure
                     </span>
                   </div>
@@ -295,7 +287,7 @@ export default function SellJewelryPage() {
       {/* ============================================================ */}
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-4xl mx-auto text-center">
-          <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+          <p className="eyebrow mb-4">
             Any Condition
           </p>
           <h2 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
@@ -304,7 +296,7 @@ export default function SellJewelryPage() {
           <p className="mt-6 max-w-2xl mx-auto text-lg text-cream-60 font-body leading-relaxed">
             Because we pay based on gold content, not aesthetic value, the
             condition of your jewelry is irrelevant. Broken, bent, tangled,
-            tarnished, missing stones &mdash; it all pays the same per gram of
+            tarnished, missing stones, it all pays the same per gram of
             pure gold.
           </p>
 
@@ -325,7 +317,7 @@ export default function SellJewelryPage() {
                 <p className="font-body text-sm font-medium text-cream">
                   {item.label}
                 </p>
-                <p className="mt-1 font-mono text-xs text-gold-400">
+                <p className="mt-1 tabular-nums text-xs text-gold-400">
                   {item.sub}
                 </p>
               </div>
@@ -340,7 +332,7 @@ export default function SellJewelryPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-12">
-            <p className="text-xs font-body uppercase tracking-[0.25em] text-gold-500 mb-4">
+            <p className="eyebrow mb-4">
               Quick Estimate
             </p>
             <h2 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight">
@@ -352,7 +344,7 @@ export default function SellJewelryPage() {
             </p>
           </div>
 
-          <div className="border-gold-gradient rounded-2xl p-8 sm:p-10">
+          <div className="border border-line bg-paper rounded-2xl p-8 sm:p-10">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
               {[
                 {
@@ -375,16 +367,16 @@ export default function SellJewelryPage() {
                   key={item.karat}
                   className="bg-bg/50 rounded-xl p-6 border border-cream-08 text-center"
                 >
-                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gold-500/10 font-mono text-sm text-gold-400 font-medium mb-4">
+                  <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-gold-500/10 tabular-nums text-sm text-gold-400 font-medium mb-4">
                     {item.karat}
                   </span>
                   <p className="text-xs text-cream-45 font-body mb-2">
                     {item.example}
                   </p>
-                  <p className="font-mono text-2xl sm:text-3xl font-medium text-cream">
+                  <p className="tabular-nums text-2xl sm:text-3xl font-medium text-cream">
                     {item.value}
                   </p>
-                  <p className="mt-1 text-xs text-cream-35 font-mono">
+                  <p className="mt-1 text-xs text-cream-35 tabular-nums">
                     est. payout
                   </p>
                 </div>
@@ -410,14 +402,6 @@ export default function SellJewelryPage() {
       <section className="py-28 sm:py-36 px-6 border-t border-cream-08">
         <div className="relative max-w-3xl mx-auto text-center">
           {/* Glow */}
-          <div
-            className="pointer-events-none absolute left-1/2 -translate-x-1/2 w-[600px] h-[400px]"
-            aria-hidden="true"
-            style={{
-              background:
-                "radial-gradient(ellipse at center, rgba(201,168,76,0.06) 0%, transparent 70%)",
-            }}
-          />
 
           <h2 className="relative font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight">
             Ready to sell your jewelry?
@@ -429,7 +413,7 @@ export default function SellJewelryPage() {
           <div className="relative mt-10">
             <Link
               href="/get-kit"
-              className="group inline-flex items-center justify-center px-10 py-5 text-lg font-body font-semibold text-bg rounded-full bg-gradient-to-r from-gold-500 via-gold-400 to-gold-600 shadow-lg shadow-gold-500/20 transition-all duration-300 hover:shadow-gold-500/40 hover:scale-[1.03]"
+              className="btn btn-primary group"
             >
               Get Your Free Kit
               <ArrowIcon className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
