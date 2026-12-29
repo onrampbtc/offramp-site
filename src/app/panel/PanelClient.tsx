@@ -91,7 +91,7 @@ interface Estimate {
   total: Range;
   meltTotal: Range;
 }
-interface Exchange { q: string; a: string; sources: { title: string; url: string }[] }
+interface Exchange { q: string; a: string; sources: { title: string; url: string }[]; status?: "answered" | "refused" | "resting" }
 
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const usd2 = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -535,7 +535,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       const mine = epoch.current;
       setBusy(true);
       setErr(null);
-      const r = await post<{ answer?: string; sources?: Exchange["sources"]; sessionId?: string; error?: string }>(
+      const r = await post<{ answer?: string; status?: Exchange["status"]; sources?: Exchange["sources"]; sessionId?: string; error?: string }>(
         "/api/ask/chat",
         { question: t, brand, sessionId: session.current ?? undefined }
       );
@@ -543,8 +543,10 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       setBusy(false);
       if (r.data?.sessionId) session.current = r.data.sessionId;
       if (!r.ok || !r.data?.answer) return setErr(r.data?.error ?? "The answer service isn't responding. Try again, or ask a person.");
-      setChat((c) => [...c, { q: t, a: r.data!.answer!, sources: r.data!.sources ?? [] }]);
-      track("panel_question", { site: brand, answered: !isRefusal(r.data!.answer!), sources: (r.data!.sources ?? []).length });
+      // The server says what kind of reply this is; the wording check covers an older server.
+      const status = r.data.status ?? (isRefusal(r.data.answer) ? "refused" : "answered");
+      setChat((c) => [...c, { q: t, a: r.data!.answer!, sources: r.data!.sources ?? [], status }]);
+      track("panel_question", { site: brand, answered: status === "answered", status, sources: (r.data.sources ?? []).length });
       setQ("");
     },
     [brand, busy]
@@ -996,7 +998,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
               </>
             )}
             {chat.map((x, i) => {
-              const refused = isRefusal(x.a);
+              const refused = x.status ? x.status !== "answered" : isRefusal(x.a);
               const last = i === chat.length - 1;
               return (
                 <div key={i}>
