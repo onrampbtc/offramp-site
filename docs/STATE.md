@@ -3,7 +3,21 @@
 > Read first every session. Update before every shipping commit. Statuses: ▢ todo · ◐ in progress · ● done · ⊘ blocked.
 > Last updated: 2026-12-29
 
-## 2026-12-29 (branch `feat/ledger-home`, NOT merged, NOT deployed): the Gold Ledger home
+## 2026-12-29 (morning): what is live after the overnight build
+
+Live on main (`17bd4db`):
+- **Panel rounds 5 to 7.** Second re-tests by GPT and Gemini found real bugs (estimate wiped on reload, "Add the weight" duplicating a piece, offer check using only the last piece). Fixed. Then a design pass: larger small text, centered card when opened as a page, "Start over" asks once. Record: `reports/2026-12-29-overnight/panel-review/DECISIONS.md` in Brain.
+- **Launcher v3** (`public/embed/ask.js`): phone sheet locks the page and sizes above the keyboard (not tested on a real phone), steps change without reloading the frame, opens and nudges go to PostHog, the button waits for the first scroll on phones.
+- **Security review merged**: cross-site form posts refused, model spend cap ($3 a day default, `ASK_DAILY_BUDGET_CENTS`), alert caps, frame rules on every page. Report: `reports/2026-12-29-overnight/SECURITY-AND-ENGINEERING-REVIEW.md`. Next.js is 16.5.3.
+- **Gold Ledger home is live** (was the branch below). An independent GPT review said "do not merge"; twelve findings were fixed first. Value-update emails and the Google and email-code sign-in stay off until the owner's steps in `docs/LOGIN-SETUP.md`. The daily step runs inside `/api/cron/daily`.
+- **Answer engine re-indexed**: `node scripts/load-pages.mjs` reads the published pages of all three sites (427 passages; it was 9). Run it after publishing articles. It leaves out prices and any paragraph promising a kit, insurance, a price lock or payout timing.
+- **Home page**: phone comparison table, sample ledger arithmetic, hero lines.
+
+Not run (owner): migrations `0005`, `0006`, `0007`. The repo is public on GitHub.
+
+In flight: `feat/house-design` (move the site to the house design system, Night Slate palette, as both design reviewers recommended).
+
+## 2026-12-29 (merged that morning; kept for the detail): the Gold Ledger home
 
 Built for review. Nothing below is live until the branch is merged.
 
