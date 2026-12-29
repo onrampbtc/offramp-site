@@ -157,10 +157,14 @@ function pricingRows() {
 
 // ── run ───────────────────────────────────────────────────────────────────
 
+// The site's own pages are loaded by scripts/load-pages.mjs, which reads the
+// published pages instead of page.tsx files (this file's siteRows() found
+// only 9 passages). Running both would overwrite the better set, so "site"
+// and "methodology" are no longer loaded from here.
+void siteRows;
+void methodologyRows;
 const bySource = {
   glossary: glossaryRows(),
-  site: siteRows(),
-  methodology: methodologyRows(),
   pricing: pricingRows(),
 };
 
