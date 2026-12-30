@@ -1,32 +1,34 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { MOON } from "@/components/Logo";
 
 /**
  * Shared Open Graph card for offrampgold.com, in the Estate look:
- * limestone ground, charcoal serif, oxblood mark, bronze label.
+ * the front page's black, white serif, the engraved moon and label in gilt.
  * Used by the route-level opengraph-image files and /api/og.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const GROUND = "#EAE3D5";
-const INK = "#1D1B18";
-const INK_DIM = "#5A554C";
-const BRONZE = "#775830";
-const OXBLOOD = "#5A1F24";
-const RULE = "#C4B79F";
+const GROUND = "#0C0B0A";
+const INK = "#FFFFFF";
+const INK_DIM = "#C9C4BA";
+const GILT = "#E3C188";
+const RULE = "#4A4640";
 
 async function loadFonts() {
   const dir = path.join(process.cwd(), "src/assets/fonts");
-  const [regular, semibold] = await Promise.all([
+  const [regular, semibold, aileron] = await Promise.all([
     readFile(path.join(dir, "SourceSerif4-Regular.ttf")),
     readFile(path.join(dir, "SourceSerif4-SemiBold.ttf")),
+    readFile(path.join(dir, "Aileron-Bold.otf")),
   ]);
   return [
     { name: "Source Serif 4", data: regular, weight: 400 as const, style: "normal" as const },
     { name: "Source Serif 4", data: semibold, weight: 600 as const, style: "normal" as const },
+    { name: "Aileron", data: aileron, weight: 700 as const, style: "normal" as const },
   ];
 }
 
@@ -56,23 +58,10 @@ export async function renderOgCard({
       >
         {/* Wordmark row */}
         <div style={{ display: "flex", alignItems: "center", gap: 28 }}>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: 58,
-              height: 58,
-              borderRadius: 29,
-              border: `2px solid ${OXBLOOD}`,
-              color: INK,
-              fontSize: 32,
-              fontWeight: 600,
-            }}
-          >
-            O
-          </div>
-          <div style={{ display: "flex", color: INK, fontSize: 40, fontWeight: 600, letterSpacing: "0.01em" }}>
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <path fill={GILT} d={MOON} />
+          </svg>
+          <div style={{ display: "flex", color: INK, fontFamily: "Aileron", fontSize: 50, fontWeight: 700, letterSpacing: "-0.03em", marginLeft: -8 }}>
             Offramp
           </div>
           <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: RULE }} />
@@ -84,7 +73,7 @@ export async function renderOgCard({
             <div
               style={{
                 display: "flex",
-                color: BRONZE,
+                color: GILT,
                 fontSize: 24,
                 fontWeight: 400,
                 letterSpacing: "0.12em",
@@ -109,7 +98,7 @@ export async function renderOgCard({
 
         {/* Footer row */}
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <div style={{ display: "flex", width: 44, height: 1, backgroundColor: OXBLOOD }} />
+          <div style={{ display: "flex", width: 44, height: 1, backgroundColor: GILT }} />
           <div
             style={{
               display: "flex",

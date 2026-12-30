@@ -7,6 +7,10 @@
 
 The owner picked the Estate look on Dec 29 and approved the build and the ship on all three sites. This replaces the house design system described further down.
 
+- **Live on all three sites** since Dec 30. The front page opens on a full-width black screen (`bg-night`), which is what the owner picked. Don't put the light boxed photo back.
+- **Logo:** the engraved moon (owner's pick, Dec 30, from ten options). `Moon`, `MOON` and `MOON_SMALL` in `src/components/Logo.tsx`; the icon, Apple icon, favicon and share card all use the same paths. Under 20px use the five-line version. Master files: Brain, `reports/2026-12-30-logo/final`. No trademark search has been done.
+- **Ask AI about Offramp itself:** written answers in `src/lib/ask/house.ts`, checked by `scripts/check-house.mjs`. Change them when the business changes.
+- **Answer index:** run `node scripts/load-pages.mjs` after publishing (433 passages, Dec 30). It goes one page at a time on purpose: a burst makes Vercel challenge the address.
 - **Look:** Estate tokens in `src/app/globals.css` (chalk, espresso, oxblood, Newsreader serif, Inter). `goldbuyer.io` and `goldvsbitcoin.org` have their own related looks in the `gold-domains` repo. Don't merge the three.
 - **Panel ("Talk with a live person"):** contact choices on one side; Estimate, Check an offer and Ask AI on the other. `src/lib/ask/intent.ts` reads "14K, 22 g" or an offer in code; only general questions go to the model. Checks: `node --experimental-strip-types scripts/check-intent.mjs`. Launcher is `public/embed/ask.js` v4.
 - **One gold price:** every figure comes from the daily stored price through `src/lib/price-seed.ts`, with its date. Don't add a second source.

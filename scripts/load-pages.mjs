@@ -115,8 +115,10 @@ for (const site of SITES) {
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((m) => m[1].trim().replace(site.origin, "").replace(/\/$/, ""))
     .filter((p) => site.keep.test(p) && !(site.skip && site.skip.test(p)));
-  const pages = await pool([...new Set(paths)], 4, async (path) => {
+  // One at a time with a pause: a burst makes Vercel challenge this address (Dec 30 2026).
+  const pages = await pool([...new Set(paths)], 1, async (path) => {
     try {
+      await new Promise((r) => setTimeout(r, 350));
       const html = await get(site.origin + path);
       const lines = mainText(html);
       return { path, title: titleOf(html), lines };
