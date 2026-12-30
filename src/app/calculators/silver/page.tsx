@@ -56,12 +56,12 @@ export default async function SilverCalculatorPage() {
             Silver value by purity and weight
           </h2>
           <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-raise">
-            <table className="w-full min-w-[560px] text-left">
+            <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-line">
-                  <th className="label-caps px-5 py-4">Weight</th>
+                  <th className="label-caps max-sm:!text-[10px] max-sm:!tracking-normal px-2 sm:px-5 py-4">Weight</th>
                   {SILVER_PURITIES.filter((p) => ["sterling", "coin", "fine"].includes(p.slug)).map((p) => (
-                    <th key={p.slug} className="label-caps px-5 py-4 text-right">
+                    <th key={p.slug} className="label-caps max-sm:!text-[10px] max-sm:!tracking-normal px-2 sm:px-5 py-4 text-right">
                       {p.label}
                     </th>
                   ))}
@@ -70,9 +70,9 @@ export default async function SilverCalculatorPage() {
               <tbody className="divide-y divide-line">
                 {WEIGHTS.map((g) => (
                   <tr key={g}>
-                    <td className="px-5 py-3 font-body text-sm text-ink">{g.toLocaleString("en-US")} g</td>
+                    <td className="max-sm:text-[13px] px-2 sm:px-5 py-3 font-body text-sm text-ink">{g.toLocaleString("en-US")} g</td>
                     {[0.925, 0.9, 0.999].map((p) => (
-                      <td key={p} className="px-5 py-3 text-right tabular-nums text-sm text-ink">
+                      <td key={p} className="max-sm:text-[13px] px-2 sm:px-5 py-3 text-right tabular-nums text-sm text-ink">
                         {usd(perGram * p * g)}
                       </td>
                     ))}

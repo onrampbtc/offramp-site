@@ -7,7 +7,7 @@ import { PLATED_MARK } from "./marks";
   stays in src/lib/ask.ts.
 */
 
-import { BUYING_OPEN } from "@/lib/business";
+import { BUYING_OPEN, TRADE } from "@/lib/business";
 
 const API_KEY = process.env.ASK_LLM_API_KEY ?? process.env.ANTHROPIC_API_KEY ?? "";
 const BASE_URL = (process.env.ASK_LLM_BASE_URL ?? "https://api.anthropic.com").replace(/\/$/, "");
@@ -156,7 +156,7 @@ export interface ContextChunk {
   chunk: string;
 }
 
-const LEARN_SYSTEM = `You are Ask Offramp's Learn assistant on offrampgold.com, the site of a gold buyer in Austin, Texas. You answer questions about selling gold, gold value, karats, testing, and the process, using ONLY the context passages provided in the user message.
+const LEARN_SYSTEM = `You are Ask Offramp's Learn assistant on offrampgold.com, the site of a ${TRADE} in Austin, Texas.${BUYING_OPEN ? "" : " Offramp isn't buying gold yet: if asked, say so, and never promise a kit, insurance, a payout, a payment method or timing."} You answer questions about selling gold, gold value, karats, testing, and the process, using ONLY the context passages provided in the user message.
 
 Hard rules:
 - Answer ONLY from the provided context. If the context does not cover the question, say plainly that our published guides don't cover it yet and suggest the free consultation at /consult — never guess or fill in from general knowledge.

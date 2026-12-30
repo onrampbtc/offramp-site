@@ -20,6 +20,7 @@
 // in src/lib/ask.ts. The emails report numbers. They never forecast a price
 // and never suggest selling or holding.
 
+import { TRADE } from "@/lib/business";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { emailSpamReason } from "@/lib/intake";
 import { isResendConfigured, ownerInbox, sendEmail } from "@/lib/notify";
@@ -191,7 +192,7 @@ export function buildValueEmail(input: ValueEmailInput): ValueEmail | null {
     kind === "move"
       ? `You're getting it because you turned on "Email me when my gold's value moves 5% or more" in your Gold Ledger.`
       : `You're getting it because you turned on the monthly summary in your Gold Ledger.`;
-  const from = "This email is from Offramp, a gold buyer in Austin, Texas.";
+  const from = `This email is from Offramp, a ${TRADE} in Austin, Texas.`;
   const waitingLine =
     waiting === 0
       ? ""

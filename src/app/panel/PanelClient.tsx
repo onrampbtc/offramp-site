@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/Icon";
 import { readIntent, type ChatPiece } from "@/lib/ask/intent";
-import { HOURS, HOURS_SHORT } from "@/lib/business";
+import { HOURS, HOURS_SHORT, TRADE } from "@/lib/business";
 import { REASON_CHOICES } from "@/lib/reasons";
 import { setContext, track } from "@/lib/analytics";
 
@@ -62,9 +62,9 @@ const STEP_LABEL: Record<PanelView, string> = {
   contact: "Send a note", book: "Book a call", save: "Gold Ledger",
 };
 const COPY: Record<Brand, { first: Tab; order: Tab[]; owner: string }> = {
-  offramp: { first: "value", order: ["value", "offer", "ask"], owner: "Offramp, a gold buyer in Austin, Texas" },
-  goldbuyer: { first: "offer", order: ["offer", "value", "ask"], owner: "You’ll reach Offramp, the Austin gold buyer that owns Gold Buyer" },
-  goldvsbitcoin: { first: "ask", order: ["ask", "value", "offer"], owner: "You’ll reach Offramp, the Austin gold buyer that owns Gold vs Bitcoin" },
+  offramp: { first: "value", order: ["value", "offer", "ask"], owner: `Offramp, a ${TRADE} in Austin, Texas` },
+  goldbuyer: { first: "offer", order: ["offer", "value", "ask"], owner: `You’ll reach Offramp, the Austin ${TRADE} that owns Gold Buyer` },
+  goldvsbitcoin: { first: "ask", order: ["ask", "value", "offer"], owner: `You’ll reach Offramp, the Austin ${TRADE} that owns Gold vs Bitcoin` },
 };
 /** Numbers stamped instead of a karat, and the karat each one is priced as. */
 const OTHER_MARKS = [["417", "10k"], ["585", "14k"], ["750", "18k"], ["916", "22k"], ["999", "24k"]] as const;

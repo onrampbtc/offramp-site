@@ -22,7 +22,7 @@ const FAQS: Faq[] = [
   {
     question: "Who will I talk to?",
     answer:
-      "Michael, the owner, in Austin, Texas. If your question needs a coin specialist, a lawyer or a tax professional, he'll tell you so.",
+      "Michael, the owner, in Austin, Texas. If your question needs a coin specialist, a lawyer or a tax professional, you'll be told so.",
   },
   {
     question: "What should I have ready?",

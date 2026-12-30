@@ -1,4 +1,4 @@
-import { BUYING_OPEN, EMAIL_ADDRESS, PHONE_E164 } from "@/lib/business";
+import { BUYING_OPEN, EMAIL_ADDRESS, PHONE_E164, TRADE } from "@/lib/business";
 
 /*
   Structured data. Only what is true and visible on the site: no offers,
@@ -28,7 +28,7 @@ export function OrganizationJsonLd() {
         logo: `${SITE}/icon.svg`,
         image: `${SITE}/opengraph-image`,
         description:
-          "Offramp is a gold buyer in Austin, Texas. Its calculators and guides show what the gold in jewelry, coins and scrap is worth, and a person answers questions by phone, email or appointment.",
+          `Offramp is a ${TRADE} in Austin, Texas. Its calculators and guides show what the gold in jewelry, coins and scrap is worth, and a person answers questions by phone, email or appointment.`,
         address: {
           "@type": "PostalAddress",
           streetAddress: "500 W 2nd St Ste 1900",

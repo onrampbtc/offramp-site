@@ -6,7 +6,7 @@ export const contentType = OG_CONTENT_TYPE;
 
 export default function Image() {
   return renderOgCard({
-    kicker: "Gold buyer / Austin, Texas",
+    kicker: "Gold estimates / Austin, Texas",
     headline: "What’s your gold worth?",
   });
 }

@@ -1,7 +1,23 @@
 # STATE — living status board
 
 > Read first every session. Update before every shipping commit. Statuses: ▢ todo · ◐ in progress · ● done · ⊘ blocked.
-> Last updated: 2026-12-29
+> Last updated: 2026-12-30
+
+## 2026-12-30: Estate, the live-person panel, and the content rewrite
+
+The owner picked the Estate look on Dec 29 and approved the build and the ship on all three sites. This replaces the house design system described further down.
+
+- **Look:** Estate tokens in `src/app/globals.css` (chalk, espresso, oxblood, Newsreader serif, Inter). `goldbuyer.io` and `goldvsbitcoin.org` have their own related looks in the `gold-domains` repo. Don't merge the three.
+- **Panel ("Talk with a live person"):** contact choices on one side; Estimate, Check an offer and Ask AI on the other. `src/lib/ask/intent.ts` reads "14K, 22 g" or an offer in code; only general questions go to the model. Checks: `node --experimental-strip-types scripts/check-intent.mjs`. Launcher is `public/embed/ask.js` v4.
+- **One gold price:** every figure comes from the daily stored price through `src/lib/price-seed.ts`, with its date. Don't add a second source.
+- **Business switches:** `src/lib/business.ts`. `NEXT_PUBLIC_BUYING_OPEN=1` turns the kit and selling copy back on (that mode hasn't been built or tested). While it is off, the kit form is a waiting list and the pages say we aren't buying yet.
+- **Bitcoin is off this site.** Gold-versus-bitcoin and money-history pages redirect to goldvsbitcoin.org, bitcoin payout pages to `/sell`. `/compare` and `/family-vault` are gone, with redirects.
+- **Pages list:** `src/lib/routes.ts` feeds the sitemap, IndexNow and the daily refresh. Add a page there.
+- **Claim check:** `node scripts/check-claims.mjs <base url>` must be clean before a ship.
+- **Sign-in:** one-tap Google waits on `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (`docs/LOGIN-SETUP.md` Part A). The email link works without it.
+- **Terms and privacy** were rewritten to match what the site does. The arbitration, indemnity and liability clauses are the old ones, word for word. A lawyer should read both before buying opens.
+
+▢ Owner: Texas registration, wire or bitcoin payout, who answers the phone, Resend, Google client ID, migrations 0005 to 0007.
 
 ## 2026-12-29 (morning): what is live after the overnight build
 

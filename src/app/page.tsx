@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { LiveStrip } from "@/components/LiveStrip";
 import { PanelLink } from "@/components/PanelLink";
 import { GRAMS_PER_OZ, PURITY } from "@/lib/ask";
-import { HOURS, PHONE_DISPLAY, TEL_HREF } from "@/lib/business";
+import { BUYING_OPEN, HOURS, PHONE_DISPLAY, TEL_HREF } from "@/lib/business";
 import { getPriceSeed } from "@/lib/price-seed";
 
 export const metadata: Metadata = {
@@ -69,7 +69,7 @@ export default async function HomePage() {
         </div>
         <div className="wrap grid pb-9 pt-5 lg:min-h-[min(690px,calc(100svh-88px))] lg:grid-cols-[1fr_minmax(0,47%)] lg:items-center lg:gap-14 lg:pb-14 lg:pt-10">
           <div>
-            <p className="eyebrow">Gold buyer&ensp;/&ensp;Austin, Texas</p>
+            <p className="eyebrow">{BUYING_OPEN ? "Gold buyer" : "Gold estimates"}&ensp;/&ensp;Austin, Texas</p>
             <h1 className="mt-3 text-[clamp(38px,12vw,62px)] text-ink lg:mt-6 lg:text-[clamp(60px,5.9vw,92px)]">
               What&rsquo;s your
               <br />

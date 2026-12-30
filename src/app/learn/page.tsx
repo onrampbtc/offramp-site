@@ -95,7 +95,7 @@ const SECTIONS: { label: string; title: string; body: string; links: Item[] }[] 
 
 export default function LearnPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+    <div className="wrap py-16">
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "https://offrampgold.com" },

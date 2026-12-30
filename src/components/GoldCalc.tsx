@@ -99,7 +99,7 @@ export function GoldCalc({
   const field =
     "w-full rounded-lg border border-line-2 bg-paper px-4 py-3 font-body text-lg tabular-nums text-ink focus:border-ink focus:outline-none";
   const chip = (on: boolean) =>
-    `flex-1 rounded-lg border px-3 py-3 font-body text-sm tabular-nums transition-colors ${
+    `min-h-11 flex-1 rounded-lg border px-1 py-3 sm:px-3 font-body text-sm tabular-nums transition-colors ${
       on ? "border-ink bg-ink text-paper" : "border-line-2 bg-paper text-ink-2 hover:text-ink"
     }`;
 
@@ -107,7 +107,7 @@ export function GoldCalc({
     <div className="mt-8 rounded-xl border border-line bg-raise p-6 sm:p-8">
       <fieldset>
         <legend className="mb-2 font-body text-sm font-semibold text-ink">{purityLabel}</legend>
-        <div className="flex flex-wrap gap-2">
+        <div className={options.length === 5 ? "grid grid-cols-5 gap-1.5 sm:gap-2" : "flex flex-wrap gap-2"}>
           {options.map((o, i) => (
             <button
               key={o.label}

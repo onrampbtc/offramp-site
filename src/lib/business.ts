@@ -12,6 +12,9 @@
 export const BUYING_OPEN = process.env.NEXT_PUBLIC_BUYING_OPEN === "1";
 export const REGISTRATION_LINE = process.env.NEXT_PUBLIC_REGISTRATION_LINE ?? "";
 
+/** What we call ourselves. "Gold buyer" only while we are buying. */
+export const TRADE = BUYING_OPEN ? "gold buyer" : "gold company";
+
 export const PHONE_DISPLAY = "(512) 983-5997";
 export const PHONE_E164 = process.env.NEXT_PUBLIC_PHONE ?? "+15129835997";
 export const TEL_HREF = `tel:${PHONE_E164}`;

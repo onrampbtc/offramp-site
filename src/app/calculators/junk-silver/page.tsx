@@ -53,7 +53,7 @@ export default async function JunkSilverPage() {
             US silver coin melt values today
           </h2>
           <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-raise">
-            <table className="w-full min-w-[560px] text-left">
+            <table className="w-full text-left">
               <thead>
                 <tr className="border-b border-line">
                   {["Coin", "Weight and purity", "Silver (troy oz)", "Melt value"].map((h, i) => (
@@ -69,10 +69,10 @@ export default async function JunkSilverPage() {
               <tbody className="divide-y divide-line">
                 {US_SILVER_COINS.map((c) => (
                   <tr key={c.name}>
-                    <td className="px-5 py-3 font-body text-sm text-ink">{c.name}</td>
-                    <td className="px-5 py-3 tabular-nums text-sm text-ink-2">{c.spec}</td>
-                    <td className="px-5 py-3 text-right tabular-nums text-sm text-ink-2">{c.asw.toFixed(4)}</td>
-                    <td className="px-5 py-3 text-right tabular-nums text-sm text-ink">{usd(c.asw * spot.usdPerOz)}</td>
+                    <td className="max-sm:text-[13px] px-2 sm:px-5 py-3 font-body text-sm text-ink">{c.name}</td>
+                    <td className="max-sm:text-[13px] px-2 sm:px-5 py-3 tabular-nums text-sm text-ink-2">{c.spec}</td>
+                    <td className="max-sm:text-[13px] px-2 sm:px-5 py-3 text-right tabular-nums text-sm text-ink-2">{c.asw.toFixed(4)}</td>
+                    <td className="max-sm:text-[13px] px-2 sm:px-5 py-3 text-right tabular-nums text-sm text-ink">{usd(c.asw * spot.usdPerOz)}</td>
                   </tr>
                 ))}
               </tbody>

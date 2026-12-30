@@ -80,15 +80,17 @@ export function Table({
   caption?: string;
   text?: boolean;
 }) {
+  const wide = head.length > 3; // tighter on a phone, so no figure is hidden
+  const pad = wide ? "px-1.5 first:pl-3 last:pr-3 sm:px-5 sm:first:pl-5 sm:last:pr-5" : "px-3 sm:px-5";
   const side = (i: number) => (i > 0 && !text ? "text-right" : "");
   return (
     <figure className="mt-6">
       <div className="overflow-x-auto rounded-xl border border-line bg-raise">
-        <table className="w-full min-w-[420px] text-left">
+        <table className={`w-full text-left ${wide ? "max-sm:text-[13px]" : ""}`}>
           <thead>
             <tr className="border-b border-line">
               {head.map((h, i) => (
-                <th key={h} scope="col" className={`label-caps px-5 py-4 ${side(i)}`}>
+                <th key={h} scope="col" className={`label-caps py-4 align-bottom ${pad} ${wide ? "max-sm:!text-[10px] max-sm:!tracking-normal" : ""} ${side(i)}`}>
                   {h}
                 </th>
               ))}
@@ -100,7 +102,7 @@ export function Table({
                 {row.map((c, i) => (
                   <td
                     key={i}
-                    className={`px-5 py-3 align-top font-body text-sm tabular-nums ${i === 0 ? "text-ink" : "text-ink-2"} ${side(i)}`}
+                    className={`py-3 align-top font-body tabular-nums ${pad} ${wide ? "text-[13px] sm:text-sm" : "text-sm"} ${i === 0 ? "text-ink" : "text-ink-2"} ${side(i)}`}
                   >
                     {c}
                   </td>
