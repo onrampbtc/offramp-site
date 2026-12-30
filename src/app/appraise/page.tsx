@@ -1,64 +1,76 @@
-import type { Metadata } from "next";
-import Link from "next/link";
+import { A, Bullets, PageFrame, Section, type Faq } from "@/components/Article";
 import { InquiryForm } from "@/components/InquiryForm";
-import { BreadcrumbJsonLd } from "@/components/JsonLd";
+import { pageMeta } from "@/lib/routes";
 
-/*
-  Content type: proof/intake · funnel stage: conversion.
-  The human door — for sellers who would rather describe their gold, or
-  send a photo, than fill in karats and grams.
-*/
+/* The human door, for people who would rather describe their gold, or send
+   a photo, than fill in karats and grams. */
 
-export const metadata: Metadata = {
-  title: "Send a Photo of Your Gold for a Free Valuation",
-  description:
-    "Not sure what you have? Send a note or a photo of your gold jewelry, coins or scrap. A person replies with an honest range, usually within one business day. Free, no account, no obligation.",
-  alternates: { canonical: "https://offrampgold.com/appraise" },
-};
+const PATH = "/appraise";
+const TITLE = "Send a photo of your gold and ask a person";
+const DESCRIPTION =
+  "Not sure what you have? Send a photo or a note about your gold jewelry, coins or scrap. A person replies with what the gold in it may be worth, or a question. Free, no account.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
 
-export default async function AppraisePage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+const FAQS: Faq[] = [
+  {
+    question: "Is this a formal appraisal?",
+    answer:
+      "No. It's a person's read of your photo and note, and an estimate of the gold content. For insurance, an estate or a court, you need a written appraisal from a qualified appraiser.",
+  },
+  {
+    question: "Can you tell from a photo if gold is real?",
+    answer:
+      "No. A photo can show a stamp, wear and construction, which are good clues. Only a test of the metal settles it, and we'll tell you when a piece needs one.",
+  },
+  {
+    question: "What happens to my photos?",
+    answer:
+      "They're stored privately and used to answer you. We don't publish them. Email us if you'd like them deleted.",
+  },
+];
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
   const { from } = await searchParams;
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-      <BreadcrumbJsonLd items={[{ name: "Home", url: "https://offrampgold.com" }, { name: "Send a photo", url: "https://offrampgold.com/appraise" }]} />
-      <p className="eyebrow text-gold-400">Free valuation · Austin, Texas</p>
-      <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-        Not sure what you have? Send us a photo.
-      </h1>
-      <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
-        Inherited a jewelry box, found a coin, cleaning out a drawer? Describe it in your own words. A person reads every
-        note, looks at every photo, and replies with an honest range and what we&apos;d pay. Nothing is bought until you see
-        the assay and say yes.
-      </p>
-
+    <PageFrame
+      path={PATH}
+      crumb="Send a photo"
+      eyebrow="Ask a person"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        <>
+          Tell us what you have in your own words and add a photo if you can. A person reads it and replies by email with what
+          the gold may be worth, or with a question. It&apos;s an estimate of the gold content, not an offer or a formal
+          appraisal. It&apos;s free.
+        </>
+      }
+      faqs={FAQS}
+      related={[
+        { href: "/ask", label: "Read a stamp from a photo" },
+        { href: "/gold-calculator", label: "Gold calculator" },
+        { href: "/learn/gold-stamps", label: "What gold stamps mean" },
+        { href: "/consult", label: "Book a free call" },
+      ]}
+    >
       <div className="mt-10">
         <InquiryForm page={from ? `appraise?from=${from}` : "appraise"} />
       </div>
-
-      <div className="mt-12 grid gap-6 sm:grid-cols-3">
-        {[
-          { t: "What helps most", b: "A close-up of the stamp inside a ring or on a clasp (14K, 585, 750, 10K) and a rough weight if you have a kitchen scale." },
-          { t: "What happens next", b: "We reply by email within one business day. If you want to sell, we send a free insured kit or book an Austin appointment." },
-          { t: "Your photos", b: "Stored privately and used only to value your pieces. Never published or shared." },
-        ].map((x) => (
-          <div key={x.t} className="rounded-xl border border-line p-6">
-            <h2 className="font-display text-lg font-semibold text-ink">{x.t}</h2>
-            <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">{x.b}</p>
-          </div>
-        ))}
-      </div>
-
-      <p className="mt-10 font-body text-sm text-ink-2">
-        Prefer to do it yourself?{" "}
-        <Link href="/ask" className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
-          Get an instant photo estimate
-        </Link>{" "}
-        or{" "}
-        <Link href="/calculators" className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
-          use a calculator
-        </Link>
-        .
-      </p>
-    </div>
+      <Section title="What helps us most">
+        <Bullets
+          items={[
+            <>A close, sharp photo of the stamp inside the ring or on the clasp.</>,
+            <>The weight in grams. A kitchen scale is fine.</>,
+            <>One photo of the whole piece beside a coin or ruler.</>,
+            <>Anything you know about it: whose it was, where it was bought, about when.</>,
+          ]}
+        />
+        <p className="mt-4 font-body text-base text-ink-2">
+          Have the karat and weight already? The <A href="/gold-calculator">calculator</A> answers right away.
+        </p>
+      </Section>
+    </PageFrame>
   );
 }

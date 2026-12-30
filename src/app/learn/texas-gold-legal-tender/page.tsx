@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import Link from "next/link";
-import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
+import { SITE, longDate, pageMeta, routeFor } from "@/lib/routes";
 
 /*
   Content type: thesis page · funnel stage: top (Texas authority).
@@ -9,15 +9,14 @@ import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
   and the bill text support; open questions are labeled as open.
 */
 
-const PAGE_URL = "https://offrampgold.com/learn/texas-gold-legal-tender";
-const UPDATED = "2026-12-20";
+const PATH = "/learn/texas-gold-legal-tender";
+const PAGE_URL = `${SITE}${PATH}`;
 
-export const metadata: Metadata = {
-  title: "Texas Gold and Silver Legal Tender (HB 1056): What Changes and When",
-  description:
-    "Texas made gold and silver legal tender under HB 1056. The rollout began September 2026 and the full payment system is due May 1, 2027. What it does, how the Texas Bullion Depository fits in, and what it means if you own gold jewelry or coins.",
-  alternates: { canonical: PAGE_URL },
-};
+export const metadata = pageMeta(
+  PATH,
+  "Is gold legal tender in Texas?",
+  "Texas passed HB 1056 in 2025. The rollout began in September 2026 and the payment system is due May 1, 2027. What the law does and what it means if you own gold jewelry or coins."
+);
 
 const TIMELINE = [
   { when: "June 29, 2025", what: "Governor Abbott signs HB 1056, authored by Rep. Mark Dorazio of San Antonio." },
@@ -26,6 +25,7 @@ const TIMELINE = [
 ];
 
 export default function TexasLegalTenderPage() {
+  const route = routeFor(PATH);
   return (
     <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
       <BreadcrumbJsonLd
@@ -35,28 +35,29 @@ export default function TexasLegalTenderPage() {
           { name: "Texas gold legal tender", url: PAGE_URL },
         ]}
       />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: "Texas gold and silver legal tender (HB 1056): what changes and when",
-          url: PAGE_URL,
-          datePublished: UPDATED,
-          dateModified: UPDATED,
-          author: { "@type": "Organization", name: "Offramp", url: "https://offrampgold.com" },
-          publisher: { "@type": "Organization", name: "Offramp", url: "https://offrampgold.com" },
-        }}
+      <ArticleJsonLd
+        headline="Is gold legal tender in Texas?"
+        description="What Texas HB 1056 does, when it takes effect, and what it means if you own gold jewelry or coins."
+        url={PAGE_URL}
+        datePublished={route.published}
+        dateModified={route.updated}
       />
 
-      <p className="eyebrow text-gold-400">Updated December 20, 2026 · Austin, Texas</p>
+      <p className="eyebrow text-gold-400">
+        <Link href="/learn">Learn</Link>
+      </p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-        Gold and silver are becoming legal tender in Texas. Here&apos;s what that means.
+        Is gold legal tender in Texas?
       </h1>
       <p className="mt-5 max-w-3xl font-body text-lg leading-relaxed text-ink-2">
-        Under House Bill 1056, Texans will be able to spend gold and silver they hold at the state-run Texas Bullion
+        Yes, under a 2025 law that&apos;s still being put into effect. It doesn&apos;t mean a store will take your ring. Under
+        House Bill 1056, Texans will be able to spend gold and silver they hold at the state-run Texas Bullion
         Depository, using a debit card or phone app at ordinary stores. The state converts the metal to dollars at the
         moment of sale, so merchants just see a normal card payment. The rollout started in September 2026, and the full
         system is due by May 1, 2027.
+      </p>
+      <p className="mt-4 font-body text-sm text-ink-3">
+        By Offramp. Published {longDate(route.published)}. Updated {longDate(route.updated)}.
       </p>
 
       <section className="mt-12">
@@ -115,8 +116,8 @@ export default function TexasLegalTenderPage() {
       <section className="mt-12 rounded-2xl border border-line bg-raise p-6 sm:p-10">
         <h2 className="font-display text-2xl font-semibold text-ink">What is your gold worth today?</h2>
         <p className="mt-2 max-w-2xl font-body text-sm leading-relaxed text-ink-2">
-          We buy gold in Austin by appointment and nationwide by insured mail. Get a range in a minute, or send a photo to a
-          person.
+          Read a stamp from a photo, or send a note and a person in Austin will answer. It&apos;s free, and you don&apos;t
+          have to sell anything.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
           <Link href="/ask" className="btn btn-primary">
@@ -150,7 +151,7 @@ export default function TexasLegalTenderPage() {
           </li>
         </ul>
         <p className="mt-4 font-body text-xs text-ink-3">
-          Offramp is a gold buyer in Austin. We are not affiliated with the Texas Bullion Depository or the Comptroller. This
+          Offramp is a private company in Austin. We aren&apos;t affiliated with the Texas Bullion Depository or the Comptroller. This
           page is general information, not legal or tax advice.
         </p>
       </section>

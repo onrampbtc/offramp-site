@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Gold Value Calculator | Offramp</title>
+<title>Gold calculator | Offramp</title>
 <meta name="robots" content="noindex" />
 <style>
   /* House design system: white card, 1px lines, brand 600 for the action,
@@ -37,17 +37,14 @@
   .rrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
   .rlabel { font-size: 14px; color: var(--ink-2); }
   .rval { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--ink); }
-  .pays { padding: 12px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin: 6px 0; }
-  .pays .rval { font-size: 26px; color: var(--deep); font-weight: 600; }
-  .pays .rlabel { color: var(--deep); font-weight: 600; }
-  .btc { font-size: 15px; color: var(--ink-2); }
-  .save { color: var(--deep); }
+  .total { padding: 0; }
+  .total .rval { font-size: 26px; color: var(--deep); }
+  .total .rlabel { color: var(--deep); font-weight: 600; }
+  .basis { font-size: 14px; line-height: 1.5; color: var(--ink-2); margin-top: 8px; }
   .cta { display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
     text-decoration: none; background: var(--brand); color: #FFFFFF; font-weight: 600; font-size: 16px;
     padding: 12px; border-radius: 8px; margin-top: 4px; }
   .cta:hover { background: var(--brand-dark); }
-  .live { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--deep); }
   .credit { text-align: center; font-size: 13px; color: var(--ink-2); margin-top: 12px; }
   .credit a { color: var(--brand); font-weight: 600; }
 </style>
@@ -55,42 +52,35 @@
 <body>
 <div class="wrap">
   <div class="card">
-    <h1>Gold Value Calculator</h1>
-    <p class="sub">Live spot price · updated every 60s</p>
+    <h1>Gold calculator</h1>
+    <p class="sub">What the gold in a piece is worth, before fees.</p>
 
-    <label>Gold purity (karat)</label>
-    <div class="karats" id="karats"></div>
+    <label id="klabel">Karat</label>
+    <div class="karats" id="karats" role="group" aria-labelledby="klabel"></div>
 
-    <label>Weight (grams)</label>
+    <label for="weight">Weight in grams</label>
     <div class="wrow">
-      <button class="wbtn" id="minus">&minus;</button>
+      <button class="wbtn" id="minus" type="button" aria-label="One gram less">&minus;</button>
       <input class="winput" id="weight" type="number" min="0.1" step="0.1" value="10" />
-      <button class="wbtn" id="plus">+</button>
+      <button class="wbtn" id="plus" type="button" aria-label="One gram more">+</button>
     </div>
 
-    <div class="live"><span class="dot" id="dot"></span><span id="livetxt">Loading live price…</span></div>
-
-    <div class="result">
-      <div class="rrow"><span class="rlabel">Melt Value</span><span class="rval" id="melt">—</span></div>
-      <div class="rrow pays"><span class="rlabel">Offramp Pays</span><span class="rval" id="pays">—</span></div>
-      <div class="rrow"><span class="rlabel">In Bitcoin</span><span class="rval btc" id="btc">—</span></div>
-      <div class="rrow"><span class="rlabel save">You Save vs Pawn</span><span class="rval save" id="save">—</span></div>
+    <div class="result" aria-live="polite">
+      <div class="rrow total"><span class="rlabel">Gold content</span><span class="rval" id="melt">...</span></div>
+      <p class="basis" id="basis">Getting the gold price.</p>
     </div>
 
-    <a class="cta" id="cta" href="https://offrampgold.com/get-kit" target="_blank" rel="noopener">Get a Free Insured Kit →</a>
-    <p class="credit">Powered by <a href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">Offramp</a>. Sell gold for cash or bitcoin.</p>
+    <a class="cta" id="cta" href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">See the math</a>
+    <p class="credit">Not an offer. A buyer pays less. By <a href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">Offramp</a>.</p>
   </div>
 </div>
 
 <script>
 (function () {
-  var KARATS = [
-    { label: "10K", purity: 0.417 }, { label: "14K", purity: 0.583 },
-    { label: "18K", purity: 0.75 }, { label: "22K", purity: 0.917 }, { label: "24K", purity: 0.999 }
-  ];
+  // Karat is parts of gold out of 24.
+  var KARATS = [10, 14, 18, 22, 24];
   var GRAMS_PER_OZ = 31.1035;
-  var FALLBACK_GOLD = 2950, FALLBACK_BTC = 88000;
-  var gold = FALLBACK_GOLD, btc = FALLBACK_BTC, isLive = false;
+  var gold = 0, priceDate = "", failed = false;
   var selected = 1, weight = 10;
 
   // honor ?k=14k&g=10 so embedded results are pre-fillable
@@ -103,14 +93,17 @@
   var karatsEl = document.getElementById("karats");
   KARATS.forEach(function (k, i) {
     var b = document.createElement("button");
+    b.type = "button";
     b.className = "karat" + (i === selected ? " active" : "");
-    b.textContent = k.label;
+    b.textContent = k + "K";
+    b.setAttribute("aria-pressed", String(i === selected));
     b.onclick = function () { selected = i; renderKarats(); render(); };
     karatsEl.appendChild(b);
   });
   function renderKarats() {
     [].forEach.call(karatsEl.children, function (c, i) {
       c.className = "karat" + (i === selected ? " active" : "");
+      c.setAttribute("aria-pressed", String(i === selected));
     });
   }
 
@@ -121,36 +114,35 @@
   document.getElementById("plus").onclick = function () { weight = Math.round((weight + 1) * 10) / 10; weightEl.value = weight; render(); };
 
   function usd(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function fmtBTC(n) { return n < 0.0001 ? n.toFixed(8) : n.toFixed(6); }
 
   function render() {
-    var purity = KARATS[selected].purity;
-    var perGram = gold / GRAMS_PER_OZ;
-    var melt = weight * purity * perGram;
-    var pays = melt * 0.8;
-    var pawn = melt * 0.35;
-    document.getElementById("melt").textContent = usd(melt);
-    document.getElementById("pays").textContent = usd(pays);
-    document.getElementById("btc").textContent = fmtBTC(pays / btc) + " BTC";
-    document.getElementById("save").textContent = "+" + usd(pays - pawn);
-    var cta = document.getElementById("cta");
-    cta.href = "https://offrampgold.com/gold-calculator?k=" + slugs[selected] + "&g=" + weight;
+    document.getElementById("cta").href =
+      "https://offrampgold.com/gold-calculator?k=" + slugs[selected] + "&g=" + weight;
+    if (!gold) {
+      document.getElementById("melt").textContent = failed ? "No price" : "...";
+      document.getElementById("basis").textContent = failed
+        ? "We couldn't get a gold price just now. Please try again in a few minutes."
+        : "Getting the gold price.";
+      return;
+    }
+    document.getElementById("melt").textContent = usd((weight * (KARATS[selected] / 24) / GRAMS_PER_OZ) * gold);
+    document.getElementById("basis").textContent =
+      "Gold price used: " + usd(gold) + " a troy ounce" + (priceDate ? ", " + priceDate : "") + ".";
   }
 
   function fetchPrices() {
-    fetch("https://offrampgold.com/api/prices").then(function (r) { return r.json(); }).then(function (d) {
-      if (d.goldPerOz > 0 && d.btcPrice > 0) { gold = d.goldPerOz; btc = d.btcPrice; isLive = true; }
-      document.getElementById("dot").style.background = isLive ? "#0E1A2B" : "#A4A7AE";
-      document.getElementById("livetxt").textContent = isLive
-        ? "Live · " + usd(gold) + "/oz gold"
-        : "Estimated price";
+    fetch("/api/prices").then(function (r) { return r.json(); }).then(function (d) {
+      if (d.goldPerOz > 0) {
+        gold = d.goldPerOz;
+        priceDate = new Date(d.timestamp || Date.now()).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
+      } else { failed = true; }
       render();
-    }).catch(function () { render(); });
+    }).catch(function () { failed = true; render(); });
   }
 
   render();
   fetchPrices();
-  setInterval(fetchPrices, 60000);
+  setInterval(fetchPrices, 300000);
 })();
 </script>
 </body>

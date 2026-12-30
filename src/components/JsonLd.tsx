@@ -125,33 +125,6 @@ export function FAQJsonLd({
   );
 }
 
-export function HowToJsonLd({
-  name,
-  description,
-  steps,
-}: {
-  name: string;
-  description: string;
-  steps: { name: string; text: string }[];
-}) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        name,
-        description,
-        step: steps.map((s, i) => ({
-          "@type": "HowToStep",
-          position: i + 1,
-          name: s.name,
-          text: s.text,
-        })),
-      }}
-    />
-  );
-}
-
 export function WebApplicationJsonLd({
   name,
   description,
@@ -250,28 +223,6 @@ export function ServiceJsonLd() {
           "Free calculators for the gold content of jewelry, coins, dental gold and scrap, and a person in Austin, Texas, who answers questions by phone, email or appointment. An estimate is gold content before fees. It isn't an offer.",
         areaServed: { "@type": "Country", name: "United States" },
         url: SITE,
-      }}
-    />
-  );
-}
-
-export function SpeakableJsonLd({
-  url,
-  cssSelectors,
-}: {
-  url: string;
-  cssSelectors: string[];
-}) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        url,
-        speakable: {
-          "@type": "SpeakableSpecification",
-          cssSelector: cssSelectors,
-        },
       }}
     />
   );

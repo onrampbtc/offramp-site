@@ -1,217 +1,124 @@
-import Link from "next/link";
+import { A, B, Bullets, P, PageFrame, Section } from "@/components/Article";
+import { BUYING_OPEN } from "@/lib/business";
+import { longDate, pageMeta, routeFor } from "@/lib/routes";
 
-export default function TermsPage() {
+/* Terms for using the website. Terms for selling gold to Offramp are a
+   separate document that has to exist before buying opens, and the owner
+   should have a lawyer read both. */
+
+const PATH = "/terms";
+const TITLE = "Terms of use";
+const DESCRIPTION =
+  "The terms for using the Offramp website: what an estimate is and isn't, what you can use the site for, and who to write to.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
+
+export default function Page() {
   return (
-    <>
-      {/* ── Hero ── */}
-      <section className="relative min-h-[50vh] flex flex-col items-center justify-center px-6 text-center">
-        <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="eyebrow mb-6">
-            Legal
-          </p>
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-[1.1]">
-            Terms of Service
-          </h1>
-          <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
-            The terms and conditions governing the use of Offramp&rsquo;s
-            gold-selling platform and services.
-          </p>
-        </div>
-      </section>
+    <PageFrame
+      path={PATH}
+      crumb="Terms"
+      eyebrow="Legal"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        <>
+          These terms cover this website and its free tools. The main one: every figure here is an estimate of gold content
+          before fees. It isn&apos;t an offer to buy, an appraisal or advice. By using the site you agree to these terms.
+        </>
+      }
+      related={[
+        { href: "/privacy", label: "Privacy" },
+        { href: "/contact", label: "Contact" },
+      ]}
+    >
+      <p className="mt-4 font-body text-sm text-ink-3">Effective {longDate(routeFor(PATH).updated)}</p>
 
-      {/* ── Content ── */}
-      <section className="py-20 sm:py-28 px-6 border-t border-cream-08">
-        <div className="max-w-3xl mx-auto prose-custom">
-          <p className="text-cream-60 font-body leading-relaxed text-base mb-4">
-            <strong className="text-cream">Effective Date:</strong> January 1,
-            2025
-          </p>
-          <p className="text-cream-60 font-body leading-relaxed text-base mb-10">
-            Welcome to Offramp. By accessing or using our website and services,
-            you agree to be bound by these Terms of Service. If you do not agree,
-            please do not use our services.
-          </p>
+      <Section title="1. What the site does">
+        <P>
+          Offramp provides calculators, a photo reader for gold stamps, a gold ledger, articles, and a way to ask a person a
+          question.{" "}
+          {BUYING_OPEN
+            ? "If you want to sell gold to us, separate written terms apply, and you'll get them before you send or bring anything."
+            : "We aren't buying gold at this time. Joining the waiting list isn't an order, and it doesn't commit you or us to a sale."}
+        </P>
+      </Section>
 
-          <TermsSection title="1. Services">
-            <p>
-              Offramp provides a platform for individuals to sell their gold
-              items (jewelry, coins, bars, dental gold, and scrap gold) in
-              exchange for payment via bank wire or Bitcoin. Our services include
-              providing free insured shipping kits, precision assay equipment testing, and
-              payment processing.
-            </p>
-          </TermsSection>
+      <Section title="2. Estimates">
+        <Bullets
+          items={[
+            <>
+              <B>They depend on what you enter.</B> A wrong weight or karat gives a wrong figure.
+            </>,
+            <>
+              <B>The photo reader can be wrong.</B> It reads a mark. It doesn&apos;t test metal, and a mark can be false.
+            </>,
+            <>
+              <B>Prices come from other companies.</B> They can be late or mistaken. Each figure shows its price and date.
+            </>,
+            <>
+              <B>Nobody has to pay the figure shown.</B> A buyer will offer less than the gold content.
+            </>,
+          ]}
+        />
+      </Section>
 
-          <TermsSection title="2. Eligibility">
-            <p>
-              You must be at least 18 years old and have the legal right to sell
-              the gold items you submit. By using our services, you represent that
-              all items you send are legally owned by you and are not stolen,
-              counterfeit, or subject to any liens or claims.
-            </p>
-          </TermsSection>
+      <Section title="3. Not advice">
+        <P>
+          Nothing here is investment, tax or legal advice, or a formal appraisal. For those, talk to a professional who knows
+          your situation.
+        </P>
+      </Section>
 
-          <TermsSection title="3. The Selling Process">
-            <ul>
-              <li>
-                <strong className="text-cream">Shipping Kit:</strong> We provide
-                a free insured shipping kit. You are responsible for packaging
-                your items securely using the provided materials.
-              </li>
-              <li>
-                <strong className="text-cream">Testing:</strong> Upon receipt, we
-                test your gold using an precision assay equipment under video. Test results
-                determine the purity and weight of your items.
-              </li>
-              <li>
-                <strong className="text-cream">Offer:</strong> We send you an
-                offer based on the current market price of gold and the tested
-                purity and weight of your items.
-              </li>
-              <li>
-                <strong className="text-cream">Acceptance:</strong> You may
-                accept or decline the offer. If you decline, we return your items
-                at no cost.
-              </li>
-              <li>
-                <strong className="text-cream">Payment:</strong> Upon acceptance,
-                payment is processed within 24&ndash;48 hours via your chosen
-                method (bank wire or Bitcoin).
-              </li>
-            </ul>
-          </TermsSection>
+      <Section title="4. Please don't mail us gold">
+        <P>
+          Don&apos;t send gold or anything valuable unless we&apos;ve agreed to it in writing first. We can&apos;t take
+          responsibility for items sent without that.
+        </P>
+      </Section>
 
-          <TermsSection title="4. Pricing">
-            <p>
-              Offers are based on the spot price of gold at the time of testing.
-              Gold prices fluctuate continuously, and the offer you receive
-              reflects the market price at the time your items are evaluated. Once
-              you accept an offer, the price is locked in regardless of subsequent
-              market changes.
-            </p>
-          </TermsSection>
+      <Section title="5. Using the site fairly">
+        <Bullets
+          items={[
+            <>Be at least 18.</>,
+            <>Send only photos and details you have the right to share.</>,
+            <>Don&apos;t use the site to deal in stolen goods, to mislead anyone, or to break the law.</>,
+            <>Don&apos;t overload it, get around its limits or try to reach data that isn&apos;t yours.</>,
+          ]}
+        />
+      </Section>
 
-          <TermsSection title="5. Shipping & Insurance">
-            <p>
-              All shipments sent using our provided shipping kit are fully insured
-              during transit. Offramp is not responsible for items shipped without
-              using our provided materials or labels. We recommend not sending
-              items with sentimental value that cannot be replaced.
-            </p>
-          </TermsSection>
+      <Section title="6. Our content">
+        <P>
+          The text and design belong to Offramp. You may quote a passage with a link, and you may put the{" "}
+          <A href="/widget">calculator</A> on your own site using the code we provide.
+        </P>
+      </Section>
 
-          <TermsSection title="6. Returns">
-            <p>
-              If you decline our offer, we will return your items via insured
-              shipping at no cost to you. Items are returned in the same condition
-              they were received. Return shipping typically takes 3&ndash;5
-              business days.
-            </p>
-          </TermsSection>
+      <Section title="7. Links to other sites">
+        <P>We link to sources and to related sites. We don&apos;t control them and aren&apos;t responsible for what they say.</P>
+      </Section>
 
-          <TermsSection title="7. User Conduct">
-            <p>You agree not to:</p>
-            <ul>
-              <li>Submit stolen, counterfeit, or illegally obtained items</li>
-              <li>Misrepresent the nature or ownership of items</li>
-              <li>
-                Use our services for any unlawful purpose or in violation of any
-                applicable laws
-              </li>
-              <li>
-                Interfere with or disrupt our website, servers, or networks
-              </li>
-              <li>
-                Attempt to gain unauthorized access to our systems or accounts
-              </li>
-            </ul>
-          </TermsSection>
+      <Section title="8. Limits on liability">
+        <P>
+          The site and its tools are free and provided as they are, without warranties. To the extent the law allows, Offramp
+          isn&apos;t liable for losses that come from relying on an estimate or from the site being unavailable or wrong.
+          Nothing here limits rights the law says can&apos;t be limited.
+        </P>
+      </Section>
 
-          <TermsSection title="8. Limitation of Liability">
-            <p>
-              To the maximum extent permitted by law, Offramp shall not be liable
-              for any indirect, incidental, special, consequential, or punitive
-              damages arising from your use of our services. Our total liability
-              shall not exceed the amount paid to you for the relevant
-              transaction.
-            </p>
-          </TermsSection>
+      <Section title="9. Law and changes">
+        <P>
+          Texas law applies to these terms. We may update them, and the date at the top will change when we do.
+        </P>
+      </Section>
 
-          <TermsSection title="9. Intellectual Property">
-            <p>
-              All content on the Offramp website, including text, graphics, logos,
-              images, and software, is the property of Offramp and is protected
-              by intellectual property laws. You may not reproduce, distribute, or
-              create derivative works without our written consent.
-            </p>
-          </TermsSection>
-
-          <TermsSection title="10. Indemnification">
-            <p>
-              You agree to indemnify and hold harmless Offramp, its officers,
-              directors, employees, and agents from any claims, damages, losses,
-              or expenses arising from your use of our services or violation of
-              these Terms.
-            </p>
-          </TermsSection>
-
-          <TermsSection title="11. Modifications">
-            <p>
-              We reserve the right to modify these Terms of Service at any time.
-              Changes will be posted on this page with an updated effective date.
-              Continued use of our services after changes constitutes acceptance
-              of the revised Terms.
-            </p>
-          </TermsSection>
-
-          <TermsSection title="12. Governing Law">
-            <p>
-              These Terms are governed by and construed in accordance with the
-              laws of the United States. Any disputes arising from these Terms
-              shall be resolved through binding arbitration.
-            </p>
-          </TermsSection>
-
-          <TermsSection title="13. Contact">
-            <p>
-              For questions about these Terms of Service, please contact us at{" "}
-              <a
-                href="mailto:legal@offrampgold.com"
-                className="text-gold-500 hover:text-gold-400 transition-colors"
-              >
-                legal@offrampgold.com
-              </a>{" "}
-              or visit our{" "}
-              <Link
-                href="/contact"
-                className="text-gold-500 hover:text-gold-400 transition-colors"
-              >
-                Contact page
-              </Link>
-              .
-            </p>
-          </TermsSection>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function TermsSection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mb-10">
-      <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-cream mb-4">
-        {title}
-      </h2>
-      <div className="text-cream-60 font-body leading-relaxed text-base space-y-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_li]:text-cream-60">
-        {children}
-      </div>
-    </div>
+      <Section title="10. Questions">
+        <P>
+          Write to <A href="mailto:hello@offrampgold.com">hello@offrampgold.com</A>.
+        </P>
+      </Section>
+    </PageFrame>
   );
 }

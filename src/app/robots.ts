@@ -3,9 +3,10 @@ import type { MetadataRoute } from "next";
 /*
   Everyone may read the public pages, assistants included. A crawler that
   finds its own name here ignores the "*" rule, so every group carries the
-  same limits. /api/og stays open: it draws the pictures shown with links.
+  same limits. /api/og (pictures shown with links) and
+  /api/prices (the public gold price) stay open.
 */
-const RULES = { allow: ["/", "/api/og"], disallow: ["/admin", "/api/"] };
+const RULES = { allow: ["/", "/api/og", "/api/prices"], disallow: ["/admin", "/api/"] };
 
 const NAMED = [
   // Search and answers
