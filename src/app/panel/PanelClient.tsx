@@ -1033,7 +1033,7 @@ export function PanelClient({
 
         <div className="op-b" ref={body}>
           {numberBox}
-          {shown !== "ask" && !(shown === "value" && !photoFirst && !photoUrl) && <p className="op-k">{STEP_LABEL[shown]}</p>}
+          {!(shown === "ask" || shown === "value" || shown === "offer") && <p className="op-k">{STEP_LABEL[shown]}</p>}
 
           {shown === "value" && (
             <>
@@ -1252,7 +1252,7 @@ export function PanelClient({
             <>
               {chat.length === 0 && (
                 <>
-                  <H className="op-t">Ask anything about your gold</H>
+                  <H className="op-t">{brand === "goldvsbitcoin" ? "Ask about gold" : "Ask anything about your gold"}</H>
                   <p className="op-p">
                     Type a question, or a piece and its weight to get the number. AI answers questions from our published guides and shows the source.
                     The sums are plain arithmetic.
@@ -1498,7 +1498,9 @@ export function PanelClient({
             </>
           ) : (
             <>
-              {tab && shown !== "result" ? <span>Nothing is saved or sent unless you choose to.</span> : <button type="button" onClick={goBack}><Icon name="back" /> Back</button>}
+              {tab && shown !== "result" ? (
+                <span>{tab === "ask" ? "AI can be wrong. Questions are kept, without your name, to improve the answers." : "No name or email needed for an estimate."}</span>
+              ) : <button type="button" onClick={goBack}><Icon name="back" /> Back</button>}
               {somethingToLose && <button type="button" onClick={() => setSure(true)}>Start over</button>}
             </>
           )}
