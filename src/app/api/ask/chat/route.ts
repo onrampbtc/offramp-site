@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { textAnswer, isLlmConfigured, type ContextChunk } from "@/lib/ask/llm";
 import { normalizeQuestion } from "@/lib/ask/normalize";
 import { normalizeBrand } from "@/lib/ask";
+import { houseAnswer } from "@/lib/ask/house";
 import { breaksPromiseRule } from "@/lib/promises";
 import { insertRow, selectRows, rpc, isSupabaseConfigured } from "@/lib/supabase";
 import { addModelSpend, clientIp, crossSite, isObject, overModelBudget, str, uuid } from "@/lib/intake";
@@ -38,10 +39,10 @@ const USD_PER_M_INPUT = 1;
 const USD_PER_M_OUTPUT = 5;
 
 const RESTING =
-  "The answer desk has reached its limit for today. For a price, use the value step. For anything else, the free consult is a person who can answer.";
+  "The AI has reached its limit for today. The Estimate tab still works, and a person can answer the rest: call or text (512) 983-5997.";
 
 const REFUSAL =
-  "Our published guides don't cover that yet, so I won't guess. For a price, use the value step. For anything else, the free consult is a person who can answer.";
+  "Our published guides don't cover that yet, so I won't guess. For the gold in a piece, use the Estimate tab. For anything else, a person can answer: call or text (512) 983-5997.";
 
 /**
  * What kind of reply this is, so the page doesn't have to read the wording:
@@ -51,7 +52,7 @@ const REFUSAL =
  */
 type AnswerStatus = "answered" | "refused" | "resting";
 const statusOf = (answer: string): AnswerStatus =>
-  /^\s*(our|the) published guides (don.t|do not) cover/i.test(answer) ? "refused" : "answered";
+  /guides? (don.t|do not|doesn.t) (yet )?cover|(isn.t|is not) something our (published )?guides|don.t have (any )?information in our (published )?guides/i.test(answer) ? "refused" : "answered";
 
 // ── simple in-memory rate limit (per server instance) ─────────────────────
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -156,6 +157,18 @@ async function ensureSession(
   return created.ok && created.data?.[0] ? String(created.data[0].id) : null;
 }
 
+/*
+  One index holds all three sites. A bitcoin glossary page is no source for a
+  question asked on Offramp, and a page about Wisconsin only for Wisconsin.
+*/
+function fits(url: string | null, question: string, brand: string | null): boolean {
+  if (!url) return true;
+  const state = url.match(/goldbuyer\.io\/states\/([a-z-]+)/)?.[1]?.replace(/-/g, " ");
+  if (state) return question.toLowerCase().includes(state);
+  if (/goldvsbitcoin\.org\/(?!gold-101)/.test(url)) return brand === "goldvsbitcoin" || /\b(bitcoin|btc|money|inflation|standard|debas\w+)\b/i.test(question);
+  return true;
+}
+
 interface ChatBody {
   question?: unknown;
   sessionId?: unknown;
@@ -197,17 +210,26 @@ export async function POST(request: Request) {
   const ip = clientIp(request);
   if (!isService && rateLimited(ip)) {
     return NextResponse.json(
-      { error: "Too many questions. Try again in a bit, or book the free consult at /consult." },
+      { error: "Too many questions. Try again in a bit, or call or text (512) 983-5997." },
       { status: 429 }
     );
   }
 
   const normalized = normalizeQuestion(question);
+  const brand = typeof body.brand === "string" ? normalizeBrand(body.brand) : "offramp";
   const sessionId = await ensureSession(
     uuid(body.sessionId) || null,
     request,
     typeof body.brand === "string" ? body.brand : null
   );
+
+  // ── 0. a question about Offramp itself: a written answer, no model ──────
+  const house = houseAnswer(question);
+  if (house) {
+    await rpc("log_question", { nq: normalized, answered: "cache", gap: false });
+    await logMessage({ session_id: sessionId, role: "assistant", skill: "learn", text: house.answer, cost_cents: 0 });
+    return NextResponse.json({ ...house, status: "answered" satisfies AnswerStatus, cached: true, sessionId });
+  }
 
   // ── 1. cache hit: serve from DB at $0 ──────────────────────────────────
   const cached = await selectRows(
@@ -237,7 +259,7 @@ export async function POST(request: Request) {
 
   // ── 2. retrieve from the corpus ────────────────────────────────────────
   const found = await retrieve(question);
-  const chunks = found.chunks.filter((c) => !breaksPromiseRule(c.chunk));
+  const chunks = found.chunks.filter((c) => !breaksPromiseRule(c.chunk) && fits(c.url, question, brand));
   const strictCount = Math.min(found.strictCount, chunks.length);
   const contentGap = strictCount < 2;
 
