@@ -26,7 +26,7 @@ export function OrganizationJsonLd() {
         "@context": "https://schema.org",
         ...ORG,
         logo: `${SITE}/icon.svg`,
-        image: `${SITE}/og-image.png`,
+        image: `${SITE}/opengraph-image`,
         description:
           "Offramp is a gold buyer in Austin, Texas. Its calculators and guides show what the gold in jewelry, coins and scrap is worth, and a person answers questions by phone, email or appointment.",
         address: {
@@ -92,7 +92,7 @@ export function ArticleJsonLd({
         description,
         url,
         mainEntityOfPage: url,
-        image: `${SITE}/og-image.png`,
+        image: `${SITE}/opengraph-image`,
         datePublished,
         dateModified: dateModified ?? datePublished,
         author: ORG,

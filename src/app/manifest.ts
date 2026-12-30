@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Offramp",
     short_name: "Offramp",
     description:
-      "Sell your gold for cash or Bitcoin. Free insured shipping, every piece assayed on camera, wire payment to your bank.",
+      "See what the gold in your jewelry, coins and scrap is worth, and ask a person in Austin, Texas.",
     start_url: "/",
     display: "standalone",
     theme_color: "#0E1A2B",

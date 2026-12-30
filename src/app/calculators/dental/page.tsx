@@ -1,295 +1,156 @@
-"use client";
+import { A, B, Bullets, P, PageFrame, Section, Table, Worked, type Faq } from "@/components/Article";
+import { GoldCalc } from "@/components/GoldCalc";
+import { WebApplicationJsonLd } from "@/components/JsonLd";
+import { GRAMS_PER_TROY_OZ, getPriceBasis, usd } from "@/lib/melt";
+import { SITE, pageMeta } from "@/lib/routes";
+import { SOURCES } from "@/lib/sources";
 
-import { useState, useMemo } from "react";
-import Link from "next/link";
-import { useGoldPrice } from "@/hooks/useGoldPrice";
+export const revalidate = 3600;
 
-/* ──────────────────────────── constants ──────────────────────────── */
+const PATH = "/calculators/dental";
+const DESCRIPTION =
+  "Dental gold isn't stamped, so its value is a range. Enter the weight of a crown or bridge and see the gold in it at 40%, 60% and 75% gold, with the price and date used.";
+export const metadata = pageMeta(PATH, "Dental Gold Calculator: How Much Is a Gold Crown Worth?", DESCRIPTION);
 
-const GRAMS_PER_OZ = 31.1035;
+const LEVELS = [
+  { label: "40% gold", purity: 0.4 },
+  { label: "60% gold", purity: 0.6 },
+  { label: "75% gold", purity: 0.75 },
+];
+const CROWN = 3;
 
-const DENTAL_KARATS = [
-  { label: "16K", purity: 0.667 },
-  { label: "18K", purity: 0.75 },
-  { label: "20K", purity: 0.833 },
-] as const;
+export default async function DentalPage() {
+  const price = await getPriceBasis();
+  const at = (grams: number, purity: number) => (price ? grams * purity * price.perGram : 0);
 
-const TYPICAL_WEIGHTS = [
-  { item: "Single Crown", range: "2 - 5g", avg: 3.5 },
-  { item: "Bridge (2-unit)", range: "3 - 8g", avg: 5.5 },
-  { item: "Bridge (3-unit)", range: "5 - 10g", avg: 7.5 },
-  { item: "Inlay / Onlay", range: "1 - 3g", avg: 2.0 },
-] as const;
-
-/* ──────────────────────────── helpers ──────────────────────────── */
-
-function fmt(n: number, decimals = 2) {
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-}
-
-function fmtUSD(n: number) {
-  return `$${fmt(n)}`;
-}
-
-/* ──────────────────────────── component ──────────────────────────── */
-
-export default function DentalGoldCalculator() {
-  const { goldPerOz, btcPrice } = useGoldPrice();
-  const [karatIdx, setKaratIdx] = useState(0); // default 16K
-  const [weight, setWeight] = useState<string>("3.5");
-  const [unit, setUnit] = useState<"g" | "oz">("g");
-
-  const weightNum = parseFloat(weight) || 0;
-  const selectedKarat = DENTAL_KARATS[karatIdx];
-  const pricePerGramPure = goldPerOz / GRAMS_PER_OZ;
-  const pricePerGram = pricePerGramPure * selectedKarat.purity;
-
-  const results = useMemo(() => {
-    const grams = unit === "oz" ? weightNum * GRAMS_PER_OZ : weightNum;
-    const meltValue = grams * pricePerGram;
-    const offrampPays = meltValue * 0.8;
-    const pawnPays = meltValue * 0.35;
-    const btcEquivalent = offrampPays / btcPrice;
-
-    return { grams, meltValue, offrampPays, pawnPays, btcEquivalent };
-  }, [weightNum, unit, pricePerGram, btcPrice]);
+  const faqs: Faq[] = [
+    {
+      question: "How much is a gold crown worth?",
+      answer: price
+        ? `At ${usd(price.spot)} a troy ounce on ${price.date}, a crown with ${CROWN} grams of metal holds ${usd(at(CROWN, 0.4))} of gold if the alloy is 40% gold and ${usd(at(CROWN, 0.75))} if it's 75%. That's the gold before fees, not an offer. Only a test shows which alloy you have.`
+        : "It depends on the weight of the metal and the alloy, which can run from no gold at all to about three quarters gold. Only a test shows which alloy you have.",
+    },
+    {
+      question: "What karat is dental gold?",
+      answer:
+        "Dental alloys aren't sold by karat and usually aren't stamped. Dentists group them by precious metal content. High noble alloys are at least 60% gold and platinum-group metals, with at least 40% gold. For comparison, 10K is 41.7% gold and 18K is 75%.",
+    },
+    {
+      question: "Is a silver-colored crown worth anything?",
+      answer:
+        "Sometimes. Some white crowns are gold mixed with palladium or platinum, and some are base metal with little value. Color doesn't settle it, so have it tested before you throw it away.",
+    },
+    {
+      question: "Do I need to take the tooth or porcelain off first?",
+      answer:
+        "No, and don't try to break it off at home, because small pieces of metal get lost. Just remember that tooth, cement and porcelain add weight that isn't gold. Ask the buyer how they'll allow for it.",
+    },
+    {
+      question: "Can I keep my old crown when the dentist replaces it?",
+      answer:
+        "Ask before the work starts. It's a fair question to ask your dentist, and it's easier to answer before the crown comes off than after.",
+    },
+  ];
 
   return (
-    <div className="relative min-h-screen bg-bg">
-      <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
+    <PageFrame
+      path={PATH}
+      crumb="Dental gold calculator"
+      parent={{ name: "Calculators", path: "/calculators" }}
+      title="How much is dental gold worth?"
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        price ? (
+          <>
+            A crown with {CROWN} grams of metal holds about {usd(at(CROWN, 0.4), 0)} to {usd(at(CROWN, 0.75), 0)} of gold,
+            using a gold price of {usd(price.spot)} an ounce on {price.date}. The range is wide because dental gold
+            isn&apos;t stamped and alloys differ. Some crowns have no gold at all. This is before fees, not an offer.
+          </>
+        ) : (
+          <>
+            Dental gold isn&apos;t stamped and alloys differ, so its value is a range until someone tests it. Enter the
+            weight below to see the gold content at three common levels, before fees.
+          </>
+        )
+      }
+      faqs={faqs}
+      faqTitle="Dental gold questions"
+      sources={[SOURCES.ada, SOURCES.nist, SOURCES.bbb]}
+      related={[
+        { href: "/sell-dental-gold", label: "How to sell dental gold" },
+        { href: "/calculators/scrap", label: "Scrap gold calculator" },
+        { href: "/learn/comparing-gold-offers", label: "How to compare gold offers" },
+      ]}
+    >
+      <WebApplicationJsonLd name="Dental gold calculator" description={DESCRIPTION} url={`${SITE}${PATH}`} />
+      <GoldCalc
+        options={LEVELS}
+        start={1}
+        startGrams={CROWN}
+        purityLabel="Share of the metal that's gold (a guess until it's tested)"
+      />
 
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
-        {/* ── Hero ── */}
-        <div className="text-center mb-12 animate-fade-in-up">
-          <p className="eyebrow mb-4">
-            Dental Gold Calculator
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream mb-6">
-            Dental Gold Value Calculator
-          </h1>
-          <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto">
-            Dental gold is typically 16K-20K purity and ranges from 1-10 grams
-            per piece. Calculate the value of your dental gold instantly.
-          </p>
-        </div>
+      <Section title="Why nobody can tell you the exact number from a photo">
+        <P>
+          Jewelry carries a stamp. Dental work doesn&apos;t. The American Dental Association sorts casting alloys by how
+          much precious metal they hold, and the groups are far apart.
+        </P>
+        <Table
+          text
+          head={["Group", "What's in it"]}
+          rows={[
+            ["High noble", "At least 60% gold and platinum-group metals, with at least 40% gold"],
+            ["Noble", "At least 25% gold and platinum-group metals, which can be mostly palladium"],
+            ["Mostly base metal", "Less than 25% precious metal, sometimes none"],
+          ]}
+          caption="From the American Dental Association's classification of casting alloys."
+        />
+        <P>
+          Your dental records may name the alloy. If the office that placed the crown can look it up, you&apos;ll know more
+          than most sellers do.
+        </P>
+      </Section>
 
-        {/* ── Calculator Card ── */}
-        <div
-          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "150ms" }}
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
-            Enter Your Dental Gold Details
-          </h2>
+      {price && (
+        <Section title="A worked example">
+          <Worked
+            title={`One crown, ${CROWN} grams of metal, 60% gold`}
+            lines={[
+              [`${CROWN} g × 60%`, `${(CROWN * 0.6).toFixed(2)} g of pure gold`],
+              [`÷ ${GRAMS_PER_TROY_OZ}`, `${((CROWN * 0.6) / GRAMS_PER_TROY_OZ).toFixed(4)} troy ounces`],
+              [`× ${usd(price.spot)} an ounce`, `${usd(at(CROWN, 0.6))} of gold`],
+            ]}
+            note={`${price.line} Gold only. Palladium and platinum in the alloy can add value, and a careful buyer will count them.`}
+          />
+        </Section>
+      )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-            {/* Purity Selector */}
-            <div>
-              <label className="block text-cream-45 font-body text-sm mb-2">
-                Estimated Purity
-              </label>
-              <div className="flex rounded-xl border border-cream-08 overflow-hidden">
-                {DENTAL_KARATS.map((k, i) => (
-                  <button
-                    key={k.label}
-                    onClick={() => setKaratIdx(i)}
-                    className={`flex-1 px-4 py-3 tabular-nums text-sm transition-colors ${
-                      karatIdx === i
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    {k.label}
-                  </button>
-                ))}
-              </div>
-              <p className="text-cream-35 tabular-nums text-xs mt-2">
-                {(selectedKarat.purity * 100).toFixed(1)}% pure gold
-              </p>
-            </div>
-
-            {/* Weight Input */}
-            <div>
-              <label className="block text-cream-45 font-body text-sm mb-2">
-                Weight
-              </label>
-              <div className="flex gap-3">
-                <div className="flex-1 relative">
-                  <input
-                    type="number"
-                    value={weight}
-                    onChange={(e) => setWeight(e.target.value)}
-                    placeholder="Enter weight"
-                    min="0"
-                    step="0.1"
-                    className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream tabular-nums text-lg focus:outline-none focus:border-gold-500 transition-colors"
-                  />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 tabular-nums text-sm">
-                    {unit === "g" ? "grams" : "troy oz"}
-                  </span>
-                </div>
-                <div className="flex rounded-xl border border-cream-08 overflow-hidden">
-                  <button
-                    onClick={() => setUnit("g")}
-                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
-                      unit === "g"
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    g
-                  </button>
-                  <button
-                    onClick={() => setUnit("oz")}
-                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
-                      unit === "oz"
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    oz
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Typical Weights Guide */}
-          <div className="bg-bg rounded-xl p-4 border border-cream-08 mb-6">
-            <p className="text-cream-45 font-body text-sm mb-3">
-              Typical Dental Gold Weights
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              {TYPICAL_WEIGHTS.map((tw) => (
-                <button
-                  key={tw.item}
-                  onClick={() => setWeight(String(tw.avg))}
-                  className="text-left bg-bg-card rounded-lg p-3 border border-cream-08 hover:border-gold-500/30 transition-colors cursor-pointer"
-                >
-                  <p className="text-cream font-body text-sm font-medium">{tw.item}</p>
-                  <p className="text-cream-35 tabular-nums text-xs mt-1">{tw.range}</p>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Results Panel */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            <div className="bg-bg rounded-xl p-5 border border-cream-08">
-              <p className="text-cream-45 font-body text-sm mb-1">Melt Value</p>
-              <p className="text-cream tabular-nums text-2xl">{fmtUSD(results.meltValue)}</p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">
-                {fmt(results.grams, 2)}g of {selectedKarat.label} dental gold
-              </p>
-            </div>
-            <div className="bg-bg rounded-xl p-5 border border-gold-500/30">
-              <p className="text-gold-500 font-body text-sm mb-1">Offramp Pays (80%)</p>
-              <p className="text-gold-400 tabular-nums text-2xl font-bold">
-                {fmtUSD(results.offrampPays)}
-              </p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">Best online offer</p>
-            </div>
-            <div className="bg-bg rounded-xl p-5 border border-cream-08">
-              <p className="text-cream-45 font-body text-sm mb-1">Pawn Shop Pays (~35%)</p>
-              <p className="text-red-400 tabular-nums text-2xl">{fmtUSD(results.pawnPays)}</p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">
-                You lose {fmtUSD(results.offrampPays - results.pawnPays)}
-              </p>
-            </div>
-            <div className="bg-bg rounded-xl p-5 border border-cream-08">
-              <p className="text-cream-45 font-body text-sm mb-1">BTC Equivalent</p>
-              <p className="text-cream tabular-nums text-2xl">
-                {results.btcEquivalent.toFixed(6)} BTC
-              </p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">
-                @ {fmtUSD(btcPrice)}/BTC
-              </p>
-            </div>
-          </div>
-
-          {/* CTA */}
-          <Link
-            href="/sell"
-            className="btn btn-primary w-full"
-          >
-            Sell Your Dental Gold to Offramp
-          </Link>
-        </div>
-
-        {/* ── Info Section ── */}
-        <div
-          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "300ms" }}
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
-            About Dental Gold
-          </h2>
-          <div className="space-y-4 text-cream-60 font-body leading-relaxed">
-            <p>
-              Dental gold is a specialized gold alloy used in crowns, bridges, inlays,
-              and onlays. It is typically between 16K and 20K purity, making it more
-              valuable per gram than most standard jewelry gold. Dental gold alloys are
-              designed for biocompatibility and durability, often containing small amounts
-              of palladium, platinum, or silver in addition to gold.
-            </p>
-            <p>
-              A single dental crown typically weighs between 2 and 5 grams, while bridges
-              can weigh 3 to 10 grams or more depending on the number of units. Even a
-              small amount of dental gold can be worth a significant amount due to its
-              high purity.
-            </p>
-            <p>
-              Many people have dental gold from old dental work sitting in a drawer. Whether
-              your dentist gave you a removed crown or you inherited dental gold, Offramp
-              makes it easy to convert this gold into cash or Bitcoin. We accept dental gold
-              in any condition, including pieces with porcelain or cement still attached.
-            </p>
-          </div>
-        </div>
-
-        {/* ── Related Links ── */}
-        <div className="animate-fade-in-up" style={{ animationDelay: "400ms" }}>
-          <h3 className="font-display text-xl text-cream mb-4">Related Tools</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link
-              href="/gold-calculator"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Gold Calculator
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                All karats &amp; weights
-              </p>
-            </Link>
-            <Link
-              href="/sell-dental-gold"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Sell Dental Gold
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                How it works
-              </p>
-            </Link>
-            <Link
-              href="/sell"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Start Selling
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                Free insured shipping
-              </p>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+      <Section title="Before you sell it">
+        <Bullets
+          items={[
+            <>
+              <B>Weigh it, and write down what&apos;s attached.</B> A crown with half a tooth in it isn&apos;t {CROWN} grams
+              of metal.
+            </>,
+            <>
+              <B>Keep it apart from jewelry.</B> A mixed bag gets priced as one unknown.
+            </>,
+            <>
+              <B>Ask how it will be tested.</B> A surface test can miss what&apos;s underneath. For several pieces, ask
+              whether the buyer melts them into one bar and tests that, and whether you get the result in writing.
+            </>,
+            <>
+              <B>Ask which metals you&apos;ll be paid for.</B> Some buyers price only the gold and say nothing about the
+              palladium or platinum.
+            </>,
+          ]}
+        />
+        <P>
+          <A href="/sell-dental-gold">How to sell dental gold</A> covers the steps in order.
+        </P>
+      </Section>
+    </PageFrame>
   );
 }

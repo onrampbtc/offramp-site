@@ -33,25 +33,50 @@ const nextConfig: NextConfig = {
       { source: "/embed/:path*", headers: [{ key: "Content-Security-Policy", value: "frame-ancestors *" }] },
     ];
   },
-  // Migration map per docs/BUILD-SPEC.md §3: thin bitcoin-keyword pages 301
-  // into /gold-to-bitcoin ("sell gold for bitcoin" = 20 searches/mo; BTC is a
-  // differentiator, not an acquisition channel). /blog/* 301s land in M3 when
-  // their /guides/ and /learn/ targets exist.
+  // Every redirect goes straight to a live page: no chains.
+  // permanent: false (Dec 2026) so a move is easy to undo. Search engines
+  // still follow it; switch to true once the new homes are settled.
   async redirects() {
+    const to = (destination: string, sources: string[]) =>
+      sources.map((source) => ({ source, destination, permanent: false }));
+    const SISTER = "https://goldvsbitcoin.org";
     return [
-      { source: "/sell-gold-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
-      { source: "/sell-jewelry-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
-      { source: "/sell-silver-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
-      { source: "/sell-gold-coins-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
-      { source: "/convert-gold-to-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
-      { source: "/mail-in-gold-for-bitcoin", destination: "/gold-to-bitcoin", permanent: true },
+      // Pages about paying in bitcoin: Offramp doesn't do this.
+      ...to("/sell", [
+        "/gold-to-bitcoin",
+        "/blog/best-way-to-convert-gold-to-bitcoin",
+        "/sell-gold-for-bitcoin",
+        "/sell-jewelry-for-bitcoin",
+        "/sell-silver-for-bitcoin",
+        "/sell-gold-coins-for-bitcoin",
+        "/convert-gold-to-bitcoin",
+        "/mail-in-gold-for-bitcoin",
+        "/precious-metals-to-crypto",
+      ]),
+      // Gold against bitcoin, and money history: these live on the sister site.
+      ...to(`${SISTER}/compare`, ["/guide/bitcoin-vs-gold"]),
+      ...to(`${SISTER}/compare/gold-vs-bitcoin-scarcity`, ["/guide/digital-gold"]),
+      ...to(`${SISTER}/compare/store-of-value`, ["/guide/store-of-value", "/blog/is-bitcoin-the-new-gold"]),
+      ...to(`${SISTER}/compare/should-i-hold-gold-or-bitcoin`, [
+        "/guide/gold-vs-bitcoin-investment",
+        "/blog/gold-vs-bitcoin-investment-comparison",
+        "/blog/should-i-sell-gold-for-bitcoin",
+      ]),
+      ...to(`${SISTER}/glossary/hard-money`, ["/guide/hard-money"]),
+      ...to(`${SISTER}/glossary/gold-standard`, ["/guide/gold-standard"]),
+      ...to(`${SISTER}/glossary/debasement`, ["/guide/money-printing"]),
+      ...to(`${SISTER}/gold-101/debasement-explained`, ["/guide/currency-debasement"]),
+      // One answer, one URL.
+      ...to("/calculators/dental", ["/worth/dental-gold"]),
+      ...to("/learn/comparing-gold-offers", ["/compare"]),
+      // It offered coins and bars for sale, which Offramp doesn't do.
+      ...to("/worth/gold-coins", ["/buy-gold"]),
+      // The old share image. Links to it still circulate.
+      ...to("/opengraph-image", ["/og-image.png", "/og-image.svg"]),
       // Pages that competed with each other for the same search (Dec 28 2026).
-      // Each pair now resolves to the one Google already ranks higher.
       { source: "/guide/when-to-sell-gold", destination: "/learn/is-now-a-good-time-to-sell-gold", permanent: true },
       { source: "/guide/best-place-sell-gold", destination: "/blog/best-place-to-sell-gold", permanent: true },
       { source: "/guide/where-to-sell-gold", destination: "/blog/best-place-to-sell-gold", permanent: true },
-      { source: "/guide/gold-vs-bitcoin-investment", destination: "/blog/gold-vs-bitcoin-investment-comparison", permanent: true },
-      { source: "/precious-metals-to-crypto", destination: "/gold-to-bitcoin", permanent: true },
     ];
   },
 };

@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd, WebApplicationJsonLd } from "@/components/JsonLd";
+import { pageMeta } from "@/lib/routes";
 import { SilverCalculator } from "@/components/SilverCalculator";
 import { getSilverSpot, GRAMS_PER_OZT, SILVER_PURITIES } from "@/lib/silver";
 
@@ -13,12 +13,11 @@ import { getSilverSpot, GRAMS_PER_OZT, SILVER_PURITIES } from "@/lib/silver";
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: "Silver Calculator | Sterling and Scrap Silver Value Today",
-  description:
-    "Free silver calculator with today's price. Find the melt value of sterling, scrap, coin and fine silver by the gram, ounce or pound.",
-  alternates: { canonical: "https://offrampgold.com/calculators/silver" },
-};
+export const metadata = pageMeta(
+  "/calculators/silver",
+  "Silver Calculator: Sterling and Scrap Silver Value Today",
+  "Free silver calculator with today's price. Find the melt value of sterling, scrap, coin and fine silver by the gram, ounce or pound."
+);
 
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 const WEIGHTS = [1, 10, 50, 100, 500, 1000];
@@ -85,7 +84,7 @@ export default async function SilverCalculatorPage() {
         </>
       ) : (
         <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
-          The live silver price is unavailable right now. Please try again in a few minutes.
+          The silver price isn&apos;t loading right now, so we won&apos;t show a number. Try again in a few minutes.
         </p>
       )}
 
@@ -120,7 +119,7 @@ export default async function SilverCalculatorPage() {
       </ul>
 
       <p className="mt-10 max-w-2xl font-body text-base leading-relaxed text-ink-2">
-        Offramp buys gold and does not buy silver today, so this page has nothing to sell you. Have old US coins? Use the{" "}
+        Offramp is a gold business and doesn&apos;t buy silver, so we have nothing to sell you here. Have old US coins? Use the{" "}
         <Link href="/calculators/junk-silver" className="text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
           junk silver calculator
         </Link>

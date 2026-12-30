@@ -1,607 +1,158 @@
-"use client";
-
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import Link from "next/link";
-import { useGoldPrice } from "@/hooks/useGoldPrice";
-import { WebApplicationJsonLd, FAQJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
+import { A, B, Bullets, P, PageFrame, Section, Table, Worked, type Faq } from "@/components/Article";
+import { GoldCalc } from "@/components/GoldCalc";
+import { WebApplicationJsonLd } from "@/components/JsonLd";
 import { SellNext } from "@/components/SellNext";
+import { GRAMS_PER_TROY_OZ, getPriceBasis, usd } from "@/lib/melt";
+import { SITE, pageMeta } from "@/lib/routes";
+import { SOURCES } from "@/lib/sources";
 
-/* ──────────────────────────── constants ──────────────────────────── */
+export const revalidate = 3600;
 
-const KARATS = [
-  { label: "10K", purity: 0.417 },
-  { label: "14K", purity: 0.583 },
-  { label: "18K", purity: 0.75 },
-  { label: "22K", purity: 0.917 },
-  { label: "24K", purity: 0.999 },
-] as const;
+const PATH = "/gold-calculator";
+const DESCRIPTION =
+  "Free gold calculator. Pick the karat, enter grams, pennyweight or troy ounces, and see what the gold is worth, with the price and date used.";
+export const metadata = pageMeta(PATH, "Gold Calculator: What Is My Gold Worth Today?", DESCRIPTION);
 
-const GRAMS_PER_OZ = 31.1035;
-const GRAMS_PER_DWT = 1.55517;
+const KARATS = [10, 14, 18, 22, 24];
+const STAMPS: Record<number, string> = {
+  10: "10K, 417, 416",
+  14: "14K, 585, 583",
+  18: "18K, 750",
+  22: "22K, 916",
+  24: "24K, 999",
+};
 
-// URL-shareable karat slugs, index-aligned with KARATS above
-const KARAT_SLUGS = ["10k", "14k", "18k", "22k", "24k"] as const;
+export default async function GoldCalculatorPage() {
+  const price = await getPriceBasis();
 
-function karatIndexFromSlug(slug: string | null): number | null {
-  if (!slug) return null;
-  // Accept both "14" and "14k" so hand-written links work.
-  const i = KARAT_SLUGS.findIndex((k) => k.replace("k", "") === slug.toLowerCase().replace("k", ""));
-  return i >= 0 ? i : null;
-}
+  const faqs: Faq[] = [
+    {
+      question: "How do I calculate what my gold is worth?",
+      answer: `Multiply the weight in grams by the karat over 24, divide by 31.1035, then multiply by the gold price per troy ounce.${
+        price
+          ? ` For 10 grams of 14K at ${usd(price.spot)} an ounce on ${price.date}, that's ${usd(price.melt(10, 14))}.`
+          : ""
+      }`,
+    },
+    {
+      question: "Is this what a buyer will pay me?",
+      answer:
+        "No. It's the value of all the gold in the piece. A buyer takes out testing, refining and their margin, so an offer will be lower. How much lower varies a lot, which is why it's worth getting more than one.",
+    },
+    {
+      question: "What's the difference between a troy ounce and a regular ounce?",
+      answer:
+        "Gold is priced by the troy ounce, which is 31.1035 grams. A kitchen or postal ounce is about 28.35 grams. If you weigh in regular ounces and use the troy price, you'll overstate your gold by nearly 10%. Weighing in grams avoids the problem.",
+    },
+    {
+      question: "How do I find the karat?",
+      answer:
+        "Look inside a ring band, on a chain's clasp, or on an earring post. A magnifying glass or a phone camera helps. Numbers like 585 and 750 are parts per thousand: 585 is 14K and 750 is 18K. Letters such as GP, GF or HGE mean a gold layer over another metal.",
+    },
+    {
+      question: "Do stones count?",
+      answer:
+        "Not in this number. A stone adds weight that isn't gold, so take it off before you trust the result. A good stone can have value of its own. Ask a jeweler about it separately.",
+    },
+  ];
 
-const BUYERS = [
-  { name: "Pawn Shop", low: 0.2, high: 0.35, accent: "text-red-400", highlight: false },
-  { name: "Local Jeweler", low: 0.4, high: 0.6, accent: "text-cream-60", highlight: false },
-  { name: "Online Buyer", low: 0.65, high: 0.75, accent: "text-cream-60", highlight: false },
-  { name: "Offramp", low: 0.8, high: 0.8, accent: "text-gold-400", highlight: true },
-] as const;
-
-const FAQS = [
-  {
-    q: "How accurate is this calculator?",
-    a: "Our calculator uses live gold spot prices updated every 60 seconds directly from global commodity exchanges. The \u201CMelt Value\u201D represents the theoretical value of the pure gold content in your item. The \u201COfframp Pays\u201D figure reflects our actual payout rate of 80%+ of melt value, which is significantly higher than most competitors. Final payout after assay may vary slightly based on the exact purity determined by our precision assay equipment analysis.",
-  },
-  {
-    q: "What karat is my gold?",
-    a: "Most gold jewelry sold in the US is 10K or 14K. European jewelry is often 18K. Look for a small stamp on the inside of rings, on clasps of necklaces, or on the back of pendants. Common stamps include \u201C10K\u201D, \u201C14K\u201D, \u201C585\u201D (14K), \u201C750\u201D (18K), \u201C916\u201D (22K), or \u201C999\u201D (24K). If you cannot find a stamp, select 10K as a conservative estimate \u2014 our professional assay will determine the exact purity.",
-  },
-  {
-    q: "How does Offramp determine the final price?",
-    a: "When we receive your gold, we test every piece with an precision assay equipment \u2014 the same technology used by refineries and the US Mint. This gives an exact purity reading to 0.01%. We record the entire assay process on video so you can verify the results. Your payout is calculated using the spot price at the time of assay multiplied by the verified purity and weight, at our published payout rate of 80%+.",
-  },
-  {
-    q: "Can I get paid in Bitcoin instead of cash?",
-    a: "Yes. Offramp is the first gold buyer built for the Bitcoin economy. You can choose to receive your payout as a bank wire (USD), a Bitcoin transfer to your wallet, or a combination of both. Bitcoin payouts are sent within 1 hour of assay confirmation. No exchange account needed \u2014 just provide your Bitcoin address.",
-  },
-  {
-    q: "What is the minimum amount of gold I can sell?",
-    a: "There is no strict minimum. However, because we provide free insured shipping and a professional professional assay for every order, we recommend sending at least 5 grams of gold (roughly one small ring or pendant) to make the process worthwhile. For items under 2 grams, the shipping and insurance costs may exceed the payout value.",
-  },
-];
-
-/* ──────────────────────────── helpers ──────────────────────────── */
-
-function fmt(n: number, decimals = 2) {
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-}
-
-function fmtUSD(n: number) {
-  return `$${fmt(n)}`;
-}
-
-function fmtBTC(n: number) {
-  if (n < 0.0001) return n.toFixed(8);
-  return n.toFixed(6);
-}
-
-function fmtSats(btc: number) {
-  return Math.round(btc * 1e8).toLocaleString("en-US");
-}
-
-/* ──────────────────────────── component ──────────────────────────── */
-
-function CalculatorInner() {
-  /* ── state ──
-     Defaults render on the server. useSearchParams() here made the whole page
-     bail out to client rendering, so crawlers received an empty <main> on the
-     site's best-ranking calculator. Shared-link params apply after mount. */
-  const [selectedKarat, setSelectedKarat] = useState(1); // default 14K
-  const [weightGrams, setWeightGrams] = useState(10);
-  const firstSync = useRef(true);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const k = karatIndexFromSlug(params.get("k"));
-    const g = parseFloat(params.get("g") ?? "");
-    /* eslint-disable react-hooks/set-state-in-effect -- one-time read of the URL, which the server can't see */
-    if (k !== null && k !== undefined) setSelectedKarat(k);
-    if (!isNaN(g) && g > 0) setWeightGrams(g);
-    /* eslint-enable react-hooks/set-state-in-effect */
-  }, []);
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-  const [copied, setCopied] = useState(false);
-
-  /* ── keep the URL in sync so every result is a shareable, indexable page ── */
-  useEffect(() => {
-    // Leave the URL alone until the visitor changes something.
-    if (firstSync.current) {
-      firstSync.current = false;
-      return;
-    }
-    const params = new URLSearchParams();
-    params.set("k", KARAT_SLUGS[selectedKarat]);
-    params.set("g", String(weightGrams));
-    const next = `${window.location.pathname}?${params.toString()}`;
-    window.history.replaceState(null, "", next);
-  }, [selectedKarat, weightGrams]);
-
-  const copyShareLink = useCallback(() => {
-    if (typeof window === "undefined") return;
-    navigator.clipboard?.writeText(window.location.href).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  }, []);
-
-  /* ── live prices ── */
-  const { goldPerOz: spotPricePerOz, btcPrice, lastUpdated, isLive } = useGoldPrice();
-
-  /* ── derived calculations ── */
-  const calc = useMemo(() => {
-    const purity = KARATS[selectedKarat].purity;
-    const spotPerGram = spotPricePerOz / GRAMS_PER_OZ;
-    const meltValue = weightGrams * purity * spotPerGram;
-    const offrampPays = meltValue * 0.8;
-    const pawnPays = meltValue * 0.35;
-    const savings = offrampPays - pawnPays;
-    const offrampBTC = offrampPays / btcPrice;
-
-    return {
-      purity,
-      spotPerGram,
-      meltValue,
-      offrampPays,
-      pawnPays,
-      savings,
-      offrampBTC,
-      weightOz: weightGrams / GRAMS_PER_OZ,
-      weightDwt: weightGrams / GRAMS_PER_DWT,
-    };
-  }, [selectedKarat, weightGrams, spotPricePerOz, btcPrice]);
-
-  /* ── weight adjustment ── */
-  const adjustWeight = (delta: number) => {
-    setWeightGrams((prev) => {
-      const next = Math.round((prev + delta) * 10) / 10;
-      return Math.max(0.1, next);
-    });
-  };
-
-  return (
-    <div className="relative min-h-screen bg-bg">
-      {/* radial glow behind hero */}
-      <div className="pointer-events-none absolute inset-0 bg-hero-radial" />
-
-      {/* ════════════════════════ HERO ════════════════════════ */}
-      <section className="relative px-4 pt-32 pb-16 text-center sm:px-6 lg:px-8">
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-cream sm:text-5xl lg:text-6xl">
-          Gold Value Calculator
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl font-body text-lg text-cream-60 sm:text-xl">
-          Calculate your gold&rsquo;s value in USD and Bitcoin.
-          <br className="hidden sm:block" /> Live spot prices. Updated every 60
-          seconds.
-        </p>
-      </section>
-
-      {/* ════════════════════════ CALCULATOR ════════════════════════ */}
-      <section className="relative mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-cream-15 bg-bg-card p-6 sm:p-10">
-          {/* ── Karat Selector ── */}
-          <div className="mb-8">
-            <label className="mb-3 block font-body text-sm font-semibold text-ink">
-              Gold Purity (Karat)
-            </label>
-            <div className="flex flex-wrap gap-2 sm:gap-3">
-              {KARATS.map((k, i) => (
-                <button
-                  key={k.label}
-                  onClick={() => setSelectedKarat(i)}
-                  className={`relative rounded-lg border px-5 py-3 tabular-nums text-sm font-medium transition-all duration-200 sm:px-6 sm:text-base ${
-                    selectedKarat === i
-                      ? "border-gold-500 bg-gold-500/10 text-gold-400"
-                      : "border-cream-15 bg-bg-card text-cream-60 hover:border-cream-25 hover:text-cream"
-                  }`}
-                >
-                  {k.label}
-                  <span className="mt-0.5 block text-xs text-cream-35">
-                    {(k.purity * 100).toFixed(1)}%
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* ── Weight Input ── */}
-          <div className="mb-8">
-            <label className="mb-3 block font-body text-sm font-semibold text-ink">
-              Weight
-            </label>
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => adjustWeight(-1)}
-                className="flex h-12 w-12 items-center justify-center rounded-lg border border-cream-15 bg-bg-card text-xl text-cream-60 transition-colors hover:border-cream-25 hover:text-cream active:bg-brand-50"
-              >
-                &minus;
-              </button>
-              <div className="relative flex-1">
-                <input
-                  type="number"
-                  min="0.1"
-                  step="0.1"
-                  value={weightGrams}
-                  onChange={(e) => {
-                    const v = parseFloat(e.target.value);
-                    if (!isNaN(v) && v > 0) setWeightGrams(v);
-                  }}
-                  className="w-full rounded-lg border border-cream-15 bg-bg px-4 py-3 pr-16 tabular-nums text-2xl text-cream outline-none transition-colors focus:border-gold-500 focus:ring-1 focus:ring-gold-500/30 [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                />
-                <span className="absolute right-4 top-1/2 -translate-y-1/2 tabular-nums text-sm text-cream-45">
-                  grams
-                </span>
-              </div>
-              <button
-                onClick={() => adjustWeight(1)}
-                className="flex h-12 w-12 items-center justify-center rounded-lg border border-cream-15 bg-bg-card text-xl text-cream-60 transition-colors hover:border-cream-25 hover:text-cream active:bg-brand-50"
-              >
-                +
-              </button>
-            </div>
-            {/* conversion readout */}
-            <div className="mt-2 flex gap-4 tabular-nums text-xs text-cream-35">
-              <span>{fmt(calc.weightOz, 3)} oz</span>
-              <span>{fmt(calc.weightDwt, 2)} dwt</span>
-            </div>
-          </div>
-
-          {/* ── Live Prices ── */}
-          <div className="mb-8 flex flex-col gap-3 rounded-xl border border-cream-08 bg-bg/60 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-6">
-              <div>
-                <span className="label-caps block">
-                  Gold Spot
-                </span>
-                <span className="tabular-nums text-lg text-cream sm:text-xl">
-                  {fmtUSD(spotPricePerOz)}
-                  <span className="text-xs text-cream-35"> /oz</span>
-                </span>
-              </div>
-              <div className="h-8 w-px bg-brand-50" />
-              <div>
-                <span className="label-caps block">
-                  Bitcoin
-                </span>
-                <span className="tabular-nums text-lg text-cream sm:text-xl">
-                  {fmtUSD(btcPrice)}
-                </span>
-              </div>
-            </div>
-            <div className="flex items-center gap-2 text-xs text-cream-35">
-              <span className="relative flex h-2 w-2">
-                <span className={`relative inline-flex h-2 w-2 rounded-full ${isLive ? "bg-green-500" : "bg-yellow-500"}`} />
-              </span>
-              <span>
-                {isLive ? "Live" : "Loading"} &middot; Updated {lastUpdated || "--:--:--"}
-              </span>
-            </div>
-          </div>
-
-          {/* ── Results Panel ── */}
-          <div className="relative overflow-hidden rounded-xl border border-line-2 bg-tint p-6 sm:p-8">
-
-            <h3 className="mb-6 font-display text-xl text-cream-60 sm:text-2xl">
-              Your Gold&rsquo;s Value
-            </h3>
-
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {/* Melt Value */}
-              <div className="rounded-lg border border-cream-08 bg-bg/50 p-4">
-                <span className="label-caps block">
-                  Melt Value
-                </span>
-                <span className="mt-1 block tabular-nums text-2xl text-cream sm:text-3xl">
-                  {fmtUSD(calc.meltValue)}
-                </span>
-                <span className="mt-1 block text-xs text-cream-35">
-                  {fmt(weightGrams, 1)}g &times; {(calc.purity * 100).toFixed(1)}%
-                  &times; {fmtUSD(calc.spotPerGram)}/g
-                </span>
-              </div>
-
-              {/* Offramp Pays */}
-              <div className="rounded-lg border border-gold-500/30 bg-gold-500/[0.06] p-4">
-                <span className="eyebrow block">
-                  Offramp Pays
-                </span>
-                <span className="mt-1 block tabular-nums text-3xl font-medium text-gold-400 sm:text-4xl">
-                  {fmtUSD(calc.offrampPays)}
-                </span>
-                <span className="mt-1 block text-xs text-gold-600">
-                  80% of melt value
-                </span>
-              </div>
-
-              {/* In Bitcoin */}
-              <div className="rounded-lg border border-cream-08 bg-bg/50 p-4">
-                <span className="label-caps block">
-                  In Bitcoin
-                </span>
-                <span className="mt-1 block tabular-nums text-2xl text-cream sm:text-3xl">
-                  {fmtBTC(calc.offrampBTC)}
-                  <span className="ml-1 text-sm text-cream-35">BTC</span>
-                </span>
-                <span className="mt-1 block tabular-nums text-xs text-cream-35">
-                  {fmtSats(calc.offrampBTC)} sats
-                </span>
-              </div>
-
-              {/* Pawn Shop Pays */}
-              <div className="rounded-lg border border-cream-08 bg-bg/50 p-4">
-                <span className="label-caps block">
-                  Pawn Shop Pays
-                </span>
-                <span className="mt-1 block tabular-nums text-2xl text-red-400/80 sm:text-3xl">
-                  {fmtUSD(calc.pawnPays)}
-                </span>
-                <span className="mt-1 block text-xs text-cream-35">
-                  ~35% of melt value
-                </span>
-              </div>
-
-              {/* You Save */}
-              <div className="rounded-lg border border-green-500/20 bg-green-500/[0.04] p-4 sm:col-span-2 lg:col-span-2">
-                <span className="label-caps block text-green-400">
-                  You Save with Offramp
-                </span>
-                <span className="mt-1 block tabular-nums text-3xl font-medium text-green-400 sm:text-4xl">
-                  +{fmtUSD(calc.savings)}
-                </span>
-                <span className="mt-1 block text-xs text-green-400/60">
-                  compared to a typical pawn shop
-                </span>
-              </div>
-            </div>
-
-            {/* ── Share this result ── */}
-            <div className="relative mt-6 flex flex-col items-center gap-3 border-t border-cream-08 pt-6 sm:flex-row sm:justify-between">
-              <p className="font-body text-xs text-cream-45">
-                Share this estimate, the link saves your karat and weight.
-              </p>
-              <button
-                onClick={copyShareLink}
-                className="btn btn-secondary"
-              >
-                {copied ? (
-                  <>
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                    </svg>
-                    Link copied
-                  </>
-                ) : (
-                  <>
-                    <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" />
-                    </svg>
-                    Copy shareable link
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <p className="mt-6 text-center font-body text-sm text-cream-45">
-          Prefer to just photograph it?{" "}
-          <Link href="/ask" className="text-gold-500 hover:text-gold-400 transition-colors underline underline-offset-4">
-            Ask Offramp
-          </Link>{" "}
-          reads the hallmarks from a photo and gives you a provisional range.
-        </p>
-      </section>
-
-      {/* ════════════════════════ COMPARISON TABLE ════════════════════════ */}
-      <section className="mx-auto mt-20 max-w-4xl px-4 sm:px-6 lg:px-8">
-        <h2 className="mb-2 text-center font-display text-3xl font-semibold text-cream sm:text-4xl">
-          Compare Payouts
-        </h2>
-        <p className="mb-10 text-center font-body text-cream-45">
-          See how Offramp stacks up against the competition.
-        </p>
-
-        <div className="overflow-x-auto rounded-xl border border-cream-15">
-          {/* Phones: the payout share moves under the buyer name, so all four facts fit without sideways scrolling. */}
-          <table className="w-full text-left">
-            <thead>
-              <tr className="border-b border-cream-08 bg-bg-card">
-                <th className="label-caps px-3 py-4 sm:px-5">
-                  Buyer
-                </th>
-                <th className="label-caps hidden px-5 py-4 sm:table-cell">
-                  Typical Payout
-                </th>
-                <th className="label-caps px-3 py-4 text-right sm:px-5">
-                  Your Gold Value
-                </th>
-                <th className="label-caps px-3 py-4 text-right sm:px-5">
-                  Difference
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {BUYERS.map((b) => {
-                const midPayout = ((b.low + b.high) / 2) * calc.meltValue;
-                const diff = midPayout - calc.offrampPays;
-                const isOfframp = !!b.highlight;
-
-                return (
-                  <tr
-                    key={b.name}
-                    className={`border-b border-cream-08 transition-colors ${
-                      isOfframp
-                        ? "bg-gold-500/[0.06]"
-                        : "bg-bg-card hover:bg-bg-card-hover"
-                    }`}
-                  >
-                    <td className="px-3 py-4 sm:px-5">
-                      <span
-                        className={`font-body text-sm font-semibold ${
-                          isOfframp ? "text-gold-400" : "text-cream"
-                        }`}
-                      >
-                        {b.name}
-                      </span>
-                      <span className="block tabular-nums text-sm text-cream-60 sm:hidden">
-                        {(b.low * 100).toFixed(0)}
-                        {b.low !== b.high
-                          ? `\u2013${(b.high * 100).toFixed(0)}`
-                          : ""}
-                        %
-                        {isOfframp && "+"}
-                      </span>
-                    </td>
-                    <td className="hidden px-5 py-4 sm:table-cell">
-                      <span className="tabular-nums text-sm text-cream-60">
-                        {(b.low * 100).toFixed(0)}
-                        {b.low !== b.high
-                          ? `\u2013${(b.high * 100).toFixed(0)}`
-                          : ""}
-                        %
-                        {isOfframp && "+"}
-                      </span>
-                    </td>
-                    <td className="px-3 py-4 text-right sm:px-5">
-                      <span
-                        className={`tabular-nums text-base font-medium ${b.accent}`}
-                      >
-                        {fmtUSD(midPayout)}
-                      </span>
-                    </td>
-                    <td className="px-3 py-4 text-right sm:px-5">
-                      {isOfframp ? (
-                        <span className="tabular-nums text-sm font-medium text-gold-400">
-                          &ndash;
-                        </span>
-                      ) : (
-                        <span className="tabular-nums text-sm font-medium text-red-400">
-                          {diff < 0 ? "\u2212" : ""}
-                          {fmtUSD(Math.abs(diff))}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </section>
-
-      {/* ════════════════════════ CTA ════════════════════════ */}
-      <section className="mx-auto mt-24 max-w-3xl px-4 text-center sm:px-6 lg:px-8">
-        <h2 className="font-display text-3xl font-semibold text-cream sm:text-4xl">
-          Like what you see?
-        </h2>
-        <p className="mx-auto mt-4 max-w-xl font-body text-lg text-cream-60">
-          Get your free insured kit and sell your gold to Offramp.
-        </p>
-        <Link
-          href="/get-started"
-          className="btn btn-primary mt-8"
-        >
-          Get Your Free Kit
-          <svg
-            className="h-4 w-4"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2.5}
-            stroke="currentColor"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
-            />
-          </svg>
-        </Link>
-      </section>
-
-      {/* ════════════════════════ FAQ ════════════════════════ */}
-      <section className="mx-auto mt-28 max-w-3xl px-4 pb-32 sm:px-6 lg:px-8">
-        <h2 className="mb-10 text-center font-display text-3xl font-semibold text-cream sm:text-4xl">
-          Frequently Asked Questions
-        </h2>
-
-        <div className="divide-y divide-cream-08 rounded-xl border border-cream-15">
-          {FAQS.map((faq, i) => {
-            const isOpen = openFaq === i;
-
-            return (
-              <div key={i} className="group">
-                <button
-                  onClick={() => setOpenFaq(isOpen ? null : i)}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left transition-colors hover:bg-brand-50/40"
-                >
-                  <span className="font-body text-base font-medium text-cream">
-                    {faq.q}
-                  </span>
-                  <span
-                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-cream-15 text-cream-45 transition-transform duration-300 ${
-                      isOpen ? "rotate-45" : ""
-                    }`}
-                  >
-                    <svg
-                      className="h-3.5 w-3.5"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      strokeWidth={2}
-                      stroke="currentColor"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        d="M12 4.5v15m7.5-7.5h-15"
-                      />
-                    </svg>
-                  </span>
-                </button>
-
-                <div
-                  className={`grid transition-all duration-300 ease-in-out ${
-                    isOpen
-                      ? "grid-rows-[1fr] opacity-100"
-                      : "grid-rows-[0fr] opacity-0"
-                  }`}
-                >
-                  <div className="overflow-hidden">
-                    <p className="px-6 pb-5 font-body text-sm leading-relaxed text-cream-60">
-                      {faq.a}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-      <SellNext source="gold-calculator" />
-    </div>
-  );
-}
-
-/* ──────────────────────────── page (structured data) ──────────────────────────── */
-
-export default function GoldCalculatorPage() {
   return (
     <>
-      <WebApplicationJsonLd
-        name="Gold Value Calculator"
-        description="Calculate the live melt value and Offramp payout for 10K, 14K, 18K, 22K, and 24K gold in USD and Bitcoin. Updated every 60 seconds from global spot prices."
-        url="https://offrampgold.com/gold-calculator"
-      />
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: "https://offrampgold.com" },
-          { name: "Gold Value Calculator", url: "https://offrampgold.com/gold-calculator" },
+      <PageFrame
+        path={PATH}
+        crumb="Gold calculator"
+        parent={{ name: "Calculators", path: "/calculators" }}
+        title="Gold calculator"
+        description={DESCRIPTION}
+        article={false}
+        next={false}
+        answer={
+          price ? (
+            <>
+              Pick the karat and enter the weight to see what the gold in your piece is worth. On {price.date}, at{" "}
+              {usd(price.spot)} a troy ounce, a gram held {usd(price.melt(1, 14))} of gold at 14K and{" "}
+              {usd(price.melt(1, 18))} at 18K. That&apos;s before fees and isn&apos;t an offer.
+            </>
+          ) : (
+            <>
+              Pick the karat and enter the weight to see what the gold in your piece is worth, before fees. It isn&apos;t an
+              offer, and a buyer will pay less.
+            </>
+          )
+        }
+        faqs={faqs}
+        faqTitle="Gold calculator questions"
+        sources={[SOURCES.nist, SOURCES.ftcGold, SOURCES.lbma]}
+        related={[
+          { href: "/gold-price", label: "Gold price today" },
+          { href: "/calculators/14k", label: "14K calculator" },
+          { href: "/calculators/scrap", label: "Scrap gold calculator" },
+          { href: "/calculators/dental", label: "Dental gold calculator" },
+          { href: "/widget", label: "Put this calculator on your site" },
         ]}
-      />
-      <FAQJsonLd
-        questions={FAQS.map((f) => ({ question: f.q, answer: f.a }))}
-      />
-      <CalculatorInner />
+      >
+        <WebApplicationJsonLd name="Gold calculator" description={DESCRIPTION} url={`${SITE}${PATH}`} />
+        <GoldCalc share />
+
+        {price && (
+          <Section title="Gold content by karat">
+            <Table
+              head={["Karat", "Common stamps", "Gold in it", "Per gram", "Per pennyweight"]}
+              rows={KARATS.map((k) => [
+                `${k}K`,
+                STAMPS[k],
+                k === 24 ? "99.9%" : `${((k / 24) * 100).toFixed(1)}%`,
+                usd(price.melt(1, k)),
+                usd(price.melt(GRAMS_PER_TROY_OZ / 20, k)),
+              ])}
+              caption={price.line}
+            />
+          </Section>
+        )}
+
+        <Section title="How the math works">
+          <P>
+            Gold is quoted by the troy ounce of pure metal. Your piece is weighed in grams and is only partly gold. So
+            there are three steps: find the pure gold, turn grams into troy ounces, and multiply by the price.
+          </P>
+          {price && (
+            <Worked
+              title="A 22 gram chain stamped 14K"
+              lines={[
+                ["22 g × 14/24", `${((22 * 14) / 24).toFixed(2)} g of pure gold`],
+                [`÷ ${GRAMS_PER_TROY_OZ}`, `${((22 * 14) / 24 / GRAMS_PER_TROY_OZ).toFixed(4)} troy ounces`],
+                [`× ${usd(price.spot)} an ounce`, `${usd(price.melt(22, 14))} of gold`],
+              ]}
+              note={`${price.line} Gold content before fees, not an offer.`}
+            />
+          )}
+        </Section>
+
+        <Section title="Get a better number">
+          <Bullets
+            items={[
+              <>
+                <B>Weigh in grams.</B> A small digital scale that reads to 0.1 gram is plenty.
+              </>,
+              <>
+                <B>Weigh each karat separately.</B> One 10K ring in a 14K pile throws off both.
+              </>,
+              <>
+                <B>Take off what isn&apos;t gold.</B> Stones, steel springs, watch parts and thread.
+              </>,
+              <>
+                <B>Doubt the stamp a little.</B> It&apos;s the maker&apos;s claim. A buyer will test the metal and pay on
+                the test. <A href="/learn/gold-stamps">What the stamps mean</A>.
+              </>,
+            ]}
+          />
+          <P>
+            When you have an offer in hand, <A href="/calculators/pawn-comparison">check it against the gold</A>.
+          </P>
+        </Section>
+      </PageFrame>
+      <SellNext source="gold-calculator" />
+      <div className="h-16" />
     </>
   );
 }

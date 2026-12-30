@@ -1,420 +1,108 @@
-"use client";
+import { A, B, Bullets, P, PageFrame, Section, Table, type Faq } from "@/components/Article";
+import { GoldCalc } from "@/components/GoldCalc";
+import { WebApplicationJsonLd } from "@/components/JsonLd";
+import { getPriceBasis, usd } from "@/lib/melt";
+import { SITE, pageMeta } from "@/lib/routes";
+import { SOURCES } from "@/lib/sources";
 
-import { useState, useMemo } from "react";
-import Link from "next/link";
-import { useGoldPrice } from "@/hooks/useGoldPrice";
+export const revalidate = 3600;
 
-/* ──────────────────────────── constants ──────────────────────────── */
+const PATH = "/calculators/pawn-comparison";
+const DESCRIPTION =
+  "Got a gold offer from a pawn shop, jeweler or mail-in buyer? Enter the weight, karat and offer to see what share of the gold you'd be paid.";
+export const metadata = pageMeta(PATH, "Is My Gold Offer Fair? Pawn Shop Offer Calculator", DESCRIPTION);
 
-const GRAMS_PER_OZ = 31.1035;
+const GRAMS = 20;
+const OFFERS = [0.4, 0.6, 0.8];
 
-const KARATS = [
-  { label: "10K", purity: 0.417 },
-  { label: "14K", purity: 0.583 },
-  { label: "18K", purity: 0.75 },
-  { label: "22K", purity: 0.917 },
-  { label: "24K", purity: 0.999 },
-] as const;
+export default async function OfferPage() {
+  const price = await getPriceBasis();
+  const content = price ? price.melt(GRAMS, 14) : 0;
 
-const BUYERS = [
-  {
-    name: "Pawn Shop",
-    low: 0.2,
-    high: 0.55,
-    color: "text-red-400",
-    borderColor: "border-red-400/20",
-    bgColor: "bg-red-400/5",
-    description: "Walk-in, quick cash",
-    highlight: false,
-  },
-  {
-    name: "Local Jeweler",
-    low: 0.4,
-    high: 0.6,
-    color: "text-cream-60",
-    borderColor: "border-cream-08",
-    bgColor: "bg-bg",
-    description: "Trade-in or purchase",
-    highlight: false,
-  },
-  {
-    name: "Online Buyer",
-    low: 0.65,
-    high: 0.75,
-    color: "text-cream-60",
-    borderColor: "border-cream-08",
-    bgColor: "bg-bg",
-    description: "Mail-in services",
-    highlight: false,
-  },
-  {
-    name: "Offramp",
-    low: 0.8,
-    high: 0.8,
-    color: "text-gold-400",
-    borderColor: "border-gold-500/30",
-    bgColor: "bg-gold-500/5",
-    description: "Cash or Bitcoin",
-    highlight: true,
-  },
-] as const;
-
-/* ──────────────────────────── helpers ──────────────────────────── */
-
-function fmt(n: number, decimals = 2) {
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-}
-
-function fmtUSD(n: number) {
-  return `$${fmt(n)}`;
-}
-
-/* ──────────────────────────── component ──────────────────────────── */
-
-export default function PawnComparisonCalculator() {
-  const { goldPerOz, btcPrice } = useGoldPrice();
-  const [karatIdx, setKaratIdx] = useState(1); // default 14K
-  const [weight, setWeight] = useState<string>("10");
-  const [unit, setUnit] = useState<"g" | "oz">("g");
-
-  const weightNum = parseFloat(weight) || 0;
-  const selectedKarat = KARATS[karatIdx];
-  const pricePerGramPure = goldPerOz / GRAMS_PER_OZ;
-  const pricePerGram = pricePerGramPure * selectedKarat.purity;
-
-  const results = useMemo(() => {
-    const grams = unit === "oz" ? weightNum * GRAMS_PER_OZ : weightNum;
-    const meltValue = grams * pricePerGram;
-
-    const buyerResults = BUYERS.map((b) => {
-      const avgRate = (b.low + b.high) / 2;
-      const lowPay = meltValue * b.low;
-      const highPay = meltValue * b.high;
-      const avgPay = meltValue * avgRate;
-      return { ...b, lowPay, highPay, avgPay };
-    });
-
-    const offrampPay = meltValue * 0.8;
-    const pawnAvg = meltValue * ((0.2 + 0.55) / 2);
-    const savings = offrampPay - pawnAvg;
-    const btcEquivalent = offrampPay / btcPrice;
-
-    return { grams, meltValue, buyerResults, offrampPay, savings, btcEquivalent };
-  }, [weightNum, unit, pricePerGram, btcPrice]);
-
-  // Width of bar in the comparison (percentage relative to Offramp)
-  const maxPay = results.buyerResults[results.buyerResults.length - 1]?.highPay || 1;
+  const faqs: Faq[] = [
+    {
+      question: "How do I know if a pawn shop's gold offer is fair?",
+      answer:
+        "Divide the offer by the gold content of the piece. That gives you the share you're being paid. Then get the same share from at least one other buyer on the same day. There's no official fair number, so the comparison is what tells you.",
+    },
+    {
+      question: "Why is a pawn shop's offer lower than the calculator?",
+      answer:
+        "The calculator shows all the gold in the piece. A shop has to test it, pay to have it refined, carry the risk that the price falls, and make a profit. A shop may also be quoting a loan against the piece instead of buying it, so ask which one it is.",
+    },
+    {
+      question: "Can I use this for a jeweler or a mail-in buyer?",
+      answer:
+        "Yes. The math doesn't care who made the offer. Take off any fee, shipping charge or minimum before you type the offer in, so you're comparing what you'd really receive.",
+    },
+  ];
 
   return (
-    <div className="relative min-h-screen bg-bg">
-      <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
+    <PageFrame
+      path={PATH}
+      crumb="Check an offer"
+      parent={{ name: "Calculators", path: "/calculators" }}
+      title="Is that gold offer fair? Check it against the gold"
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        <>
+          Enter the karat, the weight and the offer. You&apos;ll see what share of the gold you&apos;d be paid. No buyer pays
+          100%, because testing, refining and profit come out of it. The share is how you compare a pawn shop, a jeweler and
+          a mail-in buyer fairly.
+        </>
+      }
+      faqs={faqs}
+      faqTitle="Questions about offers"
+      sources={[SOURCES.bbb, SOURCES.nist]}
+      related={[
+        { href: "/learn/comparing-gold-offers", label: "How to compare gold offers" },
+        { href: "/guide/pawn-shop-gold-prices", label: "How pawn shops price gold" },
+        { href: "/blog/best-place-to-sell-gold", label: "Best place to sell gold" },
+      ]}
+    >
+      <WebApplicationJsonLd name="Gold offer calculator" description={DESCRIPTION} url={`${SITE}${PATH}`} />
+      <GoldCalc offer startGrams={GRAMS} />
 
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
-        {/* ── Hero ── */}
-        <div className="text-center mb-12 animate-fade-in-up">
-          <p className="eyebrow mb-4">
-            Gold Buyer Comparison
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream mb-6">
-            Pawn Shop vs Offramp: Gold Value Comparison
-          </h1>
-          <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto">
-            Pawn shops typically pay 20-55% of gold&apos;s melt value due to overhead
-            costs and profit margins. See how much more Offramp pays.
-          </p>
-        </div>
+      {price && (
+        <Section title="What the share looks like in dollars">
+          <P>
+            Take {GRAMS} grams of 14K. It holds {usd(content)} of gold. Here&apos;s what three offers would leave you with.
+            These are examples of the math, not claims about what any kind of buyer pays.
+          </P>
+          <Table
+            head={["Share of the gold", "You're paid", "The buyer keeps"]}
+            rows={OFFERS.map((o) => [`${o * 100}%`, usd(content * o), usd(content * (1 - o))])}
+            caption={price.line}
+          />
+        </Section>
+      )}
 
-        {/* ── Calculator Card ── */}
-        <div
-          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "150ms" }}
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
-            Enter Your Gold Details
-          </h2>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
-            {/* Karat Selector */}
-            <div>
-              <label className="block text-cream-45 font-body text-sm mb-2">
-                Gold Purity (Karat)
-              </label>
-              <div className="flex rounded-xl border border-cream-08 overflow-hidden">
-                {KARATS.map((k, i) => (
-                  <button
-                    key={k.label}
-                    onClick={() => setKaratIdx(i)}
-                    className={`flex-1 px-2 sm:px-3 py-3 tabular-nums text-sm transition-colors ${
-                      karatIdx === i
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    {k.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Weight Input */}
-            <div>
-              <label className="block text-cream-45 font-body text-sm mb-2">
-                Weight
-              </label>
-              <div className="flex gap-3">
-                <div className="flex-1 relative">
-                  <input
-                    type="number"
-                    value={weight}
-                    onChange={(e) => setWeight(e.target.value)}
-                    placeholder="Enter weight"
-                    min="0"
-                    step="0.1"
-                    className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream tabular-nums text-lg focus:outline-none focus:border-gold-500 transition-colors"
-                  />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 tabular-nums text-sm">
-                    {unit === "g" ? "grams" : "troy oz"}
-                  </span>
-                </div>
-                <div className="flex rounded-xl border border-cream-08 overflow-hidden">
-                  <button
-                    onClick={() => setUnit("g")}
-                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
-                      unit === "g"
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    g
-                  </button>
-                  <button
-                    onClick={() => setUnit("oz")}
-                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
-                      unit === "oz"
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    oz
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Melt Value Header */}
-          <div className="bg-bg rounded-xl p-4 border border-cream-08 mb-6 text-center">
-            <p className="text-cream-45 font-body text-sm">
-              {selectedKarat.label} Gold Melt Value ({fmt(results.grams, 2)}g)
-            </p>
-            <p className="text-cream font-display text-3xl font-bold mt-1">
-              {fmtUSD(results.meltValue)}
-            </p>
-          </div>
-
-          {/* ── Side-by-Side Comparison ── */}
-          <div className="space-y-4 mb-8">
-            <p className="label-caps">
-              What Each Buyer Pays
-            </p>
-            {results.buyerResults.map((b) => {
-              const barWidth = maxPay > 0 ? (b.avgPay / maxPay) * 100 : 0;
-              return (
-                <div
-                  key={b.name}
-                  className={`rounded-xl p-5 border ${b.borderColor} ${b.bgColor} ${
-                    b.highlight ? "" : ""
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-3">
-                    <div>
-                      <p className={`font-body font-semibold ${b.color}`}>
-                        {b.name}
-                        {b.highlight && (
-                          <span className="ml-2 text-xs bg-gold-500/20 text-gold-400 px-2 py-0.5 rounded-full tabular-nums">
-                            BEST
-                          </span>
-                        )}
-                      </p>
-                      <p className="text-cream-35 font-body text-xs mt-0.5">
-                        {b.description}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <p className={`tabular-nums text-xl font-bold ${b.color}`}>
-                        {b.low === b.high
-                          ? fmtUSD(b.highPay)
-                          : `${fmtUSD(b.lowPay)} - ${fmtUSD(b.highPay)}`}
-                      </p>
-                      <p className="text-cream-35 tabular-nums text-xs mt-0.5">
-                        {(b.low * 100).toFixed(0)}
-                        {b.low !== b.high && `-${(b.high * 100).toFixed(0)}`}% of melt
-                      </p>
-                    </div>
-                  </div>
-                  {/* Bar */}
-                  <div className="h-2 bg-brand-50 rounded-full overflow-hidden">
-                    <div
-                      className={`h-full rounded-full transition-all duration-500 ${
-                        b.highlight
-                          ? "bg-gold-500"
-                          : b.name === "Pawn Shop"
-                          ? "bg-red-400/60"
-                          : "bg-cream-25"
-                      }`}
-                      style={{ width: `${Math.min(barWidth, 100)}%` }}
-                    />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Savings Summary */}
-          <div className="bg-bg rounded-xl p-6 border border-gold-500/30 mb-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-              <div>
-                <p className="text-cream-45 font-body text-sm mb-1">
-                  You Save vs Pawn Shop
-                </p>
-                <p className="text-gold-400 tabular-nums text-2xl font-bold">
-                  {fmtUSD(results.savings)}
-                </p>
-              </div>
-              <div>
-                <p className="text-cream-45 font-body text-sm mb-1">Offramp Payout</p>
-                <p className="text-gold-400 tabular-nums text-2xl font-bold">
-                  {fmtUSD(results.offrampPay)}
-                </p>
-              </div>
-              <div>
-                <p className="text-cream-45 font-body text-sm mb-1">Or in Bitcoin</p>
-                <p className="text-cream tabular-nums text-2xl">
-                  {results.btcEquivalent.toFixed(6)}
-                </p>
-                <p className="text-cream-35 tabular-nums text-xs">BTC</p>
-              </div>
-            </div>
-          </div>
-
-          {/* CTA */}
-          <Link
-            href="/sell"
-            className="btn btn-primary w-full"
-          >
-            Get 80%+ With Offramp
-          </Link>
-        </div>
-
-        {/* ── Why Pawn Shops Pay Less ── */}
-        <div
-          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "300ms" }}
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
-            Why Pawn Shops Pay Less for Gold
-          </h2>
-          <div className="space-y-4 text-cream-60 font-body leading-relaxed">
-            <p>
-              Pawn shops operate with significant overhead including storefront rent,
-              staffing, insurance, and security. They need to purchase gold at a steep
-              discount to cover these costs and generate profit when they resell to
-              refiners. This typically means you receive only 20-55% of your gold&apos;s
-              actual melt value.
-            </p>
-            <p>
-              Additionally, many pawn shops lack precise assay equipment. Without an assay
-              spectrometer, they often estimate purity conservatively, which further
-              reduces their offer. Some may also test with acid kits, which are less
-              accurate and can only give approximate karat readings.
-            </p>
-            <p>
-              Offramp operates online with lower overhead and uses professional assay
-              spectrometer analysis under video for every piece. This allows us to pay
-              80% or more of the true melt value, significantly more than any pawn shop
-              or most local jewelers.
-            </p>
-          </div>
-
-          {/* Comparison table */}
-          <div className="mt-8 overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-cream-08">
-                  <th className="py-3 pr-4 text-cream-45 font-body text-sm font-medium">
-                    Feature
-                  </th>
-                  <th className="py-3 px-4 text-red-400 font-body text-sm font-medium">
-                    Pawn Shop
-                  </th>
-                  <th className="py-3 pl-4 text-gold-500 font-body text-sm font-medium">
-                    Offramp
-                  </th>
-                </tr>
-              </thead>
-              <tbody className="text-cream-60 font-body text-sm">
-                {[
-                  ["Payout Rate", "20-55%", "80%+"],
-                  ["Testing Method", "Acid test / visual", "assay Spectrometer"],
-                  ["Transparency", "Verbal offer", "Video recorded assay"],
-                  ["Payment Options", "Cash only", "Cash or Bitcoin"],
-                  ["Shipping", "N/A (walk-in)", "Free insured shipping"],
-                  ["Turnaround", "Immediate", "24-48 hours"],
-                ].map(([feature, pawn, offramp]) => (
-                  <tr key={feature} className="border-b border-cream-08/50">
-                    <td className="py-3 pr-4 text-cream">{feature}</td>
-                    <td className="py-3 px-4">{pawn}</td>
-                    <td className="py-3 pl-4 text-gold-400">{offramp}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* ── Related Links ── */}
-        <div className="animate-fade-in-up" style={{ animationDelay: "400ms" }}>
-          <h3 className="font-display text-xl text-cream mb-4">Related Tools</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link
-              href="/gold-calculator"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Gold Calculator
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                All karats &amp; weights
-              </p>
-            </Link>
-            <Link
-              href="/sell"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Start Selling
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                Free insured shipping
-              </p>
-            </Link>
-            <Link
-              href="/guide/pawn-shop-gold-prices"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Pawn Shop Guide
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                Understanding pricing
-              </p>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+      <Section title="Before you say yes at the counter">
+        <Bullets
+          items={[
+            <>
+              <B>Watch the scale.</B> Ask for the weight in grams and write it down. The Better Business Bureau suggests a
+              scale certified by your state&apos;s weights and measures office.
+            </>,
+            <>
+              <B>Ask which karat they priced.</B> If your 14K was priced as 10K, the share will look low here for that
+              reason.
+            </>,
+            <>
+              <B>Get it in writing, piece by piece.</B> Weight, karat and price for each one.
+            </>,
+            <>
+              <B>Leave with the paper.</B> A fair offer will survive a second quote.
+            </>,
+          ]}
+        />
+        <P>
+          <A href="/learn/comparing-gold-offers">How to compare gold offers</A> has the full list, including what to ask a
+          mail-in buyer before you ship.
+        </P>
+      </Section>
+    </PageFrame>
   );
 }
