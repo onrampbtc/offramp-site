@@ -52,7 +52,7 @@ const REFUSAL =
  */
 type AnswerStatus = "answered" | "refused" | "resting";
 const statusOf = (answer: string): AnswerStatus =>
-  /guides? (don.t|do not|doesn.t) (yet )?cover|(isn.t|is not) something our (published )?guides|don.t have (any )?information in our (published )?guides/i.test(answer) ? "refused" : "answered";
+  /guides? (don.t|do not|doesn.t) (yet )?cover|(isn.t|is not) something our (published )?guides|don.t have (any )?information in our (published )?guides|(isn.t|is not|not) covered in (what we|our)/i.test(answer) ? "refused" : "answered";
 
 // ── simple in-memory rate limit (per server instance) ─────────────────────
 const hits = new Map<string, { count: number; resetAt: number }>();
@@ -251,7 +251,7 @@ export async function POST(request: Request) {
     return NextResponse.json({
       answer: row.answer,
       status: statusOf(row.answer),
-      sources: row.sources ?? [],
+      sources: Array.isArray(row.sources) ? row.sources.filter((s: { url?: string }) => fits(s?.url ?? null, question, brand)) : [],
       cached: true,
       sessionId,
     });
