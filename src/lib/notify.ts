@@ -1,6 +1,7 @@
 import { insertRow, isSupabaseConfigured, selectRows, updateRows } from "@/lib/supabase";
 import { sendToHubSpot } from "@/lib/hubspot";
 import { maskEmail, type SpamReason } from "@/lib/intake";
+import { BUYING_OPEN, HOURS, PHONE_DISPLAY } from "@/lib/business";
 
 /*
   Intake spine: every form submission (kit, inquiry, newsletter, ledger
@@ -28,7 +29,6 @@ const INBOX = (process.env.INTAKE_INBOX ?? "hello@offrampgold.com")
   .map((s) => s.trim())
   .filter(Boolean);
 const FROM = process.env.RESEND_FROM ?? "Offramp <hello@offrampgold.com>";
-const PHONE_DISPLAY = "(512) 983-5997";
 
 export function isResendConfigured(): boolean {
   return Boolean(process.env.RESEND_API_KEY);
@@ -86,7 +86,7 @@ export function ownerInbox(): string[] {
 }
 
 const LABELS: Record<string, string> = {
-  "kit-request": "Kit request",
+  "kit-request": BUYING_OPEN ? "Kit request" : "Mail-in waiting list",
   inquiry: "Photo / note inquiry",
   "ask-lead": "Saved estimate",
   newsletter: "Newsletter signup",
@@ -281,16 +281,18 @@ async function notifyOwner(
 
 async function acknowledgeCustomer(type: string, to: string, firstName?: string) {
   const hi = firstName ? `Hi ${firstName},` : "Hi,";
-  const what =
-    type === "kit-request"
-      ? "We received your request for a free insured shipping kit. Before anything ships, we'll reply personally to confirm your address and what you're sending."
-      : "We received your note and any photos you sent. A person, not a bot, will look at them and reply with an honest range.";
+  const list = type === "kit-request";
+  const what = !list
+    ? "We have your note and any photos you sent. A person will look at them and write back with what the gold in them is worth, or a question if we need one."
+    : BUYING_OPEN
+      ? "We have your request to sell by mail. Before anything ships, a person will write back to confirm your address and what you're sending."
+      : "You're on our mail-in waiting list. We aren't buying gold yet, so please don't send anything. A person will read what you told us and reply, and we'll write when mail-in opens.";
   const text =
-    `${hi}\n\n${what}\n\nYou'll hear from us within one business day. If it's easier to talk, call or text ${PHONE_DISPLAY}.\n\n` +
-    `Nothing is ever bought until you see the assay and accept the offer.\n\n— Offramp\nhttps://offrampgold.com`;
+    `${hi}\n\n${what}\n\nIf it's easier to talk, call or text ${PHONE_DISPLAY}. Our hours are ${HOURS}.\n\n` +
+    `You don't have to sell anything.\n\nOfframp, Austin, Texas\nhttps://offrampgold.com`;
   await sendEmail({
     to: [to],
-    subject: type === "kit-request" ? "We got your kit request" : "We got your note",
+    subject: !list ? "We got your note" : BUYING_OPEN ? "We got your request" : "You're on the waiting list",
     text,
     replyTo: ownerInbox()[0],
   });

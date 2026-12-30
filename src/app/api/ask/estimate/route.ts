@@ -10,10 +10,10 @@ import {
 import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
 import { clientIp, crossSite, isObject, makeLimiter, str, uuid } from "@/lib/intake";
 
-// POST /api/ask/estimate — provisional ranges for a set of pieces.
+// POST /api/ask/estimate: gold content for a set of pieces.
 // No auth; creates an assistant_sessions row on first call and returns its
 // id so the client can thread the session through /api/ask/lead.
-// Every number returned is provisional — the recorded assay sets the price.
+// Every number returned is an estimate, never an offer.
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Not allowed from another site" }, { status: 403 });
   }
   if (limited(clientIp(request))) {
-    return NextResponse.json({ error: "Too many requests — try again in a minute" }, { status: 429 });
+    return NextResponse.json({ error: "Too many requests. Try again in a minute" }, { status: 429 });
   }
   let body: EstimateBody;
   try {
@@ -125,6 +125,6 @@ export async function POST(request: Request) {
     total,
     meltTotal,
     disclaimer:
-      "Provisional — your final price comes from the recorded assay.",
+      "An estimate of the gold in your pieces, before fees. It isn't an offer.",
   });
 }

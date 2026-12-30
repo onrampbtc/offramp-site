@@ -531,20 +531,6 @@ export function LedgerHome({ data, actions, notice }: { data: LedgerData; action
                   </b>
                 </li>
               )}
-              {t.shareLow !== null && t.shareHigh !== null && (
-                <li>
-                  <span>
-                    At an 80% to 90% share of melt
-                    <small>
-                      A buyer pays a share of melt: testing, refining and their margin come out of the gold content.
-                      Ask any buyer what share they pay.
-                    </small>
-                  </span>
-                  <b>
-                    {usd(t.shareLow)} to {usd(t.shareHigh)}
-                  </b>
-                </li>
-              )}
             </ul>
           )}
 

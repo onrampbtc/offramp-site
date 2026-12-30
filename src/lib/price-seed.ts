@@ -1,10 +1,11 @@
 /*
-  Server-side price seed for first paint and crawlers.
+  The one gold price for the whole site.
 
-  Before this, every page server-rendered a hardcoded fallback ($2,950 gold,
-  $88,000 BTC) until the browser fetched live prices, so Google and AI
-  crawlers read a price ~19% wrong. Now the layout seeds the latest stored
-  spot (daily cron, spot_prices) or CoinGecko, cached for an hour.
+  Every figure (home, calculators, guides, the panel, the ledger) comes from
+  the daily price the cron stores in spot_prices, shown with its date. Two
+  sources used to disagree by a few dollars, so the same ring had two values.
+  CoinGecko is read only when there is no stored price, or it's three days old.
+  btcPrice is kept for old callers; no page shows it.
 */
 
 export interface PriceSeed {
@@ -15,37 +16,40 @@ export interface PriceSeed {
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+const STALE_MS = 3 * 24 * 60 * 60 * 1000;
 
-export async function getPriceSeed(): Promise<PriceSeed | null> {
+async function stored(revalidate: number): Promise<PriceSeed | null> {
+  if (!url || !key) return null;
   try {
-    const r = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin&vs_currencies=usd",
-      { next: { revalidate: 3600 } }
-    );
-    if (r.ok) {
-      const d = (await r.json()) as { "pax-gold"?: { usd?: number }; bitcoin?: { usd?: number } };
-      const g = d["pax-gold"]?.usd ?? 0;
-      const b = d.bitcoin?.usd ?? 0;
-      if (g > 0 && b > 0) return { goldPerOz: g, btcPrice: b, asOf: new Date().toISOString() };
-    }
+    const r = await fetch(`${url}/rest/v1/spot_prices?select=ts,gold_usd_oz,btc_usd&order=ts.desc&limit=1`, {
+      headers: { apikey: key, Authorization: `Bearer ${key}` },
+      next: { revalidate },
+    });
+    if (!r.ok) return null;
+    const [row] = (await r.json()) as { ts: string; gold_usd_oz: number; btc_usd: number | null }[];
+    if (!(Number(row?.gold_usd_oz) > 0)) return null;
+    return { goldPerOz: Number(row.gold_usd_oz), btcPrice: Number(row.btc_usd ?? 0), asOf: row.ts };
   } catch {
-    /* fall through to the stored daily snapshot */
+    return null;
   }
-  if (url && key) {
-    try {
-      const r = await fetch(`${url}/rest/v1/spot_prices?select=ts,gold_usd_oz,btc_usd&order=ts.desc&limit=1`, {
-        headers: { apikey: key, Authorization: `Bearer ${key}` },
-        next: { revalidate: 3600 },
-      });
-      if (r.ok) {
-        const [row] = (await r.json()) as { ts: string; gold_usd_oz: number; btc_usd: number | null }[];
-        if (row?.gold_usd_oz && row.btc_usd) {
-          return { goldPerOz: Number(row.gold_usd_oz), btcPrice: Number(row.btc_usd), asOf: row.ts };
-        }
-      }
-    } catch {
-      /* no seed */
-    }
+}
+
+async function market(): Promise<PriceSeed | null> {
+  try {
+    const r = await fetch("https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin&vs_currencies=usd", {
+      next: { revalidate: 3600 },
+    });
+    if (!r.ok) return null;
+    const d = (await r.json()) as { "pax-gold"?: { usd?: number }; bitcoin?: { usd?: number } };
+    const goldPerOz = d["pax-gold"]?.usd ?? 0;
+    return goldPerOz > 0 ? { goldPerOz, btcPrice: d.bitcoin?.usd ?? 0, asOf: new Date().toISOString() } : null;
+  } catch {
+    return null;
   }
-  return null;
+}
+
+export async function getPriceSeed(revalidate = 300): Promise<PriceSeed | null> {
+  const daily = await stored(revalidate);
+  if (daily && Date.now() - Date.parse(daily.asOf) < STALE_MS) return daily;
+  return (await market()) ?? daily;
 }

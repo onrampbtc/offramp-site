@@ -1,6 +1,6 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { BreadcrumbJsonLd, WebApplicationJsonLd } from "@/components/JsonLd";
+import { pageMeta } from "@/lib/routes";
 import { SilverCalculator } from "@/components/SilverCalculator";
 import { getSilverSpot, JUNK_OZ_PER_DOLLAR, US_SILVER_COINS } from "@/lib/silver";
 
@@ -12,12 +12,11 @@ import { getSilverSpot, JUNK_OZ_PER_DOLLAR, US_SILVER_COINS } from "@/lib/silver
 
 export const revalidate = 1800;
 
-export const metadata: Metadata = {
-  title: "Junk Silver Calculator | US Silver Coin Melt Values Today",
-  description:
-    "What your pre-1965 US coins are worth in silver today. Melt values for dimes, quarters, half dollars, silver dollars and war nickels.",
-  alternates: { canonical: "https://offrampgold.com/calculators/junk-silver" },
-};
+export const metadata = pageMeta(
+  "/calculators/junk-silver",
+  "Junk Silver Calculator: US Silver Coin Melt Values Today",
+  "What your pre-1965 US coins are worth in silver today. Melt values for dimes, quarters, half dollars, silver dollars and war nickels."
+);
 
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
@@ -82,7 +81,7 @@ export default async function JunkSilverPage() {
         </>
       ) : (
         <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
-          The live silver price is unavailable right now. Please try again in a few minutes.
+          The silver price isn&apos;t loading right now, so we won&apos;t show a number. Try again in a few minutes.
         </p>
       )}
 
@@ -104,7 +103,7 @@ export default async function JunkSilverPage() {
         the silver value. If a coin looks unusual, show it to a coin dealer before you sell by weight.
       </p>
       <p className="mt-10 max-w-2xl font-body text-base leading-relaxed text-ink-2">
-        Offramp buys gold and does not buy silver today. For flatware, jewelry and bars, use the{" "}
+        Offramp is a gold business and doesn&apos;t buy silver. For flatware, jewelry and bars, use the{" "}
         <Link href="/calculators/silver" className="text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
           silver calculator
         </Link>

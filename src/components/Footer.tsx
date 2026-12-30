@@ -110,7 +110,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col gap-4 text-sm leading-relaxed text-white/70 md:flex-row md:items-start md:justify-between">
           <p className="max-w-[64ch]">
-            &copy; {year} Offramp, which also publishes Gold Buyer and Gold vs Bitcoin. {REGISTRATION_LINE ? `${REGISTRATION_LINE} ` : ""}
+            &copy; {year} Offramp, which also publishes the two sites above. {REGISTRATION_LINE ? `${REGISTRATION_LINE} ` : ""}
             Online estimates show gold content before fees. They&rsquo;re not offers or insurance appraisals.
           </p>
           <p className="flex gap-6">

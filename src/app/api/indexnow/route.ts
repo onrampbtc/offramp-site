@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ROUTES } from "@/lib/routes";
 import { clientIp, crossSite, makeLimiter } from "@/lib/intake";
 
 /* ──────────────────────────────────────────────────────────────────────
@@ -6,29 +7,14 @@ import { clientIp, crossSite, makeLimiter } from "@/lib/intake";
  *  Pings Bing/Yandex/Seznam IndexNow API to notify of updated URLs.
  *  Called manually or via a webhook after content deploys.
  *
- *  Body: { urls: string[] }  (optional — defaults to all sitemap pages)
+ *  Body: { urls: string[] }  (optional, defaults to all sitemap pages)
  * ────────────────────────────────────────────────────────────────────── */
 
 const INDEX_NOW_KEY = "offramp2026indexnow";
 const HOST = "https://offrampgold.com";
 
-const SITEMAP_URLS = [
-  "/", "/sell", "/how-it-works", "/gold-calculator", "/gold-to-bitcoin",
-  "/gold-price", "/get-kit", "/buy-gold", "/sell-jewelry", "/sell-coins",
-  "/sell-dental-gold",
-  "/calculators/14k", "/calculators/10k", "/calculators/18k",
-  "/calculators/scrap", "/calculators/dental", "/calculators/pawn-comparison",
-  "/calculators/silver", "/calculators/junk-silver",
-  "/prices/10k-gold-price-per-gram", "/prices/14k-gold-price-per-gram",
-  "/prices/18k-gold-price-per-gram",
-  "/guide/bitcoin-vs-gold",
-  "/guide/how-to-sell-gold-jewelry",
-  "/guide/sell-inherited-gold", "/guide/how-to-sell-scrap-gold",
-  "/guide/pawn-shop-gold-prices",
-  "/guide/digital-gold",
-  "/guide/money-printing", "/guide/currency-debasement",
-  "/guide/store-of-value", "/guide/hard-money", "/guide/gold-standard",
-];
+// The same list the sitemap is built from.
+const SITEMAP_URLS = ROUTES.map((r) => r.path);
 
 const MAX_URLS = 200;
 // One address may ask twice a minute; this route calls another service with our key.

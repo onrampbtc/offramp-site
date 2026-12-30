@@ -1,206 +1,117 @@
-import Link from "next/link";
+import { A, B, Bullets, P, PageFrame, Section } from "@/components/Article";
+import { longDate, pageMeta, routeFor } from "@/lib/routes";
 
-export default function PrivacyPage() {
+/* Describes what the site does today. The owner should have a lawyer read
+   this before buying opens. */
+
+const PATH = "/privacy";
+const TITLE = "Privacy policy";
+const DESCRIPTION =
+  "What Offramp collects when you use this site, ask a question or send a photo, who handles it, and how to have it deleted.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
+
+export default function Page() {
   return (
-    <>
-      {/* ── Hero ── */}
-      <section className="relative min-h-[50vh] flex flex-col items-center justify-center px-6 text-center">
-        <div className="relative z-10 max-w-4xl mx-auto animate-fade-in-up">
-          <p className="eyebrow mb-6">
-            Legal
-          </p>
-          <h1 className="font-display text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-[1.1]">
-            Privacy Policy
-          </h1>
-          <p className="mt-6 max-w-2xl mx-auto text-lg sm:text-xl text-cream-60 font-body leading-relaxed">
-            How Offramp collects, uses, and protects your personal information.
-          </p>
-        </div>
-      </section>
+    <PageFrame
+      path={PATH}
+      crumb="Privacy"
+      eyebrow="Legal"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        <>
+          You can use the calculators without telling us who you are. If you write to us, we keep what you send so a person can
+          answer. We don&apos;t sell personal information. To see, correct or delete yours, email{" "}
+          <A href="mailto:hello@offrampgold.com">hello@offrampgold.com</A>.
+        </>
+      }
+      related={[
+        { href: "/terms", label: "Terms" },
+        { href: "/contact", label: "Contact" },
+      ]}
+    >
+      <p className="mt-4 font-body text-sm text-ink-3">Effective {longDate(routeFor(PATH).updated)}</p>
 
-      {/* ── Content ── */}
-      <section className="py-20 sm:py-28 px-6 border-t border-cream-08">
-        <div className="max-w-3xl mx-auto prose-custom">
-          <p className="text-cream-60 font-body leading-relaxed text-base mb-4">
-            <strong className="text-cream">Effective Date:</strong> January 1, 2025
-          </p>
-          <p className="text-cream-60 font-body leading-relaxed text-base mb-10">
-            Offramp (&ldquo;we,&rdquo; &ldquo;us,&rdquo; or &ldquo;our&rdquo;)
-            is committed to protecting your privacy. This Privacy Policy explains
-            how we collect, use, disclose, and safeguard your information when you
-            visit our website or use our services.
-          </p>
+      <Section title="What we collect">
+        <Bullets
+          items={[
+            <>
+              <B>What you type into a form:</B> your name, email, phone, ZIP code, your note and what you tell us about your
+              gold. Only the fields marked as needed are required.
+            </>,
+            <>
+              <B>Photos.</B> When you ask us to read a stamp, the photo is sent to a service that reads it and we don&apos;t
+              keep it from that step. If you then ask a person or save the piece, we store the photo privately with your
+              request.
+            </>,
+            <>
+              <B>Questions you ask in the chat,</B> so we can answer them and fix wrong answers.
+            </>,
+            <>
+              <B>Your gold ledger,</B> if you make one: the pieces, weights, photos and the people you share it with.
+            </>,
+            <>
+              <B>Price alerts:</B> your email and the price you picked.
+            </>,
+            <>
+              <B>How the site is used:</B> pages viewed, the kind of device and browser, and your internet address. The
+              address also helps us limit abuse.
+            </>,
+          ]}
+        />
+      </Section>
 
-          <PolicySection title="1. Information We Collect">
-            <p>We may collect the following types of information:</p>
-            <ul>
-              <li>
-                <strong className="text-cream">Personal Information:</strong>{" "}
-                Name, email address, phone number, mailing address, and payment
-                information (bank account details or Bitcoin wallet address) that
-                you provide when using our services.
-              </li>
-              <li>
-                <strong className="text-cream">Shipment Information:</strong>{" "}
-                Details about the gold items you send us, including descriptions,
-                weights, and test results.
-              </li>
-              <li>
-                <strong className="text-cream">Usage Data:</strong> Information
-                about how you interact with our website, including IP address,
-                browser type, pages visited, and time spent on pages.
-              </li>
-              <li>
-                <strong className="text-cream">Cookies:</strong> We use cookies
-                and similar technologies to enhance your experience and gather
-                analytics data.
-              </li>
-            </ul>
-          </PolicySection>
+      <Section title="How we use it">
+        <P>
+          To answer you, send the alerts and updates you asked for, keep your ledger, run and fix the site, stop abuse, and meet
+          legal duties. We don&apos;t use your photos in marketing.
+        </P>
+      </Section>
 
-          <PolicySection title="2. How We Use Your Information">
-            <p>We use your information to:</p>
-            <ul>
-              <li>Process your gold transactions and send payments</li>
-              <li>Provide shipping kits and coordinate logistics</li>
-              <li>Communicate with you about your account and transactions</li>
-              <li>Improve our website, services, and customer experience</li>
-              <li>Comply with legal and regulatory requirements</li>
-              <li>Prevent fraud and protect the security of our platform</li>
-            </ul>
-          </PolicySection>
+      <Section title="Who else handles it">
+        <P>
+          Other companies run parts of the site for us: hosting, the database, email, customer records, call booking, site
+          statistics, and the software that reads photos and answers questions. They handle your information to do that work. We
+          may also share it if the law requires it, or if the business is sold, in which case this policy would still apply to
+          what we already hold.
+        </P>
+        <P>We don&apos;t sell or rent personal information.</P>
+      </Section>
 
-          <PolicySection title="3. Information Sharing">
-            <p>
-              We do not sell, trade, or rent your personal information. We may
-              share your data with:
-            </p>
-            <ul>
-              <li>
-                <strong className="text-cream">Service Providers:</strong>{" "}
-                Trusted third parties who assist with customer records and
-                email, payment processing, shipping, and analytics.
-              </li>
-              <li>
-                <strong className="text-cream">Legal Requirements:</strong> When
-                required by law, regulation, or legal process.
-              </li>
-              <li>
-                <strong className="text-cream">Business Transfers:</strong> In
-                connection with a merger, acquisition, or sale of assets.
-              </li>
-            </ul>
-          </PolicySection>
+      <Section title="Cookies and storage in your browser">
+        <P>
+          Site statistics tools may set cookies. The gold ledger keeps a key in your browser so it can find your list again.
+          You can clear both in your browser&apos;s settings. The calculators still work without them.
+        </P>
+      </Section>
 
-          <PolicySection title="4. Data Security">
-            <p>
-              We implement industry-standard security measures to protect your
-              personal information, including encryption, secure servers, and
-              access controls. However, no method of transmission over the
-              internet is 100% secure, and we cannot guarantee absolute security.
-            </p>
-          </PolicySection>
+      <Section title="How long we keep it, and your choices">
+        <P>
+          We keep messages and photos while we need them to help you or while the law says we must. You can ask us to show you,
+          correct or delete what we hold, and you can stop emails with the link in them or by writing to us. We may need to
+          check that a request really comes from you.
+        </P>
+      </Section>
 
-          <PolicySection title="5. Data Retention">
-            <p>
-              We retain your personal information for as long as necessary to
-              fulfill the purposes outlined in this policy, comply with legal
-              obligations, resolve disputes, and enforce our agreements.
-              Transaction records are retained as required by applicable law.
-            </p>
-          </PolicySection>
+      <Section title="Security">
+        <P>
+          Photos and requests are kept in private storage and sent over an encrypted connection. No system is perfect, so please
+          don&apos;t send bank details, ID numbers or passwords through a form or the chat. We won&apos;t ask for them there.
+        </P>
+      </Section>
 
-          <PolicySection title="6. Your Rights">
-            <p>Depending on your jurisdiction, you may have the right to:</p>
-            <ul>
-              <li>Access, correct, or delete your personal information</li>
-              <li>Opt out of marketing communications</li>
-              <li>Request a copy of the data we hold about you</li>
-              <li>Restrict or object to certain data processing activities</li>
-            </ul>
-            <p>
-              To exercise these rights, contact us at{" "}
-              <a
-                href="mailto:privacy@offrampgold.com"
-                className="text-gold-500 hover:text-gold-400 transition-colors"
-              >
-                privacy@offrampgold.com
-              </a>
-              .
-            </p>
-          </PolicySection>
+      <Section title="Children">
+        <P>This site is for adults. We don&apos;t knowingly collect information from anyone under 18.</P>
+      </Section>
 
-          <PolicySection title="7. Third-Party Links">
-            <p>
-              Our website may contain links to third-party websites. We are not
-              responsible for the privacy practices of those sites and encourage
-              you to review their privacy policies.
-            </p>
-          </PolicySection>
-
-          <PolicySection title="8. Children&rsquo;s Privacy">
-            <p>
-              Our services are not directed to individuals under 18 years of age.
-              We do not knowingly collect personal information from children.
-            </p>
-          </PolicySection>
-
-          <PolicySection title="9. Changes to This Policy">
-            <p>
-              We may update this Privacy Policy from time to time. Changes will be
-              posted on this page with an updated effective date. Your continued
-              use of our services after changes are posted constitutes acceptance
-              of the updated policy.
-            </p>
-          </PolicySection>
-
-          <PolicySection title="10. Contact Us">
-            <p>
-              If you have questions or concerns about this Privacy Policy, please
-              contact us:
-            </p>
-            <ul>
-              <li>
-                <strong className="text-cream">Email:</strong>{" "}
-                <a
-                  href="mailto:privacy@offrampgold.com"
-                  className="text-gold-500 hover:text-gold-400 transition-colors"
-                >
-                  privacy@offrampgold.com
-                </a>
-              </li>
-              <li>
-                <strong className="text-cream">Website:</strong>{" "}
-                <Link
-                  href="/contact"
-                  className="text-gold-500 hover:text-gold-400 transition-colors"
-                >
-                  offrampgold.com/contact
-                </Link>
-              </li>
-            </ul>
-          </PolicySection>
-        </div>
-      </section>
-    </>
-  );
-}
-
-function PolicySection({
-  title,
-  children,
-}: {
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <div className="mb-10">
-      <h2 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-cream mb-4">
-        {title}
-      </h2>
-      <div className="text-cream-60 font-body leading-relaxed text-base space-y-4 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2 [&_li]:text-cream-60">
-        {children}
-      </div>
-    </div>
+      <Section title="Changes and questions">
+        <P>
+          If we change this policy we&apos;ll post it here with a new date. Write to{" "}
+          <A href="mailto:hello@offrampgold.com">hello@offrampgold.com</A> with any question.
+        </P>
+      </Section>
+    </PageFrame>
   );
 }

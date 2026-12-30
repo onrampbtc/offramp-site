@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const headline =
     clean(searchParams.get("t"), MAX_HEADLINE) ??
-    "Sell your gold for what it's actually worth.";
+    "Find out what your gold is worth.";
   const kicker = clean(searchParams.get("k"), MAX_KICKER);
 
   const image = await renderOgCard({ headline, kicker });

@@ -1,12 +1,12 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { HOURS, PHONE_DISPLAY, TEL_HREF } from "@/lib/business";
 import { REASON_CHOICES } from "@/lib/reasons";
 
 /*
-  "Send us a photo or a note" — the human door. A seller writes what they
-  have, optionally attaches up to 4 photos, and a person replies with an
-  honest range. Photos are downscaled to ~1280px JPEG in the browser so
+  "Send us a photo or a note": the human door. A seller writes what they
+  have, optionally attaches up to 4 photos, and a person replies. Photos are downscaled to ~1280px JPEG in the browser so
   phone pictures upload fast and stay under the function body limit.
 */
 
@@ -38,7 +38,7 @@ export function InquiryForm({
   page,
   compact = false,
   heading = "Send us a photo or a note",
-  subheading = "Tell us what you have. A person, not a bot, looks at it and replies with an honest range, usually within one business day. No account, no obligation.",
+  subheading = "Tell us what you have. A person reads it and replies by email with what the gold in it is worth, or a question if we need one. It's free, and you don't have to sell anything.",
 }: {
   page?: string;
   compact?: boolean;
@@ -99,8 +99,9 @@ export function InquiryForm({
         <p className="eyebrow text-gold-400">Received</p>
         <h3 className="mt-2 font-display text-2xl font-semibold text-ink">Thanks. We&apos;ll take a look.</h3>
         <p className="mt-2 max-w-xl font-body text-sm leading-relaxed text-ink-2">
-          You&apos;ll hear back within one business day at the email you gave us. Prefer to talk? Call or text{" "}
-          <a href="tel:+15129835997" className="link whitespace-nowrap">(512) 983-5997</a>.
+          A person will read it and reply to the email you gave us. Our hours are {HOURS}. Prefer to talk? Call or
+          text{" "}
+          <a href={TEL_HREF} className="link whitespace-nowrap">{PHONE_DISPLAY}</a>.
         </p>
         <button type="button" onClick={() => setStatus("idle")} className="mt-5 font-body text-sm font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink">
           Send another
@@ -200,7 +201,7 @@ export function InquiryForm({
           {status === "sending" ? "Sending…" : "Send to a person"}
         </button>
         <span className="font-body text-xs text-ink-3">
-          Or call or text <a href="tel:+15129835997" className="link whitespace-nowrap">(512) 983-5997</a>
+          Or call or text <a href={TEL_HREF} className="link whitespace-nowrap">{PHONE_DISPLAY}</a>
         </span>
       </div>
     </form>

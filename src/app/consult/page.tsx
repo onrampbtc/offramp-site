@@ -1,96 +1,71 @@
-import type { Metadata } from "next";
-import Link from "next/link";
-import { BreadcrumbJsonLd, FAQJsonLd } from "@/components/JsonLd";
+import { PageFrame, type Faq } from "@/components/Article";
 import { ConsultEmbed } from "@/components/ConsultEmbed";
+import { PHONE_DISPLAY, TEL_HREF } from "@/lib/business";
+import { pageMeta } from "@/lib/routes";
 
-export const metadata: Metadata = {
-  title: "Free Gold Consult | No Fee, No Obligation",
-  description:
-    "Book a free consult about your gold: what it's worth, whether to sell or keep it, how inherited pieces get valued, and how payment in USD or bitcoin works. No fee, no requirement to sell.",
-  alternates: { canonical: "https://offrampgold.com/consult" },
-};
+const PATH = "/consult";
+const TITLE = "Book a free call about your gold";
+const DESCRIPTION =
+  "Fifteen minutes with a person in Austin about your gold: what it may be worth, whether it's worth more whole, how to split it in a family, and how to judge an offer. Free.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
 
-const PHONE_DISPLAY = "(512) 983-5997";
-const PHONE_HREF = `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+15129835997"}`;
-
-const FAQS = [
+const FAQS: Faq[] = [
   {
-    question: "What does a free gold consult cover?",
+    question: "What can we talk about?",
     answer:
-      "Anything you're weighing: what your pieces are honestly worth at today's spot price, whether selling or keeping makes sense, how inherited gold gets valued and split among family, how the professional assay works, and how payment in USD or bitcoin works. It is a conversation, not a sales call.",
+      "What your pieces may be worth as gold, which ones a jeweler or coin dealer should see, how to share an inheritance fairly, and how to check an offer you already have.",
   },
   {
-    question: "Is there really no fee or requirement?",
-    answer:
-      "Correct. The consult is free, and nothing obligates you to ship, sell, or sign anything. Offramp makes its money on the spread when someone chooses to sell (we pay 80 to 90% of melt value); the consult exists so you can decide with real numbers instead of guesses.",
+    question: "Does it cost anything, and do I have to sell?",
+    answer: "It's free, and no. You can take what you learn and sell to someone else, or keep everything.",
   },
   {
-    question: "Who am I talking to?",
+    question: "Who will I talk to?",
     answer:
-      "A person at Offramp in Austin, Texas, not a call center. If your question needs a specialist (numismatic coins, estate paperwork), we say so and point you to one rather than winging it.",
+      "Michael, the owner, in Austin, Texas. If your question needs a coin specialist, a lawyer or a tax professional, he'll tell you so.",
   },
   {
-    question: "Should I get my gold appraised before the call?",
+    question: "What should I have ready?",
     answer:
-      "No preparation needed. If you can describe the pieces, or photograph any stamps or hallmarks (14K, 585, 750), that is plenty. We can walk through live per-karat values on the call.",
+      "Whatever you have. A photo of any stamps and a rough weight in grams help most. If you don't have either, call anyway.",
   },
 ];
 
-export default function ConsultPage() {
+export default function Page() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: "https://offrampgold.com" },
-          { name: "Free consult", url: "https://offrampgold.com/consult" },
-        ]}
-      />
-      <FAQJsonLd questions={FAQS} />
-
-      <div className="grid gap-12 lg:grid-cols-[0.9fr_1.1fr]">
-        <div>
-          <p className="eyebrow">
-            Free · no fee · no requirement to sell
-          </p>
-          <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-            Talk through your gold with a person
-          </h1>
-          <p className="mt-4 max-w-xl font-body text-lg leading-relaxed text-ink-2">
-            Fifteen minutes with Offramp, free, about whatever the gold question
-            is: what the box from the estate is worth, whether now is a good
-            time, how a family splits pieces fairly, or how selling for bitcoin
-            works. You leave with numbers, not pressure.
-          </p>
-
-          <div className="mt-8 space-y-4">
-            {FAQS.map((f) => (
-              <div key={f.question} className="rounded-xl border border-line bg-raise p-5">
-                <h2 className="font-display text-lg font-semibold text-ink">{f.question}</h2>
-                <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">{f.answer}</p>
-              </div>
-            ))}
-          </div>
-
-          <p className="mt-8 font-body text-sm text-ink-2">
-            Prefer the phone? Call or text{" "}
-            <a href={PHONE_HREF} className="link whitespace-nowrap">
-              {PHONE_DISPLAY}
-            </a>
-            . Rather start with a number?{" "}
-            <Link
-              href="/gold-calculator"
-              className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink"
-            >
-              Check your gold in 60 seconds
-            </Link>
-            .
-          </p>
-        </div>
-
-        <div className="lg:sticky lg:top-24 lg:self-start">
-          <ConsultEmbed />
-        </div>
+    <PageFrame
+      path={PATH}
+      crumb="Free call"
+      eyebrow="Free 15 minute call"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        <>
+          Pick a time below for a 15 minute call with a person in Austin. Bring any question about gold you own or have been
+          offered money for. It&apos;s free, and you don&apos;t have to sell anything. We can&apos;t give tax, legal or
+          investment advice.
+        </>
+      }
+      faqs={FAQS}
+      faqTitle="Before you book"
+      related={[
+        { href: "/appraise", label: "Send a photo instead" },
+        { href: "/gold-calculator", label: "Gold calculator" },
+        { href: "/learn/comparing-gold-offers", label: "How to compare gold offers" },
+      ]}
+    >
+      <div className="mt-10">
+        <ConsultEmbed />
       </div>
-    </div>
+      <p className="mt-6 font-body text-base text-ink-2">
+        Would you rather just call or text?{" "}
+        <a href={TEL_HREF} className="link whitespace-nowrap">
+          {PHONE_DISPLAY}
+        </a>
+        , Monday to Friday, 9 to 5 Central.
+      </p>
+    </PageFrame>
   );
 }

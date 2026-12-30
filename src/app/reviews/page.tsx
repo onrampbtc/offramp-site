@@ -1,66 +1,51 @@
-import Link from "next/link";
+import { A, Bullets, PageFrame, Section } from "@/components/Article";
 import { WhoRows } from "@/components/WhoRows";
+import { pageMeta } from "@/lib/routes";
 
 /*
-  Offramp has no customer reviews yet, so this page shows none. The earlier
-  version of this page listed sample reviews, a rating and a seller count
-  that were not real; they are removed. Real reviews go here when they exist.
+  There are no customer reviews yet, so this page shows none and carries no
+  rating data. Real reviews go here when they exist, with their source.
 */
-export default function ReviewsPage() {
+
+const PATH = "/reviews";
+const TITLE = "No customer reviews yet";
+const DESCRIPTION =
+  "Offramp is new and has no customer reviews. Here's what you can check for yourself today, and how to look up any gold buyer.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
+
+export default function Page() {
   return (
-    <>
-      <section className="mx-auto max-w-7xl px-4 pb-10 pt-14 sm:px-6 lg:px-8 lg:pt-20">
-        <p className="eyebrow">Reviews</p>
-        <h1 className="mt-3 max-w-[18ch] text-4xl text-ink sm:text-5xl">No customer reviews yet</h1>
-        <div className="rule" />
-        <p className="lead">
-          Offramp is new. It has no customer reviews yet, so this page does not
-          show any. When customers leave reviews, they will be published here.
-        </p>
-      </section>
-
-      <section className="border-y border-line bg-wash">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
-          <div>
-            <p className="eyebrow">Who you are dealing with</p>
-            <h2 className="mt-3 text-3xl text-ink sm:text-4xl">What you can check today</h2>
-            <div className="rule" />
-            <p className="lead">
-              Until there are reviews to read, judge us on what you can verify
-              yourself: a person you can call, an office you can visit by
-              appointment, and a process written down before you send anything.
-            </p>
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-              <Link href="/how-it-works" className="btn btn-primary w-full sm:w-auto">
-                How it works
-              </Link>
-              <Link href="/ask" className="btn btn-secondary w-full sm:w-auto">
-                See what it&rsquo;s worth
-              </Link>
-            </div>
-          </div>
-          <WhoRows />
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap gap-3">
-          {[
-            { label: "Gold calculator", href: "/calculators" },
-            { label: "Compare gold buyers", href: "/compare" },
-            { label: "FAQ", href: "/faq" },
-            { label: "About Offramp", href: "/about" },
-          ].map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="inline-flex min-h-11 items-center rounded-full border border-line-2 px-5 py-2 font-body text-[15px] font-semibold text-gray-700 transition-colors hover:border-ink hover:text-ink"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </div>
-      </section>
-    </>
+    <PageFrame
+      path={PATH}
+      crumb="Reviews"
+      eyebrow="Reviews"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      answer="Offramp is new and hasn't had customers yet, so there's nothing to show. When people leave reviews, we'll publish them here with where they came from. Until then, judge us on what you can check yourself."
+      related={[
+        { href: "/about", label: "About Offramp" },
+        { href: "/how-it-works", label: "How selling gold works" },
+        { href: "/learn/comparing-gold-offers", label: "How to compare gold offers" },
+        { href: "/faq", label: "FAQ" },
+      ]}
+    >
+      <Section title="What you can check today">
+        <WhoRows />
+      </Section>
+      <Section title="How to read reviews of any gold buyer">
+        <Bullets
+          items={[
+            <>Read the worst ones first, and see whether the business answered.</>,
+            <>Look for the price. A review that says &ldquo;fast and friendly&rdquo; doesn&apos;t tell you what share they paid.</>,
+            <>Be careful with a wall of five-star reviews from the same week.</>,
+            <>
+              Then do the math on your own offer. <A href="/calculators/pawn-comparison">It takes a minute</A>, and it beats
+              anyone&apos;s opinion.
+            </>,
+          ]}
+        />
+      </Section>
+    </PageFrame>
   );
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { textAnswer, isLlmConfigured, type ContextChunk } from "@/lib/ask/llm";
 import { normalizeQuestion } from "@/lib/ask/normalize";
 import { normalizeBrand } from "@/lib/ask";
+import { breaksPromiseRule } from "@/lib/promises";
 import { insertRow, selectRows, rpc, isSupabaseConfigured } from "@/lib/supabase";
 import { addModelSpend, clientIp, crossSite, isObject, overModelBudget, str, uuid } from "@/lib/intake";
 
@@ -196,7 +197,7 @@ export async function POST(request: Request) {
   const ip = clientIp(request);
   if (!isService && rateLimited(ip)) {
     return NextResponse.json(
-      { error: "Too many questions — try again in a bit, or book the free consult at /consult." },
+      { error: "Too many questions. Try again in a bit, or book the free consult at /consult." },
       { status: 429 }
     );
   }
@@ -213,8 +214,10 @@ export async function POST(request: Request) {
     "answer_cache",
     `normalized_q=eq.${encodeURIComponent(normalized)}&select=answer,sources&limit=1`
   );
-  if (cached.ok && cached.data && cached.data.length > 0) {
-    const row = cached.data[0] as { answer: string; sources: unknown };
+  const saved = cached.ok ? (cached.data?.[0] as { answer: string; sources: unknown } | undefined) : undefined;
+  // An old saved answer can promise what we don't do today. Answer again instead.
+  if (saved && !breaksPromiseRule(saved.answer)) {
+    const row = saved;
     await rpc("log_question", { nq: normalized, answered: "cache", gap: false });
     await logMessage({
       session_id: sessionId,
@@ -233,7 +236,9 @@ export async function POST(request: Request) {
   }
 
   // ── 2. retrieve from the corpus ────────────────────────────────────────
-  const { chunks, strictCount } = await retrieve(question);
+  const found = await retrieve(question);
+  const chunks = found.chunks.filter((c) => !breaksPromiseRule(c.chunk));
+  const strictCount = Math.min(found.strictCount, chunks.length);
   const contentGap = strictCount < 2;
 
   await logMessage({
@@ -281,12 +286,13 @@ export async function POST(request: Request) {
       100;
   } catch {
     return NextResponse.json(
-      { error: "Answer engine is busy — try again in a moment." },
+      { error: "We can't answer right now. Try again in a moment." },
       { status: 502 }
     );
   }
 
-  const sources = sourcesOf(chunks);
+  if (breaksPromiseRule(answer)) answer = REFUSAL;
+  const sources = statusOf(answer) === "answered" ? sourcesOf(chunks) : [];
 
   // Bookkeeping: flywheel log + message row; cache confident answers.
   await rpc("log_question", { nq: normalized, answered: "corpus", gap: contentGap });
@@ -298,7 +304,7 @@ export async function POST(request: Request) {
     text: answer,
     cost_cents: Math.round(costCents * 1000) / 1000,
   });
-  if (!contentGap && (isService || PLAIN.test(question))) {
+  if (!contentGap && statusOf(answer) === "answered" && (isService || PLAIN.test(question))) {
     // Duplicate normalized_q insert just fails quietly (unique constraint) —
     // fine: first writer wins, everyone after reads the cache.
     await insertRow("answer_cache", { normalized_q: normalized, question, answer, sources });

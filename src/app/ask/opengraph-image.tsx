@@ -1,6 +1,6 @@
 import { renderOgCard, OG_SIZE, OG_CONTENT_TYPE } from "@/lib/og-template";
 
-export const alt = "Ask Offramp — describe your gold, get today’s number in about a minute.";
+export const alt = "Ask Offramp: work out what the gold in a piece is worth.";
 export const size = OG_SIZE;
 export const contentType = OG_CONTENT_TYPE;
 

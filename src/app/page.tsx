@@ -44,12 +44,14 @@ const SAMPLE = [
 ] as const;
 
 const STORIES = [
-  { href: "/worth/14k-gold-ring", title: "What is a 14K gold ring worth?", image: "ring", alt: "A plain gold band on a fine chain above dark still water" },
+  { href: "/worth/14k-gold-chain", title: "What is a 14K gold chain worth?", image: "ring", alt: "A plain gold band on a fine chain above dark still water" },
   { href: "/guide/sell-inherited-gold", title: "Before you sell inherited gold", image: "hands", alt: "Two hands resting together, one wearing a thin gold ring" },
   { href: "/learn/comparing-gold-offers", title: "How to read a gold offer", image: "bench", alt: "Hands working gold wire at a jeweler’s bench" },
 ];
 
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+const cents = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 export default async function HomePage() {
   const seed = await getPriceSeed();
@@ -180,7 +182,7 @@ export default async function HomePage() {
               ))}
             </ul>
             <figcaption className="mt-4 text-sm leading-relaxed text-white/65">
-              {seed && asOf ? `Gold content at ${usd(seed.goldPerOz)} per troy ounce, ${asOf}. ` : ""}A buyer pays a share of this.
+              {seed && asOf ? `Gold content at ${cents(seed.goldPerOz)} per troy ounce, ${asOf}. ` : ""}A buyer pays a share of this.
             </figcaption>
           </div>
         </figure>

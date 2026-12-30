@@ -1,255 +1,129 @@
-import Link from "next/link";
+import { A, B, Bullets, P, PageFrame, Section, Table, type Faq } from "@/components/Article";
+import { getPriceBasis, usd } from "@/lib/melt";
+import { pageMeta } from "@/lib/routes";
+import { SOURCES } from "@/lib/sources";
 
-export default function PawnShopGoldPricesPage() {
+export const revalidate = 3600;
+
+const PATH = "/guide/pawn-shop-gold-prices";
+const TITLE = "How much do pawn shops pay for gold?";
+const DESCRIPTION =
+  "Pawn shops pay a share of the gold content, and each shop sets its own. How to work out the share you're offered, why it's below the market price, and what to say at the counter.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
+
+const G = 20;
+
+export default async function Page() {
+  const price = await getPriceBasis();
+  const content = price ? price.melt(G, 14) : 0;
+  const faqs: Faq[] = [
+    {
+      question: "How much does a pawn shop pay for a gram of 14K gold?",
+      answer: price
+        ? `There's no set price. A gram of 14K held ${usd(price.melt(1, 14))} of gold on ${price.date}, with gold at ${usd(price.spot)} an ounce. The shop offers some share of that. Ask for its price per gram for 14K, divide by the gold content, and you have the share.`
+        : "There's no set price. Work out the gold content of a gram at the day's price, ask the shop for its price per gram for 14K, and divide. That's the share it pays.",
+    },
+    {
+      question: "Is pawning the same as selling?",
+      answer:
+        "No. Pawning is a loan. You leave the gold as security, and you get it back if you repay the loan and the charges on time. Selling is final. A shop may offer different amounts for each, so say which one you want.",
+    },
+    {
+      question: "Can you negotiate with a pawn shop?",
+      answer:
+        "Usually, yes. It works best when you know the weight, the karat and the gold content, and have another offer in writing. Ask what share of the gold they're paying and let them answer first.",
+    },
+    {
+      question: "Do pawn shops test gold?",
+      answer:
+        "Yes, most do, often with acid on a stone or an electronic tester. Ask to watch. If they price your 14K as 10K, ask them to test it again.",
+    },
+  ];
+
   return (
-    <>
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            "@context": "https://schema.org",
-            "@type": "Article",
-            headline: "How Much Do Pawn Shops Pay for Gold?",
-            author: { "@type": "Person", name: "Yasmine" },
-            publisher: {
-              "@type": "Organization",
-              name: "Offramp",
-              url: "https://offrampgold.com",
-            },
-            datePublished: "2026-03-01",
-            dateModified: "2026-03-01",
-            description:
-              "Pawn shops typically pay 20-55% of gold's melt value. Breakdown of pawn shop economics and alternatives.",
-            mainEntityOfPage:
-              "https://offrampgold.com/guide/pawn-shop-gold-prices",
-          }),
-        }}
-      />
+    <PageFrame
+      path={PATH}
+      crumb="Pawn shop gold prices"
+      parent={{ name: "Learn", path: "/learn" }}
+      title={TITLE}
+      description={DESCRIPTION}
+      answer={
+        <>
+          A pawn shop pays a share of the gold in your piece, and every shop sets its own. We haven&apos;t found a current,
+          independent survey of those shares, so we don&apos;t quote one. You can find yours in a minute: divide the offer by the
+          gold content. Then ask a second buyer the same day.
+        </>
+      }
+      faqs={faqs}
+      sources={[SOURCES.bbb, SOURCES.nist]}
+      related={[
+        { href: "/calculators/pawn-comparison", label: "Check a pawn shop's offer" },
+        { href: "/learn/comparing-gold-offers", label: "How to compare gold offers" },
+        { href: "/blog/best-place-to-sell-gold", label: "Best place to sell gold" },
+        { href: "/prices/14k-gold-price-per-gram", label: "14K price per gram" },
+      ]}
+    >
+      {price && (
+        <Section title="Find the share you're being offered">
+          <P>
+            Say you bring in {G} grams of 14K. It holds {usd(content)} of gold at {usd(price.spot)} an ounce. The table turns an
+            offer into a share. Find the line closest to yours. The offers are examples, not a claim about what shops pay.
+          </P>
+          <Table
+            head={["If the offer is", "Per gram", "You're paid this share"]}
+            rows={[0.3, 0.4, 0.5, 0.6, 0.7, 0.8].map((s) => [usd(content * s, 0), usd((content * s) / G), `${s * 100}%`])}
+            caption={price.line}
+          />
+          <P>
+            Your piece won&apos;t be exactly {G} grams, so put your own numbers in the{" "}
+            <A href="/calculators/pawn-comparison">offer calculator</A>.
+          </P>
+        </Section>
+      )}
 
-      {/* ── Hero ── */}
-      <section className="relative pt-32 pb-20 px-6">
-        <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
-        <div className="relative max-w-3xl mx-auto text-center">
-          <p className="eyebrow mb-4">
-            Guide
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream leading-tight mb-6">
-            How Much Do Pawn Shops Pay for Gold?
-          </h1>
-          <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto mb-4">
-            The economics behind pawn shop offers, typical payout ranges by
-            item type, and how to get more for your gold.
-          </p>
-          <p className="text-cream-35 tabular-nums text-xs tracking-wider">
-            March 2026 &middot; By Yasmine
-          </p>
-        </div>
-      </section>
+      <Section title="Why the offer is below the market price">
+        <P>
+          The market price is for pure gold in large bars. A shop is buying a few grams of alloy that it has to test, hold and
+          sell on. It pays for rent and staff, a refiner takes a fee, and the price of gold can fall before the shop is paid.
+          Then it needs a profit. That&apos;s all normal. What isn&apos;t fixed is how much of your gold goes to it.
+        </P>
+        <P>
+          Gold may also be a sideline for the shop. A counter that sees a lot of gold can often work on a thinner margin than
+          one that sees a ring a week. It&apos;s worth asking how often they buy it.
+        </P>
+      </Section>
 
-      {/* ── AEO ── */}
-      <section className="px-6 pb-16">
-        <div className="max-w-3xl mx-auto">
-          <div className="border border-gold-500/30 rounded-2xl bg-gold-500/[0.04] p-8">
-            <p className="eyebrow mb-3">
-              Key Takeaway
-            </p>
-            <p className="text-cream font-body text-lg leading-relaxed">
-              Pawn shops typically pay 20&ndash;55% of gold&apos;s melt value
-              because they must cover rent, utilities, staff, insurance, and
-              profit margins. Online gold buyers like Offramp pay significantly
-              more, 80%+ of spot value, because of lower
-              operating costs.
-            </p>
-          </div>
-        </div>
-      </section>
+      <Section title="What to say at the counter">
+        <Bullets
+          ordered
+          items={[
+            <>
+              <B>&ldquo;I&apos;m selling, not pawning.&rdquo;</B> It saves you from comparing a loan with a sale.
+            </>,
+            <>
+              <B>&ldquo;Can I see the weight in grams?&rdquo;</B> Write it down. Compare it with your own.
+            </>,
+            <>
+              <B>&ldquo;What do you pay per gram for 14K today?&rdquo;</B> Ask per karat, not for the pile.
+            </>,
+            <>
+              <B>&ldquo;Is that after any fees?&rdquo;</B> You want the amount you&apos;d walk out with.
+            </>,
+            <>
+              <B>&ldquo;Would you write that down for me?&rdquo;</B> Then thank them and get one more.
+            </>,
+          ]}
+        />
+      </Section>
 
-      {/* ── Article ── */}
-      <article className="px-6 pb-24">
-        <div className="max-w-3xl mx-auto space-y-16">
-          <section>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-cream mb-6">
-              Why Pawn Shops Pay So Little
-            </h2>
-            <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Pawn shops are not gold specialists. They are general-purpose
-              businesses that deal in electronics, tools, instruments, firearms,
-              and yes, gold. Their overhead is substantial: retail rent in high-
-              traffic locations, staff wages, security systems, insurance, and
-              regulatory compliance.
-            </p>
-            <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Every dollar they pay you for gold must be recovered when they
-              resell it, plus their operating costs and profit margin.
-              The math simply does not allow them to pay high percentages of
-              melt value.
-            </p>
-            <p className="text-cream-60 font-body leading-relaxed">
-              Additionally, many pawn shops lack sophisticated testing
-              equipment. Without an precision assay equipment, they rely on acid tests
-              or visual inspection, which means they build in a margin of
-              safety by offering less.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-cream mb-6">
-              Typical Pawn Shop Payouts by Item
-            </h2>
-            <div className="overflow-x-auto rounded-xl border border-cream-08">
-              <table className="w-full text-left font-body text-sm">
-                <thead>
-                  <tr className="border-b border-cream-08 bg-bg-card">
-                    <th className="px-6 py-4 text-cream-45 font-medium">
-                      Item Type
-                    </th>
-                    <th className="px-6 py-4 text-cream-45 font-medium">
-                      Pawn Shop Pays
-                    </th>
-                    <th className="px-6 py-4 text-cream-45 font-medium">
-                      Offramp Pays
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="text-cream-60">
-                  {[
-                    ["10K Jewelry", "20-35%", "80%+"],
-                    ["14K Jewelry", "25-40%", "80%+"],
-                    ["18K Jewelry", "30-45%", "80%+"],
-                    ["24K Jewelry", "35-55%", "80%+"],
-                    ["Gold Coins", "40-60%", "85%+"],
-                    ["Gold Bars", "50-65%", "90%+"],
-                    ["Dental Gold", "15-30%", "80%+"],
-                    ["Scrap / Broken", "15-25%", "80%+"],
-                  ].map(([item, pawn, offramp]) => (
-                    <tr
-                      key={item}
-                      className="border-b border-cream-08 last:border-0"
-                    >
-                      <td className="px-6 py-4 text-cream font-medium">
-                        {item}
-                      </td>
-                      <td className="px-6 py-4 text-red-400">{pawn}</td>
-                      <td className="px-6 py-4 text-gold-500">{offramp}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <p className="text-cream-35 text-sm mt-4">
-              Percentages are of melt value (pure gold content at spot price).
-              Pawn shop ranges reflect national averages.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-cream mb-6">
-              The Real Cost of Convenience
-            </h2>
-            <p className="text-cream-60 font-body leading-relaxed mb-4">
-              The main argument for pawn shops is convenience: walk in, get
-              cash, walk out. But that convenience comes at a steep cost.
-            </p>
-            <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Consider this example: you have a 14K gold chain weighing 20
-              grams. At current spot prices, the melt value is approximately
-              $2,200. A pawn shop might offer $550&ndash;$880 (25&ndash;40%).
-              Offramp would pay $1,760+ (80%+). The difference is
-              $880&ndash;$1,210, for waiting two extra days.
-            </p>
-            <p className="text-cream-60 font-body leading-relaxed">
-              Unless you need cash within the hour, selling to an online buyer
-              is almost always the smarter financial decision.
-            </p>
-          </section>
-
-          <section>
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-cream mb-6">
-              How to Negotiate at a Pawn Shop
-            </h2>
-            <p className="text-cream-60 font-body leading-relaxed mb-4">
-              If you must sell at a pawn shop, know your gold&apos;s melt
-              value before you walk in. Use a gold calculator to get the
-              number. This gives you leverage in negotiation.
-            </p>
-            <p className="text-cream-60 font-body leading-relaxed mb-4">
-              Tell the pawn broker you know the melt value and ask what
-              percentage they pay. Most will not volunteer this information. If
-              the offer is below 40% of melt, walk away. Try another shop.
-            </p>
-            <p className="text-cream-60 font-body leading-relaxed">
-              Visit at least three pawn shops before accepting any offer.
-              Prices vary significantly from shop to shop, even within the
-              same city.
-            </p>
-          </section>
-
-          {/* Internal Links */}
-          <section className="space-y-4">
-            <Link
-              href="/calculators/pawn-comparison"
-              className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
-            >
-              <p className="eyebrow mb-2">
-                Tool
-              </p>
-              <p className="text-cream font-display text-xl">
-                Pawn Shop vs Offramp Calculator &rarr;
-              </p>
-              <p className="text-cream-45 text-sm mt-1">
-                See the exact dollar difference between pawn shop offers and
-                Offramp payouts.
-              </p>
-            </Link>
-            <Link
-              href="/sell"
-              className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
-            >
-              <p className="eyebrow mb-2">
-                Get Started
-              </p>
-              <p className="text-cream font-display text-xl">
-                Sell Gold Online Instead &rarr;
-              </p>
-              <p className="text-cream-45 text-sm mt-1">
-                Skip the pawn shop. Get 80%+ of spot with Offramp.
-              </p>
-            </Link>
-            <Link
-              href="/blog/best-place-to-sell-gold"
-              className="block border border-gold-500/20 rounded-xl p-6 hover:border-gold-500/40 transition-colors bg-bg-card"
-            >
-              <p className="eyebrow mb-2">
-                Related
-              </p>
-              <p className="text-cream font-display text-xl">
-                Where to Sell Gold: All Options Compared &rarr;
-              </p>
-              <p className="text-cream-45 text-sm mt-1">
-                Full comparison of every gold-selling option.
-              </p>
-            </Link>
-          </section>
-
-          {/* CTA */}
-          <section className="text-center py-16 border-t border-cream-08">
-            <h2 className="font-display text-3xl sm:text-4xl font-semibold text-cream mb-4">
-              Get 2&ndash;4x More Than a Pawn Shop
-            </h2>
-            <p className="text-cream-45 font-body mb-8 max-w-lg mx-auto">
-              Offramp pays 80%+ of spot value. Free insured shipping. professional assay
-              on video. Payment in 48 hours.
-            </p>
-            <Link
-              href="/sell"
-              className="btn btn-primary"
-            >
-              Sell Your Gold Now
-            </Link>
-          </section>
-        </div>
-      </article>
-    </>
+      <Section title="When a pawn shop makes sense">
+        <P>
+          You need money today, the amount is small, or you want a loan and mean to come back for the piece. Speed has a value
+          and only you can put a number on it. Knowing the share you&apos;re giving up lets you decide with your eyes open. If
+          you have a few days, ask a jeweler and a coin dealer too, and see{" "}
+          <A href="/blog/best-place-to-sell-gold">where else you can sell gold</A>.
+        </P>
+      </Section>
+    </PageFrame>
   );
 }

@@ -1,7 +1,9 @@
-import Link from "next/link";
-import { BreadcrumbJsonLd, FAQJsonLd, JsonLd } from "@/components/JsonLd";
-import { selectRows, isSupabaseConfigured } from "@/lib/supabase";
+import { A, P, PageFrame, Section, Table, type Faq } from "@/components/Article";
 import { SellNext } from "@/components/SellNext";
+import { GRAMS_PER_DWT, GRAMS_PER_TROY_OZ, getPriceBasis, usd } from "@/lib/melt";
+import { pageMeta } from "@/lib/routes";
+import { SOURCES } from "@/lib/sources";
+import { selectRows, isSupabaseConfigured } from "@/lib/supabase";
 
 /*
   Shared "Nk gold price per gram" page (price-table template, spec §9.2).
@@ -13,7 +15,7 @@ import { SellNext } from "@/components/SellNext";
 
 export interface KaratConfig {
   k: "10k" | "14k" | "18k";
-  purity: number;
+  karat: 10 | 14 | 18;
   percent: string;
   stamps: string;
   itemsNote: string;
@@ -22,32 +24,30 @@ export interface KaratConfig {
 export const KARAT_PAGES: Record<KaratConfig["k"], KaratConfig> = {
   "10k": {
     k: "10k",
-    purity: 10 / 24,
+    karat: 10,
     percent: "41.67%",
     stamps: "10K, 417 or 416",
     itemsNote:
-      "Class rings, older American chains and many men's rings are 10k. It is less than half gold, so it wears well and is worth less per gram.",
+      "Class rings, older American chains and many men's rings are 10K. It's less than half gold, so it wears well and is worth less a gram.",
   },
   "14k": {
     k: "14k",
-    purity: 14 / 24,
+    karat: 14,
     percent: "58.33%",
     stamps: "14K, 585 or 583",
     itemsNote:
-      "14k is the most common purity in American jewelry: wedding bands, chains, earrings and most engagement settings.",
+      "14K is the most common purity in American jewelry: wedding bands, chains, earrings and most engagement settings.",
   },
   "18k": {
     k: "18k",
-    purity: 18 / 24,
+    karat: 18,
     percent: "75%",
     stamps: "18K or 750",
     itemsNote:
-      "18k is common in European and fine jewelry. The color is a little richer than 14k and the metal is softer, so older pieces are often worn thin.",
+      "18K is common in European and fine jewelry. The color is a little richer than 14K and the metal is softer, so older pieces are often worn thin.",
   },
 };
 
-const GRAMS_PER_OZ = 31.1035;
-const DWT_PER_OZ = 20;
 const WEIGHTS = [1, 2, 3, 5, 7, 10, 20, 50];
 
 interface SpotRow {
@@ -55,43 +55,16 @@ interface SpotRow {
   gold_usd_oz: number;
 }
 
-async function getSpot(): Promise<{ latest: number; history: SpotRow[]; asOf: Date }> {
-  if (isSupabaseConfigured()) {
-    const res = await selectRows(
-      "spot_prices",
-      "select=ts,gold_usd_oz&order=ts.desc&limit=30"
-    );
-    if (res.ok && res.data && res.data.length > 0) {
-      const rows = res.data as unknown as SpotRow[];
-      return {
-        latest: Number(rows[0].gold_usd_oz),
-        history: rows.slice().reverse(),
-        asOf: new Date(rows[0].ts),
-      };
-    }
-  }
-  // Fallback: live fetch at build time
-  try {
-    const r = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd",
-      { next: { revalidate: 3600 } }
-    );
-    const d = (await r.json()) as { "pax-gold"?: { usd?: number } };
-    const spot = d["pax-gold"]?.usd ?? 0;
-    return { latest: spot, history: [], asOf: new Date() };
-  } catch {
-    return { latest: 0, history: [], asOf: new Date() };
-  }
+async function getHistory(): Promise<SpotRow[]> {
+  if (!isSupabaseConfigured()) return [];
+  const res = await selectRows("spot_prices", "select=ts,gold_usd_oz&order=ts.desc&limit=30");
+  return res.ok && res.data ? (res.data as unknown as SpotRow[]).slice().reverse() : [];
 }
 
-const usd = (n: number, d = 2) =>
-  n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-
-const fmtDate = (d: Date) =>
-  d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+const day = (ts: string) =>
+  new Date(ts).toLocaleDateString("en-US", { month: "long", day: "numeric", timeZone: "America/Chicago" });
 
 function Sparkline({ history }: { history: SpotRow[] }) {
-  if (history.length < 2) return null;
   const vals = history.map((r) => Number(r.gold_usd_oz));
   const min = Math.min(...vals);
   const max = Math.max(...vals);
@@ -102,255 +75,133 @@ function Sparkline({ history }: { history: SpotRow[] }) {
     .map((v, i) => `${(i / (vals.length - 1)) * w},${h - ((v - min) / span) * (h - 8) - 4}`)
     .join(" ");
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-16 w-full" aria-label="30-day gold price trend">
-      <polyline points={pts} fill="none" stroke="#5A1F24" strokeWidth="2" />
-    </svg>
+    <figure className="mt-6 rounded-xl border border-line bg-raise p-5 text-ink">
+      <svg
+        viewBox={`0 0 ${w} ${h}`}
+        className="h-16 w-full"
+        role="img"
+        aria-label={`Gold price per troy ounce from ${day(history[0].ts)} to ${day(history[history.length - 1].ts)}, between ${usd(min)} and ${usd(max)}.`}
+      >
+        <polyline points={pts} fill="none" stroke="currentColor" strokeWidth="2" />
+      </svg>
+      <figcaption className="mt-3 font-body text-sm text-ink-3">
+        Gold per troy ounce in our last {history.length} daily readings, {day(history[0].ts)} to{" "}
+        {day(history[history.length - 1].ts)}. Low {usd(min)}, high {usd(max)}.
+      </figcaption>
+    </figure>
+  );
+}
+
+export function karatPriceMeta(k: KaratConfig["k"]) {
+  const K = k.toUpperCase();
+  return pageMeta(
+    `/prices/${k}-gold-price-per-gram`,
+    `${K} Gold Price Per Gram Today`,
+    `What a gram of ${K} gold is worth today, by the gram, pennyweight and troy ounce, plus a table by weight. Gold content with the price and date used.`
   );
 }
 
 export async function KaratPricePage({ config }: { config: KaratConfig }) {
-  const { k, purity, percent, stamps, itemsNote } = config;
-  const path = `/prices/${k}-gold-price-per-gram`;
-  const { latest, history, asOf } = await getSpot();
-  const meltPerGram = (latest / GRAMS_PER_OZ) * purity;
-  const meltPerDwt = (latest / DWT_PER_OZ) * purity;
-  const meltPerOzAlloy = latest * purity;
+  const { k, karat, percent, stamps, itemsNote } = config;
+  const K = k.toUpperCase();
+  const [price, history] = await Promise.all([getPriceBasis(), getHistory()]);
 
-  const fairLow = meltPerGram * 0.8;
-  const fairHigh = meltPerGram * 0.9;
-  const mailLow = meltPerGram * 0.7;
-  const mailHigh = meltPerGram * 0.8;
-  const pawnLow = meltPerGram * 0.2;
-  const pawnHigh = meltPerGram * 0.55;
-
-  const datedFact = `As of ${fmtDate(asOf)}, ${k} gold melts at $${usd(meltPerGram)} per gram; a fair mail-in offer is $${usd(fairLow)} to $${usd(fairHigh)} per gram.`;
-
-  const faqs = [
+  const faqs: Faq[] = [
+    ...(price
+      ? [
+          {
+            question: `How much is ${K} gold worth per gram today?`,
+            answer: `${usd(price.melt(1, karat))} on ${price.date}, using a gold price of ${usd(price.spot)} per troy ounce. That's the gold in it. A buyer pays less, because testing, refining and their margin come out of it.`,
+          },
+        ]
+      : []),
     {
-      question: `How much is ${k} gold worth per gram today?`,
-      answer: `${datedFact} Pawn shops typically pay $${usd(pawnLow)} to $${usd(pawnHigh)} per gram for the same ${k} gold.`,
+      question: `How is the ${K} price per gram worked out?`,
+      answer: `${K} gold is ${karat}/24, or ${percent}, gold. Divide the gold price per troy ounce by 31.1035 to get the price of a gram of pure gold, then multiply by ${karat}/24.`,
     },
     {
-      question: `How is the ${k} price per gram calculated?`,
-      answer: `${k} gold is ${percent} pure. Divide the gold spot price ($${usd(latest)} per troy ounce) by 31.1035 grams, then multiply by ${usd(purity, 4)}. That melt value is the metal's worth; what you receive depends on the buyer's payout rate.`,
+      question: `What stamp does ${K} gold carry?`,
+      answer: `Look for ${stamps}, usually inside a ring band or on a clasp. A stamp is a claim, not proof, and plated pieces add letters such as GP, GF, HGE or RGP.`,
     },
     {
-      question: `What stamp does ${k} gold carry?`,
-      answer: `Look for ${stamps}, usually inside a ring band or on a clasp. ${itemsNote} A stamp is a claim, not proof: plated pieces add letters such as GP, GF, HGE or RGP.`,
-    },
-    {
-      question: "Why do buyers pay less than the melt value?",
+      question: `How do I compare ${K} offers from two buyers?`,
       answer:
-        "Refining costs, shipping, insurance, and margin come out of the spread. The honest question is how much less: reputable mail-in buyers pay 70 to 90% of melt, while pawn shops average 20 to 55%. Offramp publishes its rate: 80 to 90% of melt, priced by an assay you can watch.",
+        "Turn both into dollars per gram, after fees. If one quotes by the pennyweight, divide by 1.555. Then divide each by the gold content per gram on this page. The higher share is the better offer.",
     },
   ];
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-16 sm:px-6">
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: "https://offrampgold.com" },
-          { name: "Gold prices", url: "https://offrampgold.com/gold-price" },
-          { name: `${k} per gram`, url: `https://offrampgold.com${path}` },
-        ]}
-      />
-      <FAQJsonLd questions={faqs} />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          name: `${k} gold price per gram`,
-          dateModified: asOf.toISOString(),
-          url: `https://offrampgold.com${path}`,
-        }}
-      />
-
-      <h1 className="font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-        {k} gold price per gram, updated daily
-      </h1>
-
-      {/* Dated fact = the GEO citation target */}
-      <p className="mt-5 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
-        {datedFact} Spot reference:{" "}
-        <span className="tabular-nums text-ink">${usd(latest)}</span>/oz.
-      </p>
-
-      {/* Price grid */}
-      <div className="mt-8 overflow-x-auto rounded-xl border border-line bg-raise">
-        <table className="w-full min-w-[520px] text-left">
-          <thead>
-            <tr className="border-b border-line">
-              <th className="label-caps px-5 py-4">Unit</th>
-              <th className="label-caps px-5 py-4 text-right">{k} melt value</th>
-              <th className="label-caps px-5 py-4 text-right text-teal">Offramp&apos;s range (80–90%)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            <tr>
-              <td className="px-5 py-4 font-body text-sm font-medium text-ink">Per gram</td>
-              <td className="px-5 py-4 text-right tabular-nums text-base text-ink">${usd(meltPerGram)}</td>
-              <td className="px-5 py-4 text-right tabular-nums text-base text-teal">${usd(fairLow)} – ${usd(fairHigh)}</td>
-            </tr>
-            <tr>
-              <td className="px-5 py-4 font-body text-sm font-medium text-ink">Per pennyweight (dwt)</td>
-              <td className="px-5 py-4 text-right tabular-nums text-base text-ink">${usd(meltPerDwt)}</td>
-              <td className="px-5 py-4 text-right tabular-nums text-base text-teal">${usd(meltPerDwt * 0.8)} – ${usd(meltPerDwt * 0.9)}</td>
-            </tr>
-            <tr>
-              <td className="px-5 py-4 font-body text-sm font-medium text-ink">Per troy ounce ({k})</td>
-              <td className="px-5 py-4 text-right tabular-nums text-base text-ink">${usd(meltPerOzAlloy)}</td>
-              <td className="px-5 py-4 text-right tabular-nums text-base text-teal">${usd(meltPerOzAlloy * 0.8)} – ${usd(meltPerOzAlloy * 0.9)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      {/* By weight: the long tail ("how much is 5 grams of 14k worth") */}
-      <h2 className="mt-14 font-display text-3xl font-semibold tracking-tight text-ink">
-        {k} gold value by weight
-      </h2>
-      <p className="mt-3 max-w-2xl font-body text-base leading-relaxed text-ink-2">{itemsNote}</p>
-      <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-raise">
-        <table className="w-full min-w-[420px] text-left">
-          <thead>
-            <tr className="border-b border-line">
-              <th className="label-caps px-5 py-4">Weight</th>
-              <th className="label-caps px-5 py-4 text-right">Melt value</th>
-              <th className="label-caps px-5 py-4 text-right">Fair offer (80–90%)</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            {WEIGHTS.map((g) => (
-              <tr key={g}>
-                <td className="px-5 py-3 font-body text-sm text-ink">
-                  {g} {g === 1 ? "gram" : "grams"} of {k}
-                </td>
-                <td className="px-5 py-3 text-right tabular-nums text-sm text-ink">${usd(meltPerGram * g)}</td>
-                <td className="px-5 py-3 text-right tabular-nums text-sm text-ink-2">
-                  ${usd(fairLow * g)} – ${usd(fairHigh * g)}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* History panel */}
-      <div className="mt-6 rounded-xl bg-panel p-5">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="label-caps text-panel-mut">
-            30-day trend · XAU/oz
-          </p>
-          <p className="tabular-nums text-xs text-panel-mut">
-            {fmtDate(asOf)} · ${usd(latest)}
-          </p>
-        </div>
-        {history.length >= 2 ? (
-          <Sparkline history={history} />
-        ) : (
-          <p className="mt-3 tabular-nums text-sm text-panel-ink">
-            Daily price history for this page began {fmtDate(asOf)}. The trend
-            line draws itself as snapshots accrue.
-          </p>
-        )}
-      </div>
-
-      {/* Who pays what */}
-      <h2 className="mt-14 font-display text-3xl font-semibold tracking-tight text-ink">
-        What buyers actually pay per gram of {k}
-      </h2>
-      <p className="mt-3 max-w-2xl font-body text-base leading-relaxed text-ink-2">
-        Melt value is the metal&apos;s worth, not an offer. Refining, insurance, and
-        margin come out of the spread; the honest question is how much.
-      </p>
-      <div className="mt-6 overflow-x-auto rounded-xl border border-line bg-raise">
-        <table className="w-full min-w-[520px] text-left">
-          <thead>
-            <tr className="border-b border-line">
-              <th className="label-caps px-5 py-4">Buyer</th>
-              <th className="label-caps px-5 py-4 text-right">Share of melt</th>
-              <th className="label-caps px-5 py-4 text-right">Per gram today</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-line">
-            <tr>
-              <td className="px-5 py-4 font-body text-sm text-coral">Pawn shops</td>
-              <td className="px-5 py-4 text-right tabular-nums text-sm text-coral">20–55%</td>
-              <td className="px-5 py-4 text-right tabular-nums text-sm text-coral">${usd(pawnLow)} – ${usd(pawnHigh)}</td>
-            </tr>
-            <tr>
-              <td className="px-5 py-4 font-body text-sm text-ink">Typical mail-in buyers</td>
-              <td className="px-5 py-4 text-right tabular-nums text-sm text-ink-2">70–80%</td>
-              <td className="px-5 py-4 text-right tabular-nums text-sm text-ink-2">${usd(mailLow)} – ${usd(mailHigh)}</td>
-            </tr>
-            <tr>
-              <td className="px-5 py-4 font-body text-sm font-medium text-teal">Offramp, priced by an assay you can watch</td>
-              <td className="px-5 py-4 text-right tabular-nums text-sm text-teal">80–90%</td>
-              <td className="px-5 py-4 text-right tabular-nums text-sm text-teal">${usd(fairLow)} – ${usd(fairHigh)}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-
-      {/* CTA */}
-      <div className="mt-10 rounded-xl border border-line bg-raise p-6 sm:p-8">
-        <h2 className="font-display text-2xl font-semibold text-ink">
-          What is your {k} worth?
-        </h2>
-        <p className="mt-2 max-w-xl font-body text-sm text-ink-2">
-          Weigh it and use the calculator, or photograph the stamp and get a
-          range in about a minute. Either way the final price comes from testing.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-3">
-          <Link
-            href={`/calculators/${k}`}
-            className="btn btn-primary"
-          >
-            Get an exact range from the calculator
-          </Link>
-          <Link
-            href="/ask"
-            className="btn btn-secondary"
-          >
-            Estimate from a photo
-          </Link>
-        </div>
-      </div>
-
-      {/* FAQ */}
-      <h2 className="mt-14 font-display text-3xl font-semibold tracking-tight text-ink">
-        {k} price questions
-      </h2>
-      <div className="mt-6 space-y-4">
-        {faqs.map((f) => (
-          <div key={f.question} className="rounded-xl border border-line bg-raise p-6">
-            <h3 className="font-display text-lg font-semibold text-ink">{f.question}</h3>
-            <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">{f.answer}</p>
-          </div>
-        ))}
-      </div>
-
-      {/* Siblings */}
-      <div className="mt-12 flex flex-wrap gap-x-6 gap-y-2 border-t border-line pt-6">
-        {[
+    <>
+      <PageFrame
+        path={`/prices/${k}-gold-price-per-gram`}
+        crumb={`${K} per gram`}
+        parent={{ name: "Gold price", path: "/gold-price" }}
+        title={`${K} gold price per gram today`}
+        description={`Value of the gold in ${K} pieces by weight.`}
+        article={false}
+        next={false}
+        answer={
+          price ? (
+            <>
+              A gram of {K} gold holds {usd(price.melt(1, karat))} of gold, using a price of {usd(price.spot)} per troy
+              ounce on {price.date}. {K} is {percent} gold. That&apos;s the full value of the metal. It isn&apos;t an offer,
+              and a buyer will pay less.
+            </>
+          ) : (
+            <>
+              {K} gold is {percent} gold. The price isn&apos;t loading right now, so we won&apos;t show a number. Try again
+              in a few minutes.
+            </>
+          )
+        }
+        faqs={faqs}
+        faqTitle={`${K} price questions`}
+        sources={[SOURCES.nist, SOURCES.ftcGold]}
+        related={[
           { href: "/gold-price", label: "All gold prices" },
-          { href: `/calculators/${k}`, label: `${k} calculator` },
+          { href: `/calculators/${k}`, label: `${K} calculator` },
           ...(["10k", "14k", "18k"] as const)
             .filter((o) => o !== k)
-            .map((o) => ({ href: `/prices/${o}-gold-price-per-gram`, label: `${o} price per gram` })),
+            .map((o) => ({ href: `/prices/${o}-gold-price-per-gram`, label: `${o.toUpperCase()} price per gram` })),
           { href: "/calculators/scrap", label: "Scrap gold calculator" },
-          { href: "/calculators/pawn-comparison", label: "Pawn comparison" },
-        ].map((l) => (
-          <Link
-            key={l.href}
-            href={l.href}
-            className="font-body text-sm text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink"
-          >
-            {l.label}
-          </Link>
-        ))}
-      </div>
+          { href: "/calculators/pawn-comparison", label: "Check an offer" },
+        ]}
+      >
+        {price && (
+          <>
+            <Table
+              head={[`Unit of ${K} gold`, "Gold content"]}
+              rows={[
+                ["Per gram", usd(price.melt(1, karat))],
+                ["Per pennyweight (dwt)", usd(price.melt(GRAMS_PER_DWT, karat))],
+                ["Per troy ounce", usd(price.melt(GRAMS_PER_TROY_OZ, karat))],
+              ]}
+              caption={price.line}
+            />
+            <Section title={`${K} gold value by weight`}>
+              <P>{itemsNote}</P>
+              <Table
+                head={["Weight", "Gold content"]}
+                rows={WEIGHTS.map((g) => [`${g} ${g === 1 ? "gram" : "grams"} of ${K}`, usd(price.melt(g, karat))])}
+                caption={`${price.line} Before fees, not an offer.`}
+              />
+            </Section>
+          </>
+        )}
+        {history.length >= 2 && <Sparkline history={history} />}
+        <Section title="Why a buyer pays less than this">
+          <P>
+            The table shows all the gold in the metal. Before a buyer can turn a chain back into gold, they have to test it,
+            have it refined and carry the risk that the price moves. That and their profit come out of the number. Shares
+            differ from one buyer to the next, so <A href="/learn/comparing-gold-offers">compare at least two offers</A>.
+          </P>
+          <P>
+            Got one already? <A href="/calculators/pawn-comparison">Check it against the gold</A>.
+          </P>
+        </Section>
+      </PageFrame>
       <SellNext source={`${k}-price`} />
-    </div>
+      <div className="h-16" />
+    </>
   );
 }

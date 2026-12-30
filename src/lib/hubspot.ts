@@ -33,6 +33,7 @@
       deleted), or move this hand-off to a private-app token.
 */
 
+import { BUYING_OPEN } from "@/lib/business";
 import { pagePath } from "@/lib/intake";
 
 const PORTAL = process.env.HUBSPOT_PORTAL_ID ?? "246721963";
@@ -45,7 +46,9 @@ const HOSTS: Record<string, string> = {
 
 /** Why the person got in touch, in plain words. The forms may send their own. */
 export const REASONS: Record<string, string> = {
-  "kit-request": "Wants to sell (asked for a mail-in kit)",
+  "kit-request": BUYING_OPEN
+    ? "Wants to sell (asked for a mail-in kit)"
+    : "Wants to sell (joined the mail-in waiting list)",
   inquiry: "Sent a note or photos",
   "ask-lead": "Saved a value estimate",
   newsletter: "Newsletter signup",

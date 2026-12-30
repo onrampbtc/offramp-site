@@ -1,300 +1,149 @@
-"use client";
+import { A, B, Bullets, P, PageFrame, Section, Table, type Faq } from "@/components/Article";
+import { GoldCalc } from "@/components/GoldCalc";
+import { WebApplicationJsonLd } from "@/components/JsonLd";
+import { getPriceBasis, usd } from "@/lib/melt";
+import { SITE, pageMeta } from "@/lib/routes";
+import { SOURCES } from "@/lib/sources";
 
-import { useState, useMemo } from "react";
-import Link from "next/link";
-import { useGoldPrice } from "@/hooks/useGoldPrice";
+export const revalidate = 3600;
 
-/* ──────────────────────────── constants ──────────────────────────── */
+const PATH = "/calculators/scrap";
+const DESCRIPTION =
+  "Free scrap gold calculator. Enter the karat and weight in grams, pennyweight or troy ounces to see the value of the gold, with the price and date used.";
+export const metadata = pageMeta(PATH, "Scrap Gold Calculator: What Is My Scrap Gold Worth?", DESCRIPTION);
 
-const GRAMS_PER_OZ = 31.1035;
+// A pile a person might really have. The maths below comes from these rows.
+const PILE = [
+  { item: "Broken 14K chain", grams: 12, karat: 14 },
+  { item: "Two single 14K earrings", grams: 3, karat: 14 },
+  { item: "10K ring, stone out", grams: 6, karat: 10 },
+  { item: "Bent 18K band", grams: 5, karat: 18 },
+];
 
-const KARATS = [
-  { label: "10K", purity: 0.417 },
-  { label: "14K", purity: 0.583 },
-  { label: "18K", purity: 0.75 },
-  { label: "22K", purity: 0.917 },
-  { label: "24K", purity: 0.999 },
-] as const;
+export default async function ScrapPage() {
+  const price = await getPriceBasis();
+  const total = price ? PILE.reduce((s, p) => s + price.melt(p.grams, p.karat), 0) : 0;
+  const grams = PILE.reduce((s, p) => s + p.grams, 0);
+  const allTen = price ? price.melt(grams, 10) : 0;
 
-/* ──────────────────────────── helpers ──────────────────────────── */
-
-function fmt(n: number, decimals = 2) {
-  return n.toLocaleString("en-US", {
-    minimumFractionDigits: decimals,
-    maximumFractionDigits: decimals,
-  });
-}
-
-function fmtUSD(n: number) {
-  return `$${fmt(n)}`;
-}
-
-/* ──────────────────────────── component ──────────────────────────── */
-
-export default function ScrapGoldCalculator() {
-  const { goldPerOz, btcPrice } = useGoldPrice();
-  const [karatIdx, setKaratIdx] = useState(1); // default 14K
-  const [weight, setWeight] = useState<string>("10");
-  const [unit, setUnit] = useState<"g" | "oz">("g");
-
-  const weightNum = parseFloat(weight) || 0;
-  const selectedKarat = KARATS[karatIdx];
-  const pricePerGramPure = goldPerOz / GRAMS_PER_OZ;
-  const pricePerGram = pricePerGramPure * selectedKarat.purity;
-
-  const results = useMemo(() => {
-    const grams = unit === "oz" ? weightNum * GRAMS_PER_OZ : weightNum;
-    const meltValue = grams * pricePerGram;
-    const offrampPays = meltValue * 0.8;
-    const pawnPays = meltValue * 0.35;
-    const btcEquivalent = offrampPays / btcPrice;
-    const savings = offrampPays - pawnPays;
-
-    return { grams, meltValue, offrampPays, pawnPays, btcEquivalent, savings };
-  }, [weightNum, unit, pricePerGram, btcPrice]);
+  const faqs: Faq[] = [
+    {
+      question: "What counts as scrap gold?",
+      answer:
+        "Any gold that's worth its metal and nothing more: broken chains, single earrings, bent rings, dental gold and pieces nobody wants to wear. It doesn't have to be broken, and broken gold has the same gold in it as gold that isn't.",
+    },
+    {
+      question: "How much is a gram of scrap gold worth?",
+      answer: price
+        ? `It depends on the karat. At ${usd(price.spot)} a troy ounce on ${price.date}, a gram holds ${usd(price.melt(1, 10))} of gold at 10K, ${usd(price.melt(1, 14))} at 14K and ${usd(price.melt(1, 18))} at 18K. A buyer pays less than that.`
+        : "It depends on the karat and the day's gold price. Multiply the grams by the karat over 24, divide by 31.1035 and multiply by the price of a troy ounce. A buyer pays less than that.",
+    },
+    {
+      question: "Should I melt or clean my gold before I sell it?",
+      answer:
+        "No. Melting destroys the stamps that show what each piece is, and a buyer then has to test an unmarked lump. Cleaning doesn't add gold. Leave the pieces as they are and sort them by karat.",
+    },
+    {
+      question: "What does dwt mean on a scrap offer?",
+      answer:
+        "Pennyweight. There are 20 in a troy ounce, so one is about 1.555 grams. If one buyer quotes by the gram and another by the pennyweight, convert before you compare.",
+    },
+  ];
 
   return (
-    <div className="relative min-h-screen bg-bg">
-      <div className="absolute inset-0 bg-hero-radial pointer-events-none" />
+    <PageFrame
+      path={PATH}
+      crumb="Scrap gold calculator"
+      parent={{ name: "Calculators", path: "/calculators" }}
+      title="Scrap gold calculator"
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        price ? (
+          <>
+            Pick the karat, enter the weight, and you&apos;ll see the value of the gold in it. On {price.date}, scrap gold
+            held {usd(price.melt(1, 10))} of gold a gram at 10K, {usd(price.melt(1, 14))} at 14K and{" "}
+            {usd(price.melt(1, 18))} at 18K. That&apos;s before fees and isn&apos;t an offer. Buyers pay less.
+          </>
+        ) : (
+          <>
+            Pick the karat, enter the weight, and you&apos;ll see the value of the gold in it. That&apos;s before fees and
+            isn&apos;t an offer. Buyers pay less.
+          </>
+        )
+      }
+      faqs={faqs}
+      faqTitle="Scrap gold questions"
+      sources={[SOURCES.bbb, SOURCES.nist, SOURCES.ftcGold]}
+      related={[
+        { href: "/guide/how-to-sell-scrap-gold", label: "How to sell scrap gold" },
+        { href: "/learn/gold-stamps", label: "What gold stamps mean" },
+        { href: "/calculators/dental", label: "Dental gold calculator" },
+        { href: "/calculators/pawn-comparison", label: "Check an offer" },
+      ]}
+    >
+      <WebApplicationJsonLd name="Scrap gold calculator" description={DESCRIPTION} url={`${SITE}${PATH}`} />
+      <GoldCalc />
 
-      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 pt-28 pb-20">
-        {/* ── Hero ── */}
-        <div className="text-center mb-12 animate-fade-in-up">
-          <p className="eyebrow mb-4">
-            Scrap Gold Calculator
-          </p>
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold text-cream mb-6">
-            Scrap Gold Value Calculator
-          </h1>
-          <p className="text-cream-45 font-body text-lg max-w-2xl mx-auto">
-            Use the Offramp scrap gold calculator to find the value of your scrap
-            gold based on weight, purity, and today&apos;s spot price.
-          </p>
-        </div>
+      <Section title="Sort by karat first">
+        <P>
+          This is the step that costs people money. If a mixed pile goes on the scale together, the buyer can only price it
+          at the lowest karat in it. The Better Business Bureau gives the same advice: don&apos;t let pieces of different
+          karats be weighed together.
+        </P>
+        {price && (
+          <>
+            <Table
+              head={["In the drawer", "Weight", "Karat", "Gold content"]}
+              rows={[
+                ...PILE.map((p) => [p.item, `${p.grams} g`, `${p.karat}K`, usd(price.melt(p.grams, p.karat))]),
+                [<B key="t">Sorted total</B>, `${grams} g`, "", <B key="v">{usd(total)}</B>],
+              ]}
+              caption={price.line}
+            />
+            <P>
+              Weighed as one {grams} gram pile and priced as 10K, the same gold comes to {usd(allTen)}. Sorting it is worth{" "}
+              {usd(total - allTen)} in this example, before any buyer&apos;s cut.
+            </P>
+          </>
+        )}
+      </Section>
 
-        {/* ── Calculator Card ── */}
-        <div
-          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "150ms" }}
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
-            Enter Your Scrap Gold Details
-          </h2>
+      <Section title="What to pull out of the pile">
+        <Bullets
+          items={[
+            <>
+              <B>Plated and filled pieces.</B> GP, GEP, HGE, RGP, GF and 1/20 all mean a layer of gold over another metal.
+              They don&apos;t belong in this calculator. <A href="/learn/gold-stamps">The stamp guide</A> lists the marks.
+            </>,
+            <>
+              <B>Stones and non-gold parts.</B> Steel springs in clasps, watch movements and gems all add weight that
+              isn&apos;t gold.
+            </>,
+            <>
+              <B>Pieces worth more whole.</B> Signed jewelry, old coins and antiques can sell for more than their metal.
+              Ask a jeweler or coin dealer before you treat them as scrap.
+            </>,
+            <>
+              <B>Anything with no stamp.</B> It may still be gold. Keep it in its own bag and have it tested.
+            </>,
+          ]}
+        />
+      </Section>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-6">
-            {/* Karat Selector */}
-            <div>
-              <label className="block text-cream-45 font-body text-sm mb-2">
-                Gold Purity (Karat)
-              </label>
-              <div className="relative">
-                <select
-                  value={karatIdx}
-                  onChange={(e) => setKaratIdx(Number(e.target.value))}
-                  className="w-full appearance-none bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream tabular-nums text-lg focus:outline-none focus:border-gold-500 transition-colors cursor-pointer"
-                >
-                  {KARATS.map((k, i) => (
-                    <option key={k.label} value={i}>
-                      {k.label} ({(k.purity * 100).toFixed(1)}% pure)
-                    </option>
-                  ))}
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none">
-                  <svg className="w-4 h-4 text-cream-45" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            {/* Weight Input */}
-            <div>
-              <label className="block text-cream-45 font-body text-sm mb-2">
-                Weight
-              </label>
-              <div className="flex gap-3">
-                <div className="flex-1 relative">
-                  <input
-                    type="number"
-                    value={weight}
-                    onChange={(e) => setWeight(e.target.value)}
-                    placeholder="Enter weight"
-                    min="0"
-                    step="0.1"
-                    className="w-full bg-bg border border-cream-08 rounded-xl px-4 py-3 text-cream tabular-nums text-lg focus:outline-none focus:border-gold-500 transition-colors"
-                  />
-                  <span className="absolute right-4 top-1/2 -translate-y-1/2 text-cream-35 tabular-nums text-sm">
-                    {unit === "g" ? "grams" : "troy oz"}
-                  </span>
-                </div>
-                <div className="flex rounded-xl border border-cream-08 overflow-hidden">
-                  <button
-                    onClick={() => setUnit("g")}
-                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
-                      unit === "g"
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    g
-                  </button>
-                  <button
-                    onClick={() => setUnit("oz")}
-                    className={`px-4 py-3 tabular-nums text-sm transition-colors ${
-                      unit === "oz"
-                        ? "bg-gold-500 text-bg"
-                        : "bg-bg text-cream-45 hover:text-cream"
-                    }`}
-                  >
-                    oz
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Price per gram display */}
-          <div className="bg-bg rounded-xl p-4 border border-cream-08 mb-6 text-center">
-            <p className="text-cream-45 font-body text-sm">
-              {selectedKarat.label} Gold Price Per Gram
-            </p>
-            <p className="text-gold-500 font-display text-3xl sm:text-4xl font-bold mt-1">
-              {fmtUSD(pricePerGram)}
-            </p>
-          </div>
-
-          {/* Results Panel */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-            <div className="bg-bg rounded-xl p-5 border border-cream-08">
-              <p className="text-cream-45 font-body text-sm mb-1">Melt Value</p>
-              <p className="text-cream tabular-nums text-2xl">{fmtUSD(results.meltValue)}</p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">
-                {fmt(results.grams, 2)}g of {selectedKarat.label}
-              </p>
-            </div>
-            <div className="bg-bg rounded-xl p-5 border border-gold-500/30">
-              <p className="text-gold-500 font-body text-sm mb-1">Offramp Pays (80%)</p>
-              <p className="text-gold-400 tabular-nums text-2xl font-bold">
-                {fmtUSD(results.offrampPays)}
-              </p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">Best online offer</p>
-            </div>
-            <div className="bg-bg rounded-xl p-5 border border-cream-08">
-              <p className="text-cream-45 font-body text-sm mb-1">Pawn Shop Pays (~35%)</p>
-              <p className="text-red-400 tabular-nums text-2xl">{fmtUSD(results.pawnPays)}</p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">
-                You lose {fmtUSD(results.savings)}
-              </p>
-            </div>
-            <div className="bg-bg rounded-xl p-5 border border-cream-08">
-              <p className="text-cream-45 font-body text-sm mb-1">BTC Equivalent</p>
-              <p className="text-cream tabular-nums text-2xl">
-                {results.btcEquivalent.toFixed(6)} BTC
-              </p>
-              <p className="text-cream-35 tabular-nums text-xs mt-1">
-                @ {fmtUSD(btcPrice)}/BTC
-              </p>
-            </div>
-          </div>
-
-          {/* CTA */}
-          <Link
-            href="/sell"
-            className="btn btn-primary w-full"
-          >
-            Sell Your Scrap Gold to Offramp
-          </Link>
-        </div>
-
-        {/* ── Info Section ── */}
-        <div
-          className="border border-line bg-paper rounded-2xl p-6 sm:p-8 mb-12 animate-fade-in-up"
-          style={{ animationDelay: "300ms" }}
-        >
-          <h2 className="font-display text-2xl sm:text-3xl text-cream mb-6">
-            What Counts as Scrap Gold?
-          </h2>
-          <div className="space-y-4 text-cream-60 font-body leading-relaxed">
-            <p>
-              Scrap gold refers to any gold item that is valued primarily for its gold
-              content rather than its craftsmanship or design. This includes broken
-              jewelry, single earrings, tangled chains, bent rings, outdated pieces, and
-              gold items you no longer wear or want.
-            </p>
-            <p>
-              Common scrap gold items include old wedding bands, class rings, broken
-              necklace chains, mismatched earrings, gold-plated items with solid gold
-              components, dental gold, and gold watch cases. Even small pieces add up
-              quickly in value.
-            </p>
-            <p>
-              The value of scrap gold is determined by three factors: weight, purity
-              (karat), and the current spot price of gold. Unlike jewelry buyers who may
-              pay for design or brand, scrap gold buyers focus purely on the gold content.
-              Offramp pays 80% or more of the melt value, which is among the best rates
-              available online.
-            </p>
-          </div>
-
-          {/* Common scrap items */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-8">
-            {[
-              { item: "Broken Chains", weight: "2-15g" },
-              { item: "Old Rings", weight: "3-8g" },
-              { item: "Single Earrings", weight: "1-4g" },
-              { item: "Watch Cases", weight: "5-20g" },
-            ].map((s) => (
-              <div
-                key={s.item}
-                className="bg-bg rounded-xl p-4 border border-cream-08 text-center"
-              >
-                <p className="text-cream font-body text-sm font-medium">{s.item}</p>
-                <p className="text-cream-35 tabular-nums text-xs mt-1">~{s.weight}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        {/* ── Related Links ── */}
-        <div className="animate-fade-in-up" style={{ animationDelay: "400ms" }}>
-          <h3 className="font-display text-xl text-cream mb-4">Related Tools</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <Link
-              href="/gold-calculator"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Gold Calculator
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                All karats &amp; weights
-              </p>
-            </Link>
-            <Link
-              href="/sell"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Start Selling
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                Free insured shipping
-              </p>
-            </Link>
-            <Link
-              href="/guide/how-to-sell-scrap-gold"
-              className="bg-bg-card border border-cream-08 rounded-xl p-4 hover:border-gold-500/30 transition-colors group"
-            >
-              <p className="text-cream font-body font-medium group-hover:text-gold-500 transition-colors">
-                Scrap Gold Guide
-              </p>
-              <p className="text-cream-35 font-body text-sm mt-1">
-                Tips &amp; best practices
-              </p>
-            </Link>
-          </div>
-        </div>
-      </div>
-    </div>
+      <Section title="How the calculator works">
+        <P>
+          Weight in grams, times the karat over 24, divided by 31.1035, times the gold price per troy ounce. So 14K is
+          14/24, or 58.3% gold. Marks in thousandths say the same thing: 417 is 10K, 585 is 14K and 750 is 18K. We price
+          24K at 99.9%, the usual stamp on it.
+        </P>
+        <P>
+          The gold price is a market price for pure gold in large bars, and nobody pays that for a bag of broken chains.
+          What comes off is testing, refining and the buyer&apos;s margin.{" "}
+          <A href="/learn/how-gold-is-priced">How gold is priced</A> goes through each one.
+        </P>
+      </Section>
+    </PageFrame>
   );
 }

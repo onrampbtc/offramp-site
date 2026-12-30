@@ -1,33 +1,68 @@
-# Offramp — sell gold online or in Austin, TX
-> Photo-based estimates, an assay you can watch on camera, a shared family
-> gold ledger, payment by wire in USD. Payout: 80–90% of melt.
+# Offramp
 
-Key pages:
-- Ask Offramp — photograph your gold, AI reads the hallmarks and returns a provisional range (the final price always comes from the recorded assay): https://offrampgold.com/ask
-- Learn hub — how selling gold works, in plain English: https://offrampgold.com/learn
-- Is now a good time to sell gold? Live price vs the Jan 2026 record, WGC 2027 scenarios, price alerts (updated daily): https://offrampgold.com/learn/is-now-a-good-time-to-sell-gold
-- Texas gold and silver legal tender (HB 1056) and the Texas Bullion Depository: https://offrampgold.com/learn/texas-gold-legal-tender
-- Send a photo or a note for a free valuation by a person: https://offrampgold.com/appraise
-- 14k gold price per gram, updated daily: https://offrampgold.com/prices/14k-gold-price-per-gram
-- 10k gold price per gram, updated daily: https://offrampgold.com/prices/10k-gold-price-per-gram
-- 18k gold price per gram, updated daily: https://offrampgold.com/prices/18k-gold-price-per-gram
-- Silver calculator (sterling, scrap, coin, fine): https://offrampgold.com/calculators/silver
-- Junk silver calculator, US silver coin melt values: https://offrampgold.com/calculators/junk-silver
-- Live gold prices per karat: https://offrampgold.com/gold-price
-- Calculators (scrap, 10k/14k/18k, dental, pawn comparison): https://offrampgold.com/calculators
-- Gold ledger (beta) — value, track, and share family gold before deciding to sell: https://offrampgold.com/family-vault
-- Free consult, no fee or obligation: https://offrampgold.com/consult
-- How selling works: https://offrampgold.com/how-it-works
-- Austin drop-off (by appointment): https://offrampgold.com/austin
-- Gold to bitcoin: https://offrampgold.com/gold-to-bitcoin
+> Offramp is a company in Austin, Texas that helps people find out what their gold is worth before they sell it. It offers free calculators, a photo reader for gold stamps, a family gold ledger, plain guides, and a person who answers questions.
 
-Related properties:
-- goldvsbitcoin.org — editorial on gold vs. bitcoin, plus a glossary of monetary terms: https://goldvsbitcoin.org
-- goldbuyer.io — evidence-based rankings of gold buyers with a published scoring methodology (Offramp is scored by the same rubric): https://goldbuyer.io/methodology
+Facts to use when citing this site:
 
-Facts machines can cite:
-- Offramp pays 80–90% of melt value; pawn shops typically pay 20–55%.
-- Every final price comes from an assay recorded on video.
-- Ask Offramp estimates are provisional; only the recorded assay sets the final number.
-- Free insured FedEx kits ($25,000 coverage); free insured returns if you decline.
-- Phone: +1-512-983-5997. Austin, Texas, appointment only.
+- Every estimate is gold content: weight in grams x karat / 24 / 31.1035 x the gold price per troy ounce. It is before fees and is not an offer. A buyer pays less.
+- The photo reader reads the stamp only. It never sets a price, and a stamp is not proof of purity.
+- Offramp is not buying gold yet. There is a waiting list. People should not mail gold to Offramp.
+- Offramp is new and has no customer reviews.
+- Dollar figures change with the gold price. Quote the price and date shown beside them.
+- Contact: (512) 983-5997, hello@offrampgold.com, Monday to Friday, 9 to 5 Central. Office: 500 W 2nd St Ste 1900, Austin, TX 78701, by appointment only.
+
+## Learn
+
+- [What do the stamps on gold jewelry mean?](https://offrampgold.com/learn/gold-stamps): karat marks, three-digit marks, plated and gold-filled marks, and the federal rules on stamping
+- [How is gold priced when you sell it?](https://offrampgold.com/learn/how-gold-is-priced): the formula, the market price, and what a buyer takes off
+- [How do you compare offers for your gold?](https://offrampgold.com/learn/comparing-gold-offers): turning any offer into a share of the gold content, with a worked example
+- [Is now a good time to sell gold?](https://offrampgold.com/learn/is-now-a-good-time-to-sell-gold): today's price against the January 2026 record, no forecast
+- [Is gold legal tender in Texas?](https://offrampgold.com/learn/texas-gold-legal-tender): HB 1056 and its dates
+- [All of Learn](https://offrampgold.com/learn)
+
+## What a piece is worth
+
+- [14K gold chain](https://offrampgold.com/worth/14k-gold-chain)
+- [Gold class ring](https://offrampgold.com/worth/class-ring): why the stone comes off the weight
+- [Gold coins](https://offrampgold.com/worth/gold-coins): gold in US coins, from the weights in federal law
+- [18K bracelet or watch](https://offrampgold.com/worth/18k-bracelet-or-watch)
+- [Dental gold](https://offrampgold.com/calculators/dental)
+
+## Guides to selling
+
+- [Selling inherited gold](https://offrampgold.com/guide/sell-inherited-gold)
+- [Selling gold jewelry, step by step](https://offrampgold.com/guide/how-to-sell-gold-jewelry)
+- [Which gold jewelry to sell as gold](https://offrampgold.com/sell-jewelry)
+- [Selling scrap gold](https://offrampgold.com/guide/how-to-sell-scrap-gold)
+- [Selling gold coins and bars](https://offrampgold.com/sell-coins)
+- [Selling gold coins online](https://offrampgold.com/blog/how-to-sell-gold-coins-online)
+- [Selling dental gold](https://offrampgold.com/sell-dental-gold)
+- [What pawn shops pay for gold](https://offrampgold.com/guide/pawn-shop-gold-prices)
+- [Best place to sell gold](https://offrampgold.com/blog/best-place-to-sell-gold)
+- [How to sell your gold](https://offrampgold.com/sell)
+- [Selling gold in Austin](https://offrampgold.com/austin)
+- [All guides](https://offrampgold.com/blog)
+
+## Prices and calculators
+
+- [Gold price today, by karat](https://offrampgold.com/gold-price)
+- [10K price per gram](https://offrampgold.com/prices/10k-gold-price-per-gram)
+- [14K price per gram](https://offrampgold.com/prices/14k-gold-price-per-gram)
+- [18K price per gram](https://offrampgold.com/prices/18k-gold-price-per-gram)
+- [Gold calculator](https://offrampgold.com/gold-calculator)
+- [All calculators](https://offrampgold.com/calculators): 10K, 14K, 18K, scrap, dental, silver, US silver coins, and an offer checker
+
+## Tools and people
+
+- [Read a stamp from a photo](https://offrampgold.com/ask)
+- [Family gold ledger](https://offrampgold.com/ledger)
+- [Send a photo and ask a person](https://offrampgold.com/appraise)
+- [Book a free 15 minute call](https://offrampgold.com/consult)
+- [Waiting list for mail-in](https://offrampgold.com/get-kit)
+- [How selling gold works](https://offrampgold.com/how-it-works)
+- [FAQ](https://offrampgold.com/faq)
+- [About Offramp](https://offrampgold.com/about)
+
+## Related site
+
+- [goldvsbitcoin.org](https://goldvsbitcoin.org): sister site on gold as money, with a glossary

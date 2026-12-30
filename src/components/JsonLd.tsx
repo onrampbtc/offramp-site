@@ -1,3 +1,15 @@
+import { BUYING_OPEN, EMAIL_ADDRESS, PHONE_E164 } from "@/lib/business";
+
+/*
+  Structured data. Only what is true and visible on the site: no offers,
+  ratings, payout shares or payment claims. Search engines and assistants
+  repeat this text word for word.
+*/
+
+const SITE = "https://offrampgold.com";
+const ORG_ID = `${SITE}/#organization`;
+const ORG = { "@type": "Organization", "@id": ORG_ID, name: "Offramp", url: SITE };
+
 export function JsonLd({ data }: { data: Record<string, unknown> }) {
   return (
     <script
@@ -12,12 +24,11 @@ export function OrganizationJsonLd() {
     <JsonLd
       data={{
         "@context": "https://schema.org",
-        "@type": "Organization",
-        name: "Offramp",
-        url: "https://offrampgold.com",
-        logo: "https://offrampgold.com/logo.png",
+        ...ORG,
+        logo: `${SITE}/icon.svg`,
+        image: `${SITE}/opengraph-image`,
         description:
-          "Sell your gold for cash or Bitcoin. Free insured shipping, recorded professional assay, wire payment.",
+          "Offramp is a gold buyer in Austin, Texas. Its calculators and guides show what the gold in jewelry, coins and scrap is worth, and a person answers questions by phone, email or appointment.",
         address: {
           "@type": "PostalAddress",
           streetAddress: "500 W 2nd St Ste 1900",
@@ -26,10 +37,14 @@ export function OrganizationJsonLd() {
           postalCode: "78701",
           addressCountry: "US",
         },
-        telephone: "+15129835997",
+        telephone: PHONE_E164,
+        email: EMAIL_ADDRESS,
         contactPoint: {
           "@type": "ContactPoint",
           contactType: "customer service",
+          telephone: PHONE_E164,
+          email: EMAIL_ADDRESS,
+          areaServed: "US",
           availableLanguage: "English",
         },
       }}
@@ -44,57 +59,29 @@ export function WebSiteJsonLd() {
         "@context": "https://schema.org",
         "@type": "WebSite",
         name: "Offramp",
-        url: "https://offrampgold.com",
-        potentialAction: {
-          "@type": "SearchAction",
-          target: "https://offrampgold.com/search?q={search_term_string}",
-          "query-input": "required name=search_term_string",
-        },
+        url: SITE,
+        publisher: { "@id": ORG_ID },
       }}
     />
   );
 }
 
-export function ProductJsonLd({
-  name,
-  description,
-  url,
-}: {
-  name: string;
-  description: string;
-  url: string;
-}) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "Product",
-        name,
-        description,
-        url,
-        brand: { "@type": "Brand", name: "Offramp" },
-        offers: {
-          "@type": "Offer",
-          priceCurrency: "USD",
-          availability: "https://schema.org/InStock",
-        },
-      }}
-    />
-  );
-}
 
+/** Offramp is the byline. No invented people. Dates come from src/lib/routes.ts. */
 export function ArticleJsonLd({
   headline,
   description,
   url,
   datePublished,
-  author,
+  dateModified,
 }: {
   headline: string;
   description: string;
   url: string;
   datePublished: string;
-  author: string;
+  dateModified?: string;
+  /** ignored: old pages passed an invented person here */
+  author?: string;
 }) {
   return (
     <JsonLd
@@ -104,17 +91,12 @@ export function ArticleJsonLd({
         headline,
         description,
         url,
+        mainEntityOfPage: url,
+        image: `${SITE}/opengraph-image`,
         datePublished,
-        dateModified: datePublished,
-        author: { "@type": "Person", name: author },
-        publisher: {
-          "@type": "Organization",
-          name: "Offramp",
-          logo: {
-            "@type": "ImageObject",
-            url: "https://offrampgold.com/logo.png",
-          },
-        },
+        dateModified: dateModified ?? datePublished,
+        author: ORG,
+        publisher: { ...ORG, logo: { "@type": "ImageObject", url: `${SITE}/icon.svg` } },
       }}
     />
   );
@@ -137,33 +119,6 @@ export function FAQJsonLd({
             "@type": "Answer",
             text: q.answer,
           },
-        })),
-      }}
-    />
-  );
-}
-
-export function HowToJsonLd({
-  name,
-  description,
-  steps,
-}: {
-  name: string;
-  description: string;
-  steps: { name: string; text: string }[];
-}) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "HowTo",
-        name,
-        description,
-        step: steps.map((s, i) => ({
-          "@type": "HowToStep",
-          position: i + 1,
-          name: s.name,
-          text: s.text,
         })),
       }}
     />
@@ -216,35 +171,18 @@ export function DatasetJsonLd({
         name,
         description,
         url,
-        creator: {
-          "@type": "Organization",
-          name: "Offramp",
-          url: "https://offrampgold.com",
-        },
-        license: "https://creativecommons.org/licenses/by/4.0/",
+        creator: ORG,
         isAccessibleForFree: true,
-        keywords: [
-          "gold price today",
-          "gold spot price",
-          "gold price per gram",
-          "gold price per ounce",
-          "10k gold price",
-          "14k gold price",
-          "18k gold price",
-          "gold price in bitcoin",
-        ],
         variableMeasured: [
-          "Gold spot price per troy ounce (USD)",
+          "Gold price per troy ounce (USD)",
           "Gold price per gram (USD)",
           "Gold price per pennyweight (USD)",
-          "Gold price per karat (10k, 14k, 18k, 22k, 24k)",
-          "Gold price in Bitcoin",
+          "Gold content per gram by karat (10K, 14K, 18K, 22K, 24K)",
         ],
-        temporalCoverage: "2020/..",
         distribution: {
           "@type": "DataDownload",
           encodingFormat: "application/json",
-          contentUrl: "https://offrampgold.com/api/prices",
+          contentUrl: `${SITE}/api/prices`,
         },
       }}
     />
@@ -278,79 +216,13 @@ export function ServiceJsonLd() {
       data={{
         "@context": "https://schema.org",
         "@type": "Service",
-        name: "Offramp Gold Selling Service",
-        provider: {
-          "@type": "Organization",
-          name: "Offramp",
-          url: "https://offrampgold.com",
-        },
+        name: "Gold value estimates and seller questions",
+        serviceType: BUYING_OPEN ? "Gold buying" : "Gold value estimates",
+        provider: { "@id": ORG_ID },
         description:
-          "Sell gold jewelry, coins, bullion, dental gold, and scrap gold online for cash or Bitcoin. Free insured shipping, every piece assayed on camera, wire payment within 48 hours.",
-        serviceType: "Gold Buying",
-        areaServed: {
-          "@type": "Country",
-          name: "United States",
-        },
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: "Gold Selling Services",
-          itemListElement: [
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Sell Gold Jewelry",
-                url: "https://offrampgold.com/sell-jewelry",
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Sell Gold Coins & Bullion",
-                url: "https://offrampgold.com/sell-coins",
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Sell Dental Gold",
-                url: "https://offrampgold.com/sell-dental-gold",
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: "Gold to Bitcoin Conversion",
-                url: "https://offrampgold.com/gold-to-bitcoin",
-              },
-            },
-          ],
-        },
-      }}
-    />
-  );
-}
-
-export function SpeakableJsonLd({
-  url,
-  cssSelectors,
-}: {
-  url: string;
-  cssSelectors: string[];
-}) {
-  return (
-    <JsonLd
-      data={{
-        "@context": "https://schema.org",
-        "@type": "WebPage",
-        url,
-        speakable: {
-          "@type": "SpeakableSpecification",
-          cssSelector: cssSelectors,
-        },
+          "Free calculators for the gold content of jewelry, coins, dental gold and scrap, and a person in Austin, Texas, who answers questions by phone, email or appointment. An estimate is gold content before fees. It isn't an offer.",
+        areaServed: { "@type": "Country", name: "United States" },
+        url: SITE,
       }}
     />
   );

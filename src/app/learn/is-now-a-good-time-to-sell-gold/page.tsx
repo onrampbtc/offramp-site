@@ -1,39 +1,41 @@
-import type { Metadata } from "next";
 import Link from "next/link";
 import { getSpot } from "@/lib/ask";
 import { DrawdownChart, RECORD } from "@/components/DrawdownChart";
 import { TimingTools } from "@/components/TimingTools";
-import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
+import { ArticleJsonLd, BreadcrumbJsonLd } from "@/components/JsonLd";
+import { GRAMS_PER_TROY_OZ, purityOf } from "@/lib/melt";
+import { SITE, longDate, pageMeta, routeFor } from "@/lib/routes";
 
 /*
   Content type: thesis page · funnel stage: middle (decide → sell or alert).
   Targets: "is now a good time to sell gold" (480/mo, KD12), "gold price drop"
   (1,900/mo), "gold price forecast 2027" (880/mo). Answer-first, dated, every
-  number sourced; the live price refreshes from our daily spot snapshot.
+  number sourced; the price comes from our saved daily reading.
 */
 
 export const revalidate = 3600;
 
-const PAGE_URL = "https://offrampgold.com/learn/is-now-a-good-time-to-sell-gold";
+const PATH = "/learn/is-now-a-good-time-to-sell-gold";
+const PAGE_URL = `${SITE}${PATH}`;
 const YEAR_AGO = { date: "Dec 1, 2025", price: 4232 };
 
-export const metadata: Metadata = {
-  title: "Is Now a Good Time to Sell Gold? (Updated Daily)",
-  description:
-    "Gold set a record near $5,400 in January 2026, then fell. Today's price, how far it is from the peak, the World Gold Council's 2027 scenarios applied to your own gold, and a free alert for your target price.",
-  alternates: { canonical: PAGE_URL },
-};
+export const metadata = pageMeta(
+  PATH,
+  "Is now a good time to sell gold?",
+  "Nobody can time gold, us included. See today's price against the January 2026 record and a year ago, the questions that matter more than the chart, and a free alert for your price."
+);
 
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" });
 
 export default async function TimingPage() {
+  const route = routeFor(PATH);
   const { spot, asOf } = await getSpot();
   const s = Math.round(spot);
   const fromRecord = spot ? Math.round((spot / RECORD.price - 1) * 1000) / 10 : null;
   const fromYearAgo = spot ? Math.round((spot / YEAR_AGO.price - 1) * 1000) / 10 : null;
   const today = fmtDate(asOf);
-  const per14kGram = spot ? (spot / 31.1035) * 0.5833 : 0;
+  const per14kGram = spot ? (spot / GRAMS_PER_TROY_OZ) * purityOf(14) : 0;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
@@ -44,80 +46,83 @@ export default async function TimingPage() {
           { name: "Is now a good time to sell gold?", url: PAGE_URL },
         ]}
       />
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "Article",
-          headline: "Is now a good time to sell gold?",
-          url: PAGE_URL,
-          datePublished: "2026-12-20",
-          dateModified: asOf,
-          author: { "@type": "Organization", name: "Offramp", url: "https://offrampgold.com" },
-          publisher: { "@type": "Organization", name: "Offramp", url: "https://offrampgold.com" },
-        }}
+      <ArticleJsonLd
+        headline="Is now a good time to sell gold?"
+        description="Today's gold price against its January 2026 record and a year ago, and the questions that matter more than the chart."
+        url={PAGE_URL}
+        datePublished={route.published}
+        dateModified={route.updated}
       />
 
-      <p className="eyebrow text-gold-400">Updated {today}</p>
+      <p className="eyebrow text-gold-400">
+        <Link href="/learn">Learn</Link>
+      </p>
       <h1 className="mt-3 max-w-3xl font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
         Is now a good time to sell gold?
       </h1>
       {spot ? (
         <p className="mt-5 max-w-3xl font-body text-lg leading-relaxed text-ink-2">
-          As of {today}, gold is <span className="tabular-nums text-ink">${s.toLocaleString()}</span> an ounce. That is{" "}
+          Nobody can tell you, and that includes us. As of {today}, gold is <span className="tabular-nums text-ink">${s.toLocaleString()}</span> an ounce. That&apos;s{" "}
           <span className="tabular-nums text-ink">{fromRecord}%</span> from its record of ${RECORD.price.toLocaleString()} on
           January 28, 2026, and <span className="tabular-nums text-ink">{fromYearAgo}%</span> from a year ago{" "}
-          {`($${YEAR_AGO.price.toLocaleString()} on ${YEAR_AGO.date}).`} A gram of 14k gold melts at{" "}
-          <span className="tabular-nums text-ink">${per14kGram.toFixed(2)}</span> today. Nobody knows the next move, so the
-          honest answer depends on why you&apos;re selling, not on the chart.
+          {`($${YEAR_AGO.price.toLocaleString()} on ${YEAR_AGO.date}).`} A gram of 14K holds{" "}
+          <span className="tabular-nums text-ink">${per14kGram.toFixed(2)}</span> of gold. The better question is why
+          you&apos;re selling.
         </p>
       ) : (
         <p className="mt-5 max-w-3xl font-body text-lg leading-relaxed text-ink-2">
-          Gold set a record of ${RECORD.price.toLocaleString()} on January 28, 2026, then fell. The honest answer depends on
-          why you&apos;re selling, not on the chart.
+          Nobody can tell you, and that includes us. Gold set a record of ${RECORD.price.toLocaleString()} on January 28,
+          2026, then fell. The better question is why you&apos;re selling.
         </p>
       )}
+      <p className="mt-4 font-body text-sm text-ink-3">
+        By Offramp. Published {longDate(route.published)}. Text updated {longDate(route.updated)}. The price updates daily.
+      </p>
 
       <div className="mt-10">
         <DrawdownChart spot={spot} asOf={asOf} />
       </div>
 
-      <div className="mt-12 grid gap-6 md:grid-cols-3">
-        {[
-          {
-            t: "Sell now if",
-            b: "You need the money, the pieces mean nothing to anyone in the family, or you'd rather lock in today than watch the price. Waiting for the old record is a bet, not a plan.",
-          },
-          {
-            t: "Wait if",
-            b: "You don't need the cash this year and you're comfortable that gold can fall further as well as rise. Set an alert below so you don't have to watch it.",
-          },
-          {
-            t: "Split it if",
-            b: "You have a mix. Many sellers sell broken or unwanted pieces now and keep coins or family pieces. Price each piece first so you know what each one is worth.",
-          },
-        ].map((c) => (
-          <div key={c.t} className="rounded-xl border border-line p-6">
-            <h2 className="font-display text-xl font-semibold text-ink">{c.t}</h2>
-            <p className="mt-2 font-body text-sm leading-relaxed text-ink-2">{c.b}</p>
-          </div>
-        ))}
-      </div>
+      <section className="mt-12">
+        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Questions that matter more than the chart</h2>
+        <div className="mt-6 grid gap-6 md:grid-cols-3">
+          {[
+            {
+              t: "Do you need the money?",
+              b: "If you do, the date is set by your life, not by gold. Spend your effort on getting two or three offers. The gap between buyers can be bigger than a month of price moves.",
+            },
+            {
+              t: "Would anyone miss it?",
+              b: "A chart can't tell you what a ring means to your sister. Ask the family before you look at the price. You can sell gold later, but you can't unsell it.",
+            },
+            {
+              t: "Do you know what you have?",
+              b: "Until you know the weight, the karat and whether a piece is worth more whole, you can't judge any price. Sort that out first. It's useful whatever gold does.",
+            },
+          ].map((c) => (
+            <div key={c.t} className="rounded-xl border border-line p-6">
+              <h3 className="font-display text-xl font-semibold text-ink">{c.t}</h3>
+              <p className="mt-2 font-body text-base leading-relaxed text-ink-2">{c.b}</p>
+            </div>
+          ))}
+        </div>
+      </section>
 
       <div className="mt-12">
         <TimingTools spot={spot} />
       </div>
 
       <section className="mt-14 max-w-3xl">
-        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">Who is still buying gold</h2>
+        <h2 className="font-display text-3xl font-semibold tracking-tight text-ink">What the World Gold Council says</h2>
         <p className="mt-3 font-body text-base leading-relaxed text-ink-2">
-          The 2026 drop came while big buyers kept adding. Through the first eleven months of 2026, gold funds took in about
-          $40 billion, almost all of it from Asia and Europe. Central banks added 675 tonnes through the third quarter. Demand
-          for bars and coins rose 7% in the first three quarters, led by China. None of that predicts next year&apos;s price,
-          but it explains why many analysts see a range rather than a collapse.
+          The council is an industry group for gold miners, so read it with that in mind. In its December 2026 outlook it says
+          gold funds took in nearly $40 billion during the year, split almost evenly between European and Asian funds, and
+          central banks and other official buyers added 675 tonnes through the third quarter.
         </p>
         <p className="mt-3 font-body text-base leading-relaxed text-ink-2">
-          The World Gold Council&apos;s 2027 outlook sketches three paths: roughly flat if conditions hold, down 10 to 15% if
-          rates stay high and the dollar strengthens, and up 10 to 20% if the economy weakens and yields fall.
+          For 2027 it sketches three paths: about where it is now, plus or minus 5%, if conditions hold; down 10% to 15% if
+          rates stay high and the dollar gets stronger; and up 10% to 20% if the economy weakens and yields fall. Those are its
+          scenarios, not ours. They point in three directions, which is the honest state of anyone&apos;s knowledge.
         </p>
       </section>
 
@@ -147,10 +152,10 @@ export default async function TimingPage() {
             <a className="text-gold-400 underline underline-offset-4" href="https://www.gold.org/goldhub/research/gold-outlook-2027">
               Gold Outlook 2027
             </a>{" "}
-            (10 Dec 2026): 2026 record, scenarios, ETF and central bank figures.
+            (10 Dec 2026): scenarios, fund and central bank figures.
           </li>
           <li>Royal Canadian Mint gold spot series (USD/oz) for the chart history, retrieved 20 Dec 2026.</li>
-          <li>Today&apos;s price: Offramp&apos;s daily spot snapshot, {today}.</li>
+          <li>Today&apos;s price: our saved daily reading, {today}.</li>
         </ul>
         <p className="mt-4 font-body text-xs text-ink-3">
           This page explains market data. It isn&apos;t investment or tax advice. For tax questions on a large sale, talk to a

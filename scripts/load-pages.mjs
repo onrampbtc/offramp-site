@@ -32,7 +32,7 @@ const SITES = [
   {
     source: "site",
     origin: "https://offrampgold.com",
-    keep: /^\/(guide|learn|blog)\/[^/]+$|^\/(sell-jewelry|sell-dental-gold|sell-coins|faq)$/,
+    keep: /^\/(guide|learn|blog|worth)\/[^/]+$|^\/(sell|sell-jewelry|sell-dental-gold|sell-coins|how-it-works|about|faq)$/,
     // Pages about turning gold into bitcoin describe a service that is not offered.
     skip: /bitcoin/,
   },
@@ -53,7 +53,7 @@ const DROP =
   /\b(insur\w*|prepaid|mailer|mail-?in kit|shipping kit|free kit|offramp kit|(request|get|order) (a|your) (free )?kit|free (shipping|returns?|label)|\$\s?25,?000|price[- ]lock|locked? (in )?(your |the )?price|within (24|48) hours|same[- ]day|next[- ]day|pay(s|ing)? (you |out )?(faster|sooner|slowly|quick\w*)|faster (payment|payout)s?|paid (out )?in bitcoin|bitcoin payout|payout in bitcoin|(in)?to bitcoin|for bitcoin|gold[- ]to[- ]bitcoin|onramp)\b/i;
 // Lines that are page furniture, not prose: bylines, directory rows, link labels.
 // Also lines that state a price as of a date: those numbers go stale.
-const NOISE = /As of [A-Z][a-z]+ \d{1,2}, \d{4}[^.]*\$|melts at \$|min read|\(opens in a new tab\)|Find on Google Maps|Listed, not checked|License on record|On an official list|\(\d{3}\) \d{3}-\d{4}/;
+const NOISE = /\$\d[\d,]*\.\d{2}|As of [A-Z][a-z]+ \d{1,2}, \d{4}[^.]*\$|melts at \$|min read|\(opens in a new tab\)|Find on Google Maps|Listed, not checked|License on record|On an official list|\(\d{3}\) \d{3}-\d{4}/;
 
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "-", mdash: ", ", rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"', hellip: "...", middot: "·", times: "x", rarr: "to" };
 const decode = (s) =>

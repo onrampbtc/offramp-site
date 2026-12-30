@@ -1,36 +1,76 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BreadcrumbJsonLd, JsonLd } from "@/components/JsonLd";
+import { A, Bullets, P, PageFrame, Section, type Faq } from "@/components/Article";
+import { BuyingStatus } from "@/components/BuyingStatus";
 import { InquiryForm } from "@/components/InquiryForm";
+import { JsonLd } from "@/components/JsonLd";
+import { BUYING_OPEN, EMAIL_ADDRESS, HOURS, PHONE_DISPLAY, PHONE_E164, TEL_HREF } from "@/lib/business";
+import { SITE, pageMeta } from "@/lib/routes";
 
-export const metadata: Metadata = {
-  title: "Sell Gold in Austin, TX | By-Appointment Drop-Off",
-  description:
-    "Sell gold in Austin with a by-appointment drop-off downtown: testing you can watch, paid by wire or bitcoin. Or use a free insured mail-in kit from anywhere in Texas.",
-  alternates: { canonical: "https://offrampgold.com/austin" },
-};
+const PATH = "/austin";
+const TITLE = "Selling gold in Austin, Texas";
+const DESCRIPTION =
+  "How to find out what your gold is worth in Austin before you sell it: what to bring, what to ask a local buyer, and how to meet with us downtown by appointment.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
 
-const PHONE_DISPLAY = "(512) 983-5997";
-const PHONE_HREF = `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+15129835997"}`;
+const FAQS: Faq[] = [
+  {
+    question: "Can I walk in?",
+    answer:
+      "No. The office is by appointment only. Call or text (512) 983-5997 first, Monday to Friday, 9 to 5 Central.",
+  },
+  {
+    question: "Can I sell gold to Offramp in Austin today?",
+    answer: BUYING_OPEN
+      ? "Yes, by appointment. Tell us what you have first, so we can say whether it's worth the drive and explain the terms before you come."
+      : "Not yet. We can tell you what your gold is worth and help you judge an offer from someone else. Join the waiting list and we'll write when that changes.",
+  },
+  {
+    question: "What should I bring to any gold buyer in Austin?",
+    answer:
+      "The gold sorted by karat, your own weights, the gold content you worked out, and a government photo ID. Buyers often have to record who sold them a piece.",
+  },
+  {
+    question: "Where can I sell gold in Austin besides Offramp?",
+    answer:
+      "Jewelers, coin dealers and pawn shops around town buy gold. Get written offers from at least two on the same day, and ask each one to weigh and test in front of you.",
+  },
+];
 
-export default function AustinPage() {
+export default function Page() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: "https://offrampgold.com" },
-          { name: "Austin", url: "https://offrampgold.com/austin" },
-        ]}
-      />
+    <PageFrame
+      path={PATH}
+      crumb="Austin"
+      eyebrow="Downtown Austin"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer={
+        <>
+          Before you drive anywhere, weigh your gold, read the stamps and work out what the gold is worth. Then get two written
+          offers from Austin buyers on the same day. We&apos;re downtown at 500 W 2nd St, by appointment, and we&apos;ll look at
+          what you have for free.
+        </>
+      }
+      faqs={FAQS}
+      related={[
+        { href: "/blog/best-place-to-sell-gold", label: "Best place to sell gold" },
+        { href: "/learn/comparing-gold-offers", label: "How to compare gold offers" },
+        { href: "/learn/texas-gold-legal-tender", label: "Texas gold legal tender" },
+        { href: "/contact", label: "Contact" },
+      ]}
+    >
       <JsonLd
         data={{
           "@context": "https://schema.org",
           "@type": "LocalBusiness",
+          "@id": `${SITE}/austin#office`,
           name: "Offramp",
-          url: "https://offrampgold.com/austin",
-          telephone: "+15129835997",
-          priceRange: "$$",
+          url: `${SITE}${PATH}`,
+          telephone: PHONE_E164,
+          email: EMAIL_ADDRESS,
           address: {
             "@type": "PostalAddress",
             streetAddress: "500 W 2nd St Ste 1900",
@@ -45,100 +85,71 @@ export default function AustinPage() {
             opens: "09:00",
             closes: "17:00",
           },
-          description:
-            "By-appointment gold buying in downtown Austin: testing you can watch, payment by wire or bitcoin. Free insured mail-in kits available nationwide.",
+          description: "Helps people find out what their gold is worth. Office in downtown Austin, by appointment only.",
         }}
       />
 
-      <div className="max-w-2xl">
-        <p className="eyebrow">Downtown Austin</p>
-        <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-          Sell gold in Austin, by appointment
-        </h1>
-        <p className="mt-4 font-body text-lg leading-relaxed text-ink-2">
-          Bring your gold downtown and watch the professional assay yourself. Honest range up
-          front, final price from the reading, paid by wire or bitcoin. Appointment
-          only: call or request a time and we&rsquo;ll confirm same day.
-        </p>
-        <p className="mt-3 font-body text-base leading-relaxed text-ink-2">
-          We meet on the 19th floor of 500 W 2nd, the downtown tower Austinites
-          know as the Google building, in a private office suite with a staffed
-          front desk and glass-walled meeting rooms. Professional, quiet, and
-          nothing like a pawn counter.
-        </p>
-      </div>
+      <BuyingStatus />
 
       <figure className="mt-10">
         <div className="relative aspect-[21/9] overflow-hidden rounded-xl">
           <Image
             src="/photos/austin/meeting-room-19th-floor.jpg"
-            alt="Glass-walled conference room on the 19th floor with downtown Austin skyline views"
+            alt="Glass-walled meeting room on the 19th floor with a view of downtown Austin"
             fill
-            sizes="(min-width: 1280px) 1216px, 100vw"
+            sizes="(min-width: 896px) 832px, 100vw"
             className="object-cover"
           />
         </div>
-        <figcaption className="mt-2 font-body text-xs text-ink-3">
-          The 19th-floor meeting rooms at 500 W 2nd, where appointments happen.
-        </figcaption>
+        <figcaption className="mt-2 font-body text-sm text-ink-3">The 19th-floor meeting rooms at 500 W 2nd St.</figcaption>
       </figure>
 
       <div className="mt-10 grid gap-5 md:grid-cols-2">
         <div className="rounded-xl border border-line bg-raise p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-semibold text-ink">Book a drop-off</h2>
+          <h2 className="font-display text-2xl font-semibold text-ink">Make an appointment</h2>
           <address className="mt-4 space-y-1 font-body text-base not-italic text-ink-2">
             <p>500 W 2nd St Ste 1900</p>
             <p>Austin, TX 78701</p>
-            <p className="text-ink-3">Mon-Fri 9:00-5:00 CT · by appointment</p>
+            <p>{HOURS}. By appointment.</p>
           </address>
           <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href={PHONE_HREF}
-              className="btn btn-primary"
-            >
+            <a href={TEL_HREF} className="btn btn-primary">
               {PHONE_DISPLAY}
             </a>
-            <Link
-              href="/get-kit"
-              className="btn btn-secondary"
-            >
-              Prefer mail? Free insured kit
-            </Link>
-            <Link
-              href="/consult"
-              className="btn btn-secondary"
-            >
-              Not sure yet? Free consult
+            <Link href="/consult" className="btn btn-secondary">
+              Book a free call
             </Link>
           </div>
         </div>
 
         <div className="rounded-xl border border-line bg-raise p-6 sm:p-8">
-          <h2 className="font-display text-2xl font-semibold text-ink">
-            What to bring
-          </h2>
-          <ul className="mt-4 space-y-3 font-body text-sm leading-relaxed text-ink-2">
-            <li>Your gold: jewelry, coins, dental, scrap. Sorted or not.</li>
-            <li>A government ID (required by Texas law at payout).</li>
-            <li>
-              Nothing else. Weighing, testing, and paperwork happen here, in front of
-              you.
-            </li>
+          <h2 className="font-display text-2xl font-semibold text-ink">What to bring</h2>
+          <ul className="mt-4 list-disc space-y-3 pl-5 font-body text-base leading-relaxed text-ink-2">
+            <li>Your gold, sorted by karat if you can. Unsorted is fine.</li>
+            <li>Any boxes, papers, receipts or old appraisals.</li>
+            <li>Anyone else in the family who has a say.</li>
           </ul>
-          <p className="mt-5 font-body text-sm text-ink-2">
-            Want a number before you drive?{" "}
-            <Link
-              href="/gold-calculator"
-              className="font-medium text-gold-400 underline decoration-line-2 underline-offset-4 hover:text-ink"
-            >
-              Check your gold in 60 seconds
-            </Link>
-          </p>
         </div>
       </div>
-      <section className="mx-auto mt-16 max-w-4xl px-4 sm:px-6 lg:px-8">
-        <InquiryForm page="austin" heading="Not ready to book? Send a photo first" />
-      </section>
-    </div>
+
+      <Section title="Before you visit any Austin gold buyer">
+        <P>
+          Ten minutes at home changes the conversation. Sort by the stamp, weigh each pile in grams, and run it through the{" "}
+          <A href="/gold-calculator">gold calculator</A>. Write down the result with the price and the date.
+        </P>
+        <Bullets
+          items={[
+            <>Ask the shop for its price per gram for each karat, not one price for the bag.</>,
+            <>Watch the scale, and check that it&apos;s set to grams.</>,
+            <>Ask for the offer in writing, then take it to a second shop.</>,
+            <>Keep coins, watches and signed pieces out of the bag until a specialist has seen them.</>,
+          ]}
+        />
+      </Section>
+
+      <div className="mt-14">
+        <InquiryForm page="austin" heading="Send a photo before you drive" />
+      </div>
+    </PageFrame>
   );
 }

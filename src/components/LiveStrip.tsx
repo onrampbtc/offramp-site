@@ -11,7 +11,7 @@ const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", curren
  * per gram of 14K. Shows nothing at all when no real price is loaded.
  */
 export function LiveStrip() {
-  const { goldPerOz, isLive } = useGoldPrice();
+  const { goldPerOz, isLive, priceDate } = useGoldPrice();
   if (!isLive || !(goldPerOz > 0)) return null;
   const gram = goldPerOz / GRAMS_PER_OZ;
   const rows = [
@@ -20,9 +20,9 @@ export function LiveStrip() {
     ["Gram, 14K", usd((gram * 14) / 24)],
   ];
   return (
-    <section aria-label="Gold price today" className="border-b border-line bg-paper">
+    <section aria-label="Gold price" className="border-b border-line bg-paper">
       <div className="wrap flex flex-col gap-x-10 gap-y-3 py-5 lg:flex-row lg:items-center">
-        <p className="text-[15px] font-semibold text-ink">Gold today</p>
+        <p className="text-[15px] font-semibold text-ink">Gold price, {priceDate}</p>
         <dl className="grid grid-cols-3 gap-4 lg:flex lg:gap-10">
           {rows.map(([k, v]) => (
             <div key={k} className="lg:flex lg:items-baseline lg:gap-2.5">

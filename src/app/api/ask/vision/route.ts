@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "imageBase64 required" }, { status: 400 });
   }
   if (imageBase64.length > MAX_IMAGE_CHARS) {
-    return NextResponse.json({ error: "image too large — resize under 1.5MB" }, { status: 413 });
+    return NextResponse.json({ error: "That photo is too large. Try one under 1.5 MB." }, { status: 413 });
   }
   if (typeof mediaType !== "string" || !MEDIA_TYPES.has(mediaType)) {
     return NextResponse.json({ error: "unsupported mediaType" }, { status: 400 });

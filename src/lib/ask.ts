@@ -1,14 +1,20 @@
-// Ask Offramp — shared valuation math + spot fetch (Phase A).
+// Ask Offramp: shared valuation math and the daily price.
 //
-// Pricing law (spec §7 / prices pages): melt = spot/31.1035 × purity;
-// Offramp's published payout band is 80–90% of melt. Every number these
-// helpers produce is PROVISIONAL — the recorded assay sets the final price.
+// Gold content = grams × purity × price ÷ 31.1035. Purity is the exact karat
+// fraction (14K = 14/24), the same as on every calculator and content page.
+//
+// While BUYING_OPEN is false there is no Offramp payout to quote, so low/high
+// are the gold content itself, the same as meltLow/meltHigh. When buying
+// opens they become the share of that content set below. Either way these are
+// estimates before fees, not offers.
 
-import { selectRows, isSupabaseConfigured } from "@/lib/supabase";
+import { BUYING_OPEN } from "@/lib/business";
+
+import { getPriceSeed } from "@/lib/price-seed";
 
 export const GRAMS_PER_OZ = 31.1035;
-export const PAYOUT_LOW = 0.8;
-export const PAYOUT_HIGH = 0.9;
+export const PAYOUT_LOW = BUYING_OPEN ? 0.8 : 1;
+export const PAYOUT_HIGH = BUYING_OPEN ? 0.9 : 1;
 
 export const KINDS = ["ring", "chain", "coin", "bracelet", "dental", "other"] as const;
 export type Kind = (typeof KINDS)[number];
@@ -20,22 +26,22 @@ export type Karat = (typeof KARATS)[number];
 export const PURITY: Record<Exclude<Karat, "not-sure">, number> = {
   "10k": 10 / 24,
   "14k": 14 / 24,
-  "18k": 0.75,
+  "18k": 18 / 24,
   "22k": 22 / 24,
   "24k": 0.999,
 };
 
 /**
  * Typical weight ranges in grams, used when the seller marks weight
- * "not sure". Deliberately wide — provisional, not a promise.
+ * "not sure". Deliberately wide: a starting point, not a measurement.
  */
 export const TYPICAL_GRAMS: Record<Kind, { low: number; high: number; hint: string }> = {
-  ring: { low: 2, high: 8, hint: "a typical ring runs 2–8 g (wedding bands 3–6 g)" },
-  chain: { low: 8, high: 30, hint: "a typical chain runs 8–30 g; heavy ones reach 50 g" },
-  coin: { low: 8, high: 34, hint: "common gold coins run 8–34 g (a 1 oz coin is 31.1 g)" },
-  bracelet: { low: 8, high: 25, hint: "a typical bracelet runs 8–25 g" },
-  dental: { low: 2, high: 6, hint: "a single crown runs 2–6 g" },
-  other: { low: 3, high: 15, hint: "small pieces usually run 3–15 g" },
+  ring: { low: 2, high: 8, hint: "a typical ring runs 2 to 8 g (wedding bands 3 to 6 g)" },
+  chain: { low: 8, high: 30, hint: "a typical chain runs 8 to 30 g; heavy ones reach 50 g" },
+  coin: { low: 8, high: 34, hint: "common gold coins run 8 to 34 g (a 1 oz coin is 31.1 g)" },
+  bracelet: { low: 8, high: 25, hint: "a typical bracelet runs 8 to 25 g" },
+  dental: { low: 2, high: 6, hint: "a single crown runs 2 to 6 g" },
+  other: { low: 3, high: 15, hint: "small pieces usually run 3 to 15 g" },
 };
 
 export interface AskItemInput {
@@ -67,7 +73,7 @@ export interface AskItemRange {
 }
 
 /**
- * Provisional payout range for one piece at a given spot price.
+ * Estimate for one piece at a given spot price.
  * "not-sure" karat prices the 10k–18k band (the common jewelry range).
  */
 export function estimateItem(item: AskItemInput, spotUsdOz: number): AskItemRange {
@@ -89,29 +95,10 @@ export function estimateItem(item: AskItemInput, spotUsdOz: number): AskItemRang
   };
 }
 
-/**
- * Latest gold spot: Supabase spot_prices (cron-fed) first, CoinGecko
- * pax-gold as fallback. Same approach as /prices/14k-gold-price-per-gram.
- */
+/** The site's gold price (src/lib/price-seed.ts), in the shape the panel and ledger use. */
 export async function getSpot(): Promise<{ spot: number; asOf: string; source: string }> {
-  if (isSupabaseConfigured()) {
-    const res = await selectRows("spot_prices", "select=ts,gold_usd_oz&order=ts.desc&limit=1");
-    if (res.ok && res.data && res.data.length > 0) {
-      const row = res.data[0] as { ts: string; gold_usd_oz: number };
-      return { spot: Number(row.gold_usd_oz), asOf: row.ts, source: "supabase" };
-    }
-  }
-  try {
-    const r = await fetch(
-      "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold&vs_currencies=usd",
-      { next: { revalidate: 3600 } }
-    );
-    const d = (await r.json()) as { "pax-gold"?: { usd?: number } };
-    const spot = d["pax-gold"]?.usd ?? 0;
-    return { spot, asOf: new Date().toISOString(), source: "coingecko" };
-  } catch {
-    return { spot: 0, asOf: new Date().toISOString(), source: "none" };
-  }
+  const p = await getPriceSeed(60);
+  return { spot: p?.goldPerOz ?? 0, asOf: p?.asOf ?? new Date().toISOString(), source: p ? "daily" : "none" };
 }
 
 export function isValidKind(v: unknown): v is Kind {

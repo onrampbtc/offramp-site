@@ -76,7 +76,7 @@ export function TimingTools({ spot }: { spot: number }) {
         </div>
         <p className="mt-4 font-body text-xs leading-relaxed text-ink-3">
           Source: World Gold Council, Gold Outlook 2027 (10 Dec 2026). Hypothetical scenarios, not a forecast and not advice.
-          Your payout also depends on purity and the final assay.
+          It applies their percentages to the number you type, nothing more.
         </p>
       </section>
 

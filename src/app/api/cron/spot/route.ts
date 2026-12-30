@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { insertRow, isSupabaseConfigured } from "@/lib/supabase";
 import { cronAuthorized } from "@/lib/intake";
+import { ROUTES } from "@/lib/routes";
 
 // Daily spot snapshot (spec §13): gold + BTC into spot_prices, then ISR
 // revalidation so every money page carries a fresh dated-fact sentence.
@@ -13,19 +14,8 @@ import { cronAuthorized } from "@/lib/intake";
 const COINGECKO =
   "https://api.coingecko.com/api/v3/simple/price?ids=pax-gold,bitcoin&vs_currencies=usd";
 
-const REVALIDATE_PATHS = [
-  "/",
-  "/gold-price",
-  "/gold-calculator",
-  "/calculators",
-  "/calculators/10k",
-  "/calculators/14k",
-  "/calculators/18k",
-  "/calculators/dental",
-  "/calculators/scrap",
-  "/calculators/pawn-comparison",
-  "/prices/14k-gold-price-per-gram",
-];
+// Every page that shows a figure from the daily price.
+const REVALIDATE_PATHS = [...ROUTES.filter((r) => r.changeFrequency === "daily").map((r) => r.path), "/ledger", "/learn"];
 
 export async function GET(request: Request) {
   if (!cronAuthorized(request)) {

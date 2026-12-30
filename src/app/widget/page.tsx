@@ -1,118 +1,65 @@
-"use client";
+import { A, Bullets, PageFrame, Section } from "@/components/Article";
+import { CopyCode } from "@/components/CopyCode";
+import { pageMeta } from "@/lib/routes";
 
-import { useState } from "react";
-import Link from "next/link";
-import { BreadcrumbJsonLd } from "@/components/JsonLd";
+const PATH = "/widget";
+const TITLE = "Free gold calculator for your website";
+const DESCRIPTION =
+  "Add a gold calculator to your site with one piece of code. It shows the gold content of a piece by karat and weight, with the price and date it used.";
+export const metadata = pageMeta(PATH, TITLE, DESCRIPTION);
 
 const EMBED_CODE = `<iframe
   src="https://offrampgold.com/embed/calculator.html"
   width="100%"
-  height="620"
-  style="border:0;max-width:460px;border-radius:16px;overflow:hidden"
-  title="Gold Value Calculator by Offramp"
+  height="520"
+  style="border:0;max-width:460px"
+  title="Gold calculator by Offramp"
   loading="lazy"
 ></iframe>`;
 
-export default function WidgetPage() {
-  const [copied, setCopied] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard?.writeText(EMBED_CODE).then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    });
-  };
-
+export default function Page() {
   return (
-    <div className="relative min-h-screen bg-bg">
-      <BreadcrumbJsonLd
-        items={[
-          { name: "Home", url: "https://offrampgold.com" },
-          { name: "Free Gold Calculator Widget", url: "https://offrampgold.com/widget" },
-        ]}
-      />
-      <div className="pointer-events-none absolute inset-0 bg-hero-radial" />
-
-      {/* HERO */}
-      <section className="relative px-4 pt-32 pb-12 text-center sm:px-6 lg:px-8">
-        <h1 className="font-display text-4xl font-semibold tracking-tight text-cream sm:text-5xl">
-          Free Gold Calculator Widget
-        </h1>
-        <p className="mx-auto mt-5 max-w-2xl font-body text-lg text-cream-60">
-          Add a live gold value calculator to your website, blog, or article in
-          one line of code. Real-time spot prices, USD and Bitcoin values, always
-          free.
-        </p>
-      </section>
-
-      {/* PREVIEW + CODE */}
-      <section className="relative mx-auto max-w-5xl px-4 pb-24 sm:px-6 lg:px-8">
-        <div className="grid gap-8 lg:grid-cols-2">
-          {/* Live preview */}
-          <div>
-            <h2 className="label-caps mb-4">
-              Live Preview
-            </h2>
-            <iframe
-              src="/embed/calculator.html"
-              width="100%"
-              height="620"
-              style={{ border: 0, maxWidth: 460, borderRadius: 16 }}
-              title="Gold Value Calculator preview"
-              loading="lazy"
-            />
-          </div>
-
-          {/* Embed code */}
-          <div>
-            <h2 className="label-caps mb-4">
-              Copy &amp; Paste This Code
-            </h2>
-            <div className="rounded-xl border border-cream-15 bg-bg-card p-5">
-              <pre className="overflow-x-auto whitespace-pre-wrap break-all tabular-nums text-xs leading-relaxed text-cream-60">
-{EMBED_CODE}
-              </pre>
-              <button
-                onClick={copy}
-                className="btn btn-primary mt-4 w-full"
-              >
-                {copied ? "Copied to clipboard" : "Copy embed code"}
-              </button>
-            </div>
-
-            <div className="mt-6 space-y-3 font-body text-sm text-cream-60">
-              <p className="flex gap-2">
-                <span className="text-gold-400">✓</span> Live spot prices, updated every 60 seconds
-              </p>
-              <p className="flex gap-2">
-                <span className="text-gold-400">✓</span> Shows USD melt value, Offramp payout, and Bitcoin equivalent
-              </p>
-              <p className="flex gap-2">
-                <span className="text-gold-400">✓</span> Mobile-responsive, loads in milliseconds, no tracking
-              </p>
-              <p className="flex gap-2">
-                <span className="text-gold-400">✓</span> 100% free, just keep the small &ldquo;Powered by Offramp&rdquo; credit
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Terms */}
-        <div className="mx-auto mt-16 max-w-2xl rounded-xl border border-cream-08 bg-bg-card/50 p-6 text-center">
-          <p className="font-body text-sm text-cream-45">
-            Free for any website. Please keep the &ldquo;Powered by Offramp&rdquo;
-            attribution link intact. Questions about embedding?{" "}
-            <Link href="/contact" className="text-gold-400 underline-offset-4 hover:underline">
-              Contact us
-            </Link>
-            . Prefer the full experience?{" "}
-            <Link href="/gold-calculator" className="text-gold-400 underline-offset-4 hover:underline">
-              Use the full calculator
-            </Link>
-            .
-          </p>
-        </div>
-      </section>
-    </div>
+    <PageFrame
+      path={PATH}
+      crumb="Calculator for your site"
+      eyebrow="For website owners"
+      title={TITLE}
+      description={DESCRIPTION}
+      article={false}
+      next={false}
+      answer="Copy the code below into any page. Your readers pick a karat, type a weight in grams and see what the gold is worth, with the gold price and date behind it. It's free. It shows the full value of the gold, not an offer."
+      related={[
+        { href: "/gold-calculator", label: "The full calculator" },
+        { href: "/learn/how-gold-is-priced", label: "How the math works" },
+        { href: "/contact", label: "Contact" },
+      ]}
+    >
+      <Section title="Preview">
+        <iframe
+          src="/embed/calculator.html"
+          width="100%"
+          height="520"
+          style={{ border: 0, maxWidth: 460 }}
+          title="Gold calculator preview"
+          loading="lazy"
+        />
+      </Section>
+      <Section title="The code">
+        <CopyCode code={EMBED_CODE} />
+      </Section>
+      <Section title="Good to know">
+        <Bullets
+          items={[
+            <>The price comes from our site and refreshes every few minutes while the page is open.</>,
+            <>The calculator sets no cookies and collects no names or emails.</>,
+            <>You can preset it. Add ?k=18k&amp;g=25 to the address for 18K and 25 grams.</>,
+            <>Please leave the link to Offramp in place.</>,
+            <>
+              Something not working? <A href="/contact">Tell us</A>.
+            </>,
+          ]}
+        />
+      </Section>
+    </PageFrame>
   );
 }
