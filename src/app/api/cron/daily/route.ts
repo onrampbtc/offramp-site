@@ -22,7 +22,7 @@ type Hints = Record<string, unknown> & {
 type Lead = { id: string; email: string; zip: string | null; persona_hints: Hints | null };
 
 const LABEL: Record<string, string> = {
-  "kit-request": "Kit request",
+  "kit-request": "Mail-in waiting list",
   inquiry: "Note / photos",
   "ask-lead": "Saved estimate",
   "price-alert": "Price alert",
@@ -60,7 +60,7 @@ export async function GET(request: Request) {
     const text =
       `Offramp intake, last 24 hours: ${fresh.length} new\n\n` +
       (fresh.length ? fresh.map(line).join("\n") : "No new submissions.") +
-      `\n\nStill marked new (kit requests, notes, saved estimates): ${unanswered.length}\n` +
+      `\n\nStill marked new (mail-in waiting list, notes, saved estimates): ${unanswered.length}\n` +
       unanswered.slice(0, 15).map(line).join("\n") +
       `\n\nOpen the inbox: https://offrampgold.com/admin`;
     digestSent = await sendEmail({
@@ -83,9 +83,9 @@ export async function GET(request: Request) {
         subject: `Gold just reached $${Math.round(spot).toLocaleString()} an ounce`,
         text:
           `You asked us to tell you when gold reached $${h.target.toLocaleString()} an ounce. It's $${Math.round(spot).toLocaleString()} today.\n\n` +
-          `See what your pieces are worth now: https://offrampgold.com/ask\n` +
+          `See what the gold in your pieces is worth now: https://offrampgold.com/ask\n` +
           `Or send a note or photo to a person: https://offrampgold.com/appraise\n\n` +
-          `This was a one-time alert. Reply to set a new one.\n— Offramp, Austin, Texas · (512) 983-5997`,
+          `This was a one-time alert. Reply to set a new one.\nOfframp, Austin, Texas · (512) 983-5997`,
         replyTo: ownerInbox()[0],
       });
       if (ok) {

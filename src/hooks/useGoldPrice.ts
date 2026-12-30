@@ -14,6 +14,8 @@ interface UseGoldPriceReturn {
   btcPrice: number;
   lastUpdated: string;
   isLive: boolean;
+  /** Date of the price in use, e.g. "December 29, 2026". Empty when there is none. */
+  priceDate: string;
 }
 
 // Last-resort fallback, used only when the server could not seed a real price.
@@ -39,7 +41,7 @@ export function useGoldPrice(): UseGoldPriceReturn {
       const data: PriceData = await res.json();
 
       // Only update if we got real prices
-      if (data.goldPerOz > 0 && data.btcPrice > 0) {
+      if (data.goldPerOz > 0) {
         setPrices(data);
         setIsLive(true);
       }
@@ -70,5 +72,14 @@ export function useGoldPrice(): UseGoldPriceReturn {
     btcPrice: prices.btcPrice,
     lastUpdated,
     isLive,
+    priceDate:
+      isLive && prices.timestamp
+        ? new Date(prices.timestamp).toLocaleDateString("en-US", {
+            month: "long",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "America/Chicago",
+          })
+        : "",
   };
 }

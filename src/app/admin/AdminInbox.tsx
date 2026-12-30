@@ -24,7 +24,7 @@ type Lead = {
 };
 
 const LABEL: Record<string, string> = {
-  "kit-request": "Kit request",
+  "kit-request": "Mail-in waiting list",
   inquiry: "Note / photos",
   "ask-lead": "Saved estimate",
   "price-alert": "Price alert",

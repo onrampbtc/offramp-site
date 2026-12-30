@@ -3,7 +3,8 @@ import { getSpot } from "@/lib/ask";
 
 /* ──────────────────────────────────────────────────────────────────────
  *  GET /api/prices
- *  Returns live gold (XAU) and BTC prices.
+ *  Returns the current gold price per troy ounce. btcPrice stays in the
+ *  answer for the sister sites; a missing one never hides a gold price.
  *
  *  Primary source: CoinGecko (PAX Gold tracks gold spot 1:1)
  *  Backup for BTC: Coinbase spot price
@@ -30,9 +31,8 @@ async function fetchPrices(): Promise<{ gold: number; btc: number }> {
       const data = await res.json();
       const gold = data?.["pax-gold"]?.usd ?? 0;
       const btc = data?.bitcoin?.usd ?? 0;
-      if (gold > 0 && btc > 0) return { gold, btc };
-      // If only BTC came through, keep it and try gold backup below
-      if (btc > 0) return { gold: 0, btc };
+      // Keep whichever came through; the backups below fill the other.
+      return { gold, btc };
     }
   } catch {
     // fall through
@@ -92,7 +92,7 @@ export async function GET() {
 
   const response: PriceResponse = { goldPerOz, btcPrice, timestamp: now };
 
-  if (goldPerOz > 0 && btcPrice > 0) {
+  if (goldPerOz > 0) {
     cache = { data: response, expiresAt: now + CACHE_TTL };
   }
 

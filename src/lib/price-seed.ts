@@ -1,10 +1,11 @@
 /*
   Server-side price seed for first paint and crawlers.
 
-  Before this, every page server-rendered a hardcoded fallback ($2,950 gold,
-  $88,000 BTC) until the browser fetched live prices, so Google and AI
-  crawlers read a price ~19% wrong. Now the layout seeds the latest stored
-  spot (daily cron, spot_prices) or CoinGecko, cached for an hour.
+  Before this, every page server-rendered a hardcoded fallback until the
+  browser fetched prices, so crawlers read a price about 19% wrong. Now the
+  layout seeds the latest stored spot (daily cron, spot_prices) or CoinGecko,
+  cached for an hour. A missing second price (btcPrice, kept for old callers)
+  no longer throws away a good gold price.
 */
 
 export interface PriceSeed {
@@ -26,7 +27,7 @@ export async function getPriceSeed(): Promise<PriceSeed | null> {
       const d = (await r.json()) as { "pax-gold"?: { usd?: number }; bitcoin?: { usd?: number } };
       const g = d["pax-gold"]?.usd ?? 0;
       const b = d.bitcoin?.usd ?? 0;
-      if (g > 0 && b > 0) return { goldPerOz: g, btcPrice: b, asOf: new Date().toISOString() };
+      if (g > 0) return { goldPerOz: g, btcPrice: b, asOf: new Date().toISOString() };
     }
   } catch {
     /* fall through to the stored daily snapshot */
@@ -39,8 +40,8 @@ export async function getPriceSeed(): Promise<PriceSeed | null> {
       });
       if (r.ok) {
         const [row] = (await r.json()) as { ts: string; gold_usd_oz: number; btc_usd: number | null }[];
-        if (row?.gold_usd_oz && row.btc_usd) {
-          return { goldPerOz: Number(row.gold_usd_oz), btcPrice: Number(row.btc_usd), asOf: row.ts };
+        if (row?.gold_usd_oz) {
+          return { goldPerOz: Number(row.gold_usd_oz), btcPrice: Number(row.btc_usd ?? 0), asOf: row.ts };
         }
       }
     } catch {

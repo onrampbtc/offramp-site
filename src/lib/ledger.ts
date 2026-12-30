@@ -181,8 +181,8 @@ export function valuePiece(p: PieceInput, spot: number): ValuedPiece {
     contentAtSave,
     change: content !== null && contentAtSave !== null ? cents(content - contentAtSave) : null,
     changePct: pct === null ? null : Math.round(pct * 10) / 10,
-    shareLow: now ? cents(now.low) : null,
-    shareHigh: now ? cents(now.high) : null,
+    shareLow: now ? cents(now.meltLow * 0.8) : null,
+    shareHigh: now ? cents(now.meltHigh * 0.9) : null,
   };
 }
 

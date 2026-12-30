@@ -1,6 +1,6 @@
 import { SellNext } from "@/components/SellNext";
 
-// Every calculator ends with the same bridge from melt value to a real offer.
+// Every calculator ends with the same bridge from gold content to a person.
 export default function CalculatorsLayout({ children }: { children: React.ReactNode }) {
   return (
     <>

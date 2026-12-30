@@ -24,7 +24,7 @@ import {
   uuid,
 } from "@/lib/intake";
 
-// POST /api/ask/lead — email capture at the completion block of /ask.
+// POST /api/ask/lead: email capture at the completion block of /ask.
 // Inserts a leads row + lead_items (with spot_at_estimate) + an ask_events
 // 'estimate' row; links the assistant_session when a sessionId is provided.
 
@@ -49,7 +49,7 @@ export async function POST(request: Request) {
   }
   if (rateLimited(clientIp(request))) {
     return NextResponse.json(
-      { error: "Too many requests — try again in a minute" },
+      { error: "Too many requests. Try again in a minute" },
       { status: 429 }
     );
   }
