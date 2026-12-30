@@ -1,168 +1,152 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon } from "@/components/Icon";
 import { Lockup } from "@/components/Logo";
+import { PanelLink } from "@/components/PanelLink";
+import { HOURS, PHONE_DISPLAY, TEL_HREF } from "@/lib/business";
 
-const NAV_LINKS = [
+const LINKS = [
   { href: "/sell", label: "Sell gold" },
-  { href: "/calculators", label: "What it's worth" },
-  { href: "/learn", label: "Learn" },
-  { href: "/ledger", label: "Gold ledger" },
+  { href: "/gold-calculator", label: "What it’s worth" },
+  { href: "/ledger", label: "Gold Ledger" },
+  { href: "/learn", label: "Journal" },
 ] as const;
 
-const PHONE_DISPLAY = "(512) 983-5997";
-const PHONE_HREF = `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+15129835997"}`;
-
-// Opens the panel in place when the launcher has loaded; otherwise the link
-// goes to the full-page /ask flow.
-function openPanel(e: React.MouseEvent) {
-  if (window.AskOfframp?.open) {
-    e.preventDefault();
-    window.AskOfframp.open("value");
+const hasSession = () => {
+  try {
+    return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k));
+  } catch {
+    return false;
   }
-}
+};
+const onStorage = (fn: () => void) => {
+  window.addEventListener("storage", fn);
+  return () => window.removeEventListener("storage", fn);
+};
 
 export function Navigation() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname() ?? "/";
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const home = pathname === "/";
+  // A signed-in browser keeps Supabase's session key, so the link can say what it opens.
+  const known = useSyncExternalStore(onStorage, hasSession, () => false);
 
   useEffect(() => {
-    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    document.body.style.overflow = open ? "hidden" : "";
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      menuButton.current?.focus();
+    };
+    window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = "";
+      window.removeEventListener("keydown", onKey);
     };
-  }, [mobileOpen]);
+  }, [open]);
 
-  const closeMobile = () => setMobileOpen(false);
+  const close = () => setOpen(false);
+  const current = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <>
-      <header className="sticky top-0 z-40 w-full border-b border-line bg-paper">
-        <nav className="mx-auto flex h-[74px] max-w-7xl items-center gap-4 px-4 sm:px-6 lg:gap-7 lg:px-8">
-          {/* Wordmark */}
-          <Link href="/" aria-label="Offramp home" className="shrink-0">
-            <Lockup />
+    <header className={`relative z-40 ${home ? "bg-paper lg:bg-stone" : "bg-paper"}`}>
+      <div className="wrap">
+        <div className="flex h-[68px] items-center gap-5 border-b border-line lg:h-[88px] lg:gap-12">
+          <Link href="/" aria-label="Offramp home" className="flex min-h-11 shrink-0 items-center text-ink" onClick={close}>
+            <Lockup textClass="text-[1.375rem] lg:text-[1.75rem]" />
           </Link>
 
-          {/* Desktop links */}
-          <ul className="hidden items-center gap-0.5 lg:flex">
-            {NAV_LINKS.map(({ href, label }) => {
-              const active = pathname === href || pathname?.startsWith(href + "/");
-              return (
+          <nav aria-label="Main" className="hidden lg:block">
+            <ul className="flex items-center gap-8">
+              {LINKS.map(({ href, label }) => (
                 <li key={href}>
                   <Link
                     href={href}
-                    className={`rounded-md px-3 py-2.5 font-body text-[15px] font-semibold transition-colors hover:bg-wash hover:text-ink ${
-                      active ? "text-ink" : "text-gray-700"
+                    aria-current={current(href) ? "page" : undefined}
+                    className={`flex min-h-11 items-center text-[15px] underline-offset-[7px] hover:text-oxblood ${
+                      current(href) ? "text-oxblood underline decoration-1" : "text-ink"
                     }`}
-                    aria-current={active ? "page" : undefined}
                   >
                     {label}
                   </Link>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ul>
+          </nav>
 
-          {/* Phone, then the one button */}
-          <div className="ml-auto flex items-center gap-3 lg:gap-5">
-            <a href={PHONE_HREF} className="block whitespace-nowrap text-right font-body leading-tight">
-              <span className="block text-base font-semibold text-ink">{PHONE_DISPLAY}</span>
-              <span className="hidden text-[13px] text-ink-2 sm:block">Call or text. Austin, Texas.</span>
-            </a>
-            <Link href="/ask" onClick={openPanel} className="btn btn-primary hidden lg:inline-flex">
-              See what it&rsquo;s worth
+          {/* Phones: the two pages people come back for, always in reach */}
+          <div className="ml-auto flex items-center gap-4 min-[360px]:gap-5 lg:hidden">
+            <Link href="/sell" className="hidden min-h-11 items-center text-[15px] text-ink min-[400px]:flex">
+              Sell gold
             </Link>
+            <Link href="/ledger" className="flex min-h-11 items-center text-[15px] text-ink">
+              Gold Ledger
+            </Link>
+          </div>
 
-            {/* Mobile menu button */}
+          <div className="flex items-center gap-7 lg:ml-auto">
+            <Link href="/ledger#sign-in" className="hidden min-h-11 items-center gap-2.5 text-[15px] text-ink hover:text-oxblood lg:flex">
+              <Icon name="person" className="!h-[18px] !w-[18px]" />
+              {known ? "Your ledger" : "Sign in"}
+            </Link>
+            <PanelLink view="contact" href="/contact" className="btn btn-primary !hidden !min-h-11 !px-5 !py-2.5 !text-[15px] lg:!inline-flex">
+              <Icon name="phone" className="!h-[17px] !w-[17px]" />
+              Talk with a live person
+            </PanelLink>
             <button
+              ref={menuButton}
               type="button"
-              onClick={() => setMobileOpen((p) => !p)}
-              className="relative z-50 flex h-11 w-11 items-center justify-center rounded-lg text-ink transition-colors hover:bg-brand-50 lg:hidden"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
+              onClick={() => setOpen((v) => !v)}
+              className="-mr-2.5 flex h-11 w-11 items-center justify-center text-ink lg:hidden"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="site-menu"
             >
-              <div className="flex w-5 flex-col items-end gap-[5px]">
-                <span
-                  className={`block h-[2px] w-5 rounded-full bg-current transition-all duration-200 ${
-                    mobileOpen ? "translate-y-[7px] rotate-45" : ""
-                  }`}
-                />
-                <span
-                  className={`block h-[2px] w-5 rounded-full bg-current transition-all duration-200 ${
-                    mobileOpen ? "opacity-0" : ""
-                  }`}
-                />
-                <span
-                  className={`block h-[2px] w-5 rounded-full bg-current transition-all duration-200 ${
-                    mobileOpen ? "-translate-y-[7px] -rotate-45" : ""
-                  }`}
-                />
-              </div>
+              <span className="flex w-[22px] flex-col gap-[7px]" aria-hidden="true">
+                <span className={`block h-[1.5px] w-full bg-current transition-transform duration-200 ${open ? "translate-y-[4.25px] rotate-45" : ""}`} />
+                <span className={`block h-[1.5px] w-full bg-current transition-transform duration-200 ${open ? "-translate-y-[4.25px] -rotate-45" : ""}`} />
+              </span>
             </button>
           </div>
-        </nav>
-      </header>
+        </div>
+      </div>
 
-      {/* Mobile overlay */}
       <div
-        className={`fixed inset-0 z-30 bg-ink/30 transition-opacity duration-200 lg:hidden ${
-          mobileOpen ? "opacity-100" : "pointer-events-none opacity-0"
-        }`}
-        onClick={closeMobile}
-        aria-hidden="true"
-      />
-
-      {/* Mobile panel */}
-      <div
-        className={`fixed right-0 top-0 z-30 flex h-full w-full max-w-sm flex-col bg-paper transition-transform duration-300 ease-out lg:hidden ${
-          mobileOpen ? "translate-x-0" : "invisible translate-x-full"
-        }`}
+        id="site-menu"
+        hidden={!open}
+        className="absolute inset-x-0 top-full h-[calc(100dvh-68px)] overflow-y-auto bg-paper pb-28 lg:hidden"
       >
-        <div className="h-[74px] flex-shrink-0" />
-        <div className="flex flex-1 flex-col px-6 pt-4">
-          <ul className="flex flex-col gap-1">
-            {NAV_LINKS.map(({ href, label }) => (
-              <li key={href}>
-                <Link
-                  href={href}
-                  onClick={closeMobile}
-                  className="flex min-h-12 items-center rounded-lg px-4 py-3 font-body text-lg font-semibold text-ink transition-colors hover:bg-wash"
-                >
+        <nav aria-label="Menu" className="wrap pt-3">
+          <ul>
+            {LINKS.map(({ href, label }) => (
+              <li key={href} className="border-b border-line">
+                <Link href={href} onClick={close} className="flex min-h-[68px] items-center justify-between font-display text-[28px] text-ink">
                   {label}
+                  <Icon name="arrow" className="text-bronze" />
                 </Link>
               </li>
             ))}
           </ul>
-
-          <div className="my-6 h-px bg-line" />
-
-          <Link
-            href="/ask"
-            onClick={(e) => {
-              closeMobile();
-              openPanel(e);
-            }}
-            className="btn btn-primary w-full"
-          >
-            See what it&rsquo;s worth
+          <Link href="/ledger#sign-in" onClick={close} className="mt-5 flex min-h-12 items-center gap-3 text-base text-ink">
+            <Icon name="person" />
+            {known ? "Open your Gold Ledger" : "Sign in to your Gold Ledger"}
           </Link>
-          <a href={PHONE_HREF} onClick={closeMobile} className="btn btn-secondary mt-3 w-full">
-            Call or text {PHONE_DISPLAY}
-          </a>
-          <Link href="/consult" onClick={closeMobile} className="link mt-5 self-center text-base">
-            Book a free call
-          </Link>
-
-          <p className="mt-auto pb-10 font-body text-sm leading-relaxed text-ink-2">
-            Austin, Texas HQ. Online everywhere.
+          <PanelLink view="contact" href="/contact" onOpen={close} className="btn btn-primary mt-4 w-full">
+            <Icon name="phone" />
+            Talk with a live person
+          </PanelLink>
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-2">
+            <a href={TEL_HREF} className="link">{PHONE_DISPLAY}</a>
             <br />
-            Free insured kits. Paid in USD or bitcoin. No obligation.
+            {HOURS}
           </p>
-        </div>
+        </nav>
       </div>
-    </>
+    </header>
   );
 }

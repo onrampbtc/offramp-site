@@ -1,3 +1,4 @@
+import { PLATED_MARK } from "./marks";
 /*
   Provider-agnostic LLM client for Ask Offramp (DATA-CORPUS §4 env shape).
   V1 runs Anthropic-direct (native Messages API); the same env vars point at
@@ -36,13 +37,7 @@ Respond with ONLY a JSON object, no prose:
 
 Rules: never invent a stamp you cannot actually read — null with lower confidence is correct. karat must be derived from a visible stamp or clear evidence, else null. weightHintGrams is a rough visual size estimate for this kind of piece, or null. NEVER include any price or dollar value. confidence reflects the karat/kind read, not the photo quality.`;
 
-/**
- * Marks that mean a gold layer over another metal: 14K GP, 18KGP, 1/20 12K GF,
- * HGE, RGP, "gold plated", "gold filled", vermeil. The karat in such a mark
- * describes the layer, so it must never be priced as solid gold.
- */
-export const PLATED_MARK =
-  /\d\s*kt?\.?\s*(gp|gf|gep|ge|hge|rgp)\b|\b(gp|gf|gep|hge|rgp|kgp)\b|plate|filled|vermeil|bonded|overlay|1\s*\/\s*(5|10|20|40)\b/i;
+export { PLATED_MARK };
 
 function normalizeStamp(karat: string | null, stamp: string | null): string | null {
   const map: Record<string, string> = {

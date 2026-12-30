@@ -1,18 +1,54 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 /*
   The ledger's front door. Three ways in, all through Supabase Auth:
-    1. a sign-in link by email (always on)
-    2. a 6-digit code typed from the same email   NEXT_PUBLIC_EMAIL_CODE=1
-    3. Continue with Google                       NEXT_PUBLIC_GOOGLE_LOGIN=1
-  2 and 3 stay off until their dashboard steps are done: docs/LOGIN-SETUP.md.
+    1. Google        NEXT_PUBLIC_GOOGLE_CLIENT_ID=...apps.googleusercontent.com
+       Google's own button, plus its one-tap prompt for people already signed
+       in to Google. The person never leaves this page: Google hands the page
+       an ID token and Supabase checks it (signInWithIdToken, with a nonce).
+    2. a sign-in link by email (always on)
+    3. a 6-digit code typed from the same email   NEXT_PUBLIC_EMAIL_CODE=1
+  1 and 3 stay off until their dashboard steps are done: docs/LOGIN-SETUP.md.
+  Once signed in, a browser stays signed in until the person signs out.
 */
 
-const GOOGLE = process.env.NEXT_PUBLIC_GOOGLE_LOGIN === "1";
+const GOOGLE_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID?.trim() ?? "";
 const CODE = process.env.NEXT_PUBLIC_EMAIL_CODE === "1";
+
+interface GoogleId {
+  initialize: (o: Record<string, unknown>) => void;
+  renderButton: (el: HTMLElement, o: Record<string, unknown>) => void;
+  prompt: () => void;
+  cancel: () => void;
+}
+const googleId = () => (window as unknown as { google?: { accounts?: { id?: GoogleId } } }).google?.accounts?.id;
+
+/** Google's sign-in script, loaded once and only on this page. */
+let gsi: Promise<void> | null = null;
+function loadGoogle(): Promise<void> {
+  gsi ??= new Promise((ok, fail) => {
+    const s = document.createElement("script");
+    s.src = "https://accounts.google.com/gsi/client";
+    s.async = true;
+    s.onload = () => ok();
+    s.onerror = () => {
+      gsi = null;
+      fail(new Error("blocked"));
+    };
+    document.head.appendChild(s);
+  });
+  return gsi;
+}
+
+/** Google gets the hash, Supabase gets the original, so a stolen token can't be replayed here. */
+async function makeNonce(): Promise<{ raw: string; hashed: string }> {
+  const raw = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
+  return { raw, hashed: Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("") };
+}
 
 /** Where sign-in returns to: /ledger, keeping the save the person came from. */
 function returnTo(): string {
@@ -26,6 +62,8 @@ export function SignIn({ supabase }: { supabase: SupabaseClient | null }) {
   const [code, setCode] = useState("");
   const [working, setWorking] = useState<"" | "link" | "code" | "google">("");
   const [err, setErr] = useState<string | null>(null);
+  const slot = useRef<HTMLDivElement>(null);
+  const [googleReady, setGoogleReady] = useState(false);
 
   // Prefill from the panel or /ask handoff (never carried in the URL).
   useEffect(() => {
@@ -80,30 +118,60 @@ export function SignIn({ supabase }: { supabase: SupabaseClient | null }) {
     }
   }, [supabase, address, code]);
 
-  const google = useCallback(async () => {
-    if (!supabase) return setErr("Sign-in isn't set up in this environment yet.");
-    setWorking("google");
-    setErr(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: returnTo() },
-    });
-    if (error) {
-      setErr("Google sign-in isn't available right now. Use the email link instead.");
-      setWorking("");
-    }
-  }, [supabase]);
+  // Google's button and one-tap prompt. If the script is blocked, the page
+  // simply shows the email way in.
+  useEffect(() => {
+    if (!GOOGLE_ID || !supabase || sent) return;
+    let gone = false;
+    void (async () => {
+      try {
+        const [{ raw, hashed }] = await Promise.all([makeNonce(), loadGoogle()]);
+        const id = googleId();
+        if (gone || !id || !slot.current) return;
+        id.initialize({
+          client_id: GOOGLE_ID,
+          nonce: hashed,
+          use_fedcm_for_prompt: true,
+          itp_support: true,
+          context: "signin",
+          callback: async (r: { credential: string }) => {
+            setWorking("google");
+            setErr(null);
+            const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: r.credential, nonce: raw });
+            // On success the session listener in LedgerClient opens the ledger.
+            if (error) setErr("Google sign-in didn't go through. Use the email link instead.");
+            setWorking("");
+          },
+        });
+        id.renderButton(slot.current, {
+          theme: "outline",
+          size: "large",
+          shape: "rectangular",
+          text: "continue_with",
+          width: Math.min(400, Math.max(200, slot.current.clientWidth)),
+        });
+        setGoogleReady(true);
+        id.prompt();
+      } catch {
+        /* blocked or offline: email still works */
+      }
+    })();
+    return () => {
+      gone = true;
+      googleId()?.cancel();
+    };
+  }, [supabase, sent]);
 
   if (sent) {
     return (
-      <div className="lg-card">
+      <div className="lg-card" id="sign-in">
         <p className="lg-k">Check your email</p>
         <h2 className="lg-h2">{CODE ? "We sent a link and a 6-digit code" : "Your sign-in link is on its way"}</h2>
         <p className="lg-p">
           It went to <b style={{ color: "var(--ink)", overflowWrap: "anywhere" }}>{address}</b>.{" "}
           {CODE
             ? "Open the link on this device, or type the code here."
-            : "Open it on this device and your ledger appears here. There is no password."}
+            : "Open it and your ledger appears. You stay signed in on that device."}
         </p>
         {CODE && (
           <form
@@ -154,25 +222,15 @@ export function SignIn({ supabase }: { supabase: SupabaseClient | null }) {
   }
 
   return (
-    <div className="lg-card">
-      <h2 className="lg-h2">Open your ledger</h2>
-      <p className="lg-p">
-        One email, no password. Pieces you saved from an estimate are waiting under the same address.
-      </p>
+    <div className="lg-card" id="sign-in">
+      <h2 className="lg-h2">Sign in or start one</h2>
+      <p className="lg-p">No password to set or remember. Pieces you saved from an estimate are waiting under the same email.</p>
 
-      {GOOGLE && (
-        <>
-          <button className="lg-go alt wide" type="button" disabled={off} onClick={() => void google()}>
-            <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-              <path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z" />
-              <path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z" />
-              <path fill="#FBBC05" d="M3.97 10.72a5.4 5.4 0 0 1 0-3.44V4.95H.96a9 9 0 0 0 0 8.1l3.01-2.33z" />
-              <path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.59A9 9 0 0 0 .96 4.95l3.01 2.33C4.68 5.16 6.66 3.58 9 3.58z" />
-            </svg>
-            {working === "google" ? "Opening Google" : "Continue with Google"}
-          </button>
-          <div className="lg-or">or</div>
-        </>
+      {GOOGLE_ID && (
+        <div style={googleReady ? undefined : { height: 0, overflow: "hidden" }}>
+          <div className="lg-g" ref={slot} />
+          <div className="lg-or">{working === "google" ? "Signing you in" : "or"}</div>
+        </div>
       )}
 
       <form
@@ -198,6 +256,7 @@ export function SignIn({ supabase }: { supabase: SupabaseClient | null }) {
         </button>
       </form>
       {err && <p className="lg-err" role="alert">{err}</p>}
+      <p className="lg-s">Private to you. We don&apos;t sell your information.</p>
     </div>
   );
 }

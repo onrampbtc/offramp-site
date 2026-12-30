@@ -1,110 +1,128 @@
 @import "tailwindcss";
 
 /*
-  HOUSE DESIGN SYSTEM, Night Slate & Oxblood.
-  Aileron headings, Inter body and numerals, white cards with 1px lines, one
-  deep band per page, one accent used only as a short rule. No serif, no
-  monospace, no gradients, no cream, no green or gold as a color.
+  ESTATE, the look the owner picked on Dec 29 2026 (it replaced Night Slate).
+  Limestone paper, charcoal ink, one oxblood accent, bronze labels. Serif
+  headlines, Inter for text and numerals, hairline rules, 2px corners, one real
+  photograph beside a headline. No gradients, no glow, no icon tiles.
 
-  The older semantic names (bg-card, cream-*, gold-*, teal, coral, ember,
-  panel-*) are kept and pointed at house values, so pages written against
-  them re-skin here. New code should use brand-*, ink, line and accent.
+  The serif is Iowan Old Style where the device has it (Apple) and the bundled
+  Newsreader everywhere else. Aileron is used for the wordmark only.
+
+  The older semantic names (bg-card, cream-*, gold-*, teal, coral, panel-*) are
+  kept and pointed at Estate values, so pages written against them re-skin
+  here. New code should use ink, line, accent, bronze, soft and stone.
 */
 
 @theme inline {
   /* Brand ramp (system/palettes/3-slate-oxblood.css) */
-  --color-brand-25: #F6F7F8;
-  --color-brand-50: #EEEFF1;
-  --color-brand-100: #D9DCE0;
-  --color-brand-200: #BFC4CC;
-  --color-brand-300: #949EAA;
-  --color-brand-400: #5F6D80;
-  --color-brand-500: #2A3C55;
-  --color-brand-600: #25364D;
-  --color-brand-700: #203046;
-  --color-brand-800: #1B293E;
-  --color-brand-900: #152236;
-  --color-brand-950: #0E1A2B;
-  --color-accent: #C0404E;         /* the 44px rule only; never on a dollar figure */
+  --color-brand-25: #F8F5EE;
+  --color-brand-50: #F3EEE3;
+  --color-brand-100: #E4DBCA;
+  --color-brand-200: #D9CFBD;
+  --color-brand-300: #B9AC95;
+  --color-brand-400: #775830;
+  --color-brand-500: #74282F;
+  --color-brand-600: #5A1F24;
+  --color-brand-700: #4B1A1E;
+  --color-brand-800: #3C1518;
+  --color-brand-900: #2A2622;
+  --color-brand-950: #1D1B18;
+  --color-accent: #5A1F24;         /* the 44px rule only; never on a dollar figure */
 
   /* House grays (Untitled UI), under the Tailwind gray names */
-  --color-gray-25: #FDFDFD;
-  --color-gray-50: #FAFAFA;
-  --color-gray-100: #F5F5F5;
-  --color-gray-200: #E9EAEB;
-  --color-gray-300: #D5D7DA;
-  --color-gray-400: #A4A7AE;
-  --color-gray-500: #717680;
-  --color-gray-600: #535862;
-  --color-gray-700: #414651;
-  --color-gray-800: #252B37;
-  --color-gray-900: #181D27;
-  --color-gray-950: #0A0D12;
+  --color-gray-25: #FFFDF9;
+  --color-gray-50: #F8F5EE;
+  --color-gray-100: #F3EEE3;
+  --color-gray-200: #E4DBCA;
+  --color-gray-300: #D9CFBD;
+  --color-gray-400: #A89C87;
+  --color-gray-500: #6B6459;
+  --color-gray-600: #5A554C;
+  --color-gray-700: #48443D;
+  --color-gray-800: #2F2C27;
+  --color-gray-900: #1D1B18;
+  --color-gray-950: #12110F;
 
   /* Surfaces */
-  --color-bg: #FFFFFF;             /* page */
-  --color-paper: #FFFFFF;
-  --color-raise: #FFFFFF;          /* cards: white with a 1px line */
-  --color-bg-card: #FFFFFF;
-  --color-bg-card-hover: #FAFAFA;
-  --color-wash: #FAFAFA;           /* alternate section ground */
-  --color-tint: #F6F7F8;           /* highlight rows, notes */
+  --color-bg: #F8F5EE;             /* page */
+  --color-paper: #F8F5EE;
+  --color-raise: #FFFDF9;          /* cards: white with a 1px line */
+  --color-bg-card: #FFFDF9;
+  --color-bg-card-hover: #F3EEE3;
+  --color-wash: #EFE9DC;           /* alternate section ground */
+  --color-tint: #F3EEE3;           /* highlight rows, notes */
 
   /* Ink (text) */
-  --color-ink: #181D27;
-  --color-ink-2: #535862;
-  --color-ink-3: #535862;          /* was a light gray that failed contrast */
-  --color-cream: #181D27;          /* legacy text names, all AA on white and on wash */
-  --color-cream-60: #535862;
-  --color-cream-45: #535862;
-  --color-cream-35: #535862;
-  --color-cream-25: #535862;
-  --color-cream-15: #D5D7DA;       /* legacy border names */
-  --color-cream-10: #E9EAEB;
-  --color-cream-08: #E9EAEB;
+  --color-ink: #1D1B18;
+  --color-ink-2: #5A554C;
+  --color-ink-3: #5A554C;          /* was a light gray that failed contrast */
+  --color-cream: #1D1B18;          /* legacy text names, all AA on white and on wash */
+  --color-cream-60: #5A554C;
+  --color-cream-45: #5A554C;
+  --color-cream-35: #5A554C;
+  --color-cream-25: #5A554C;
+  --color-cream-15: #CBBFAA;       /* legacy border names */
+  --color-cream-10: #D9CFBD;
+  --color-cream-08: #D9CFBD;
+
+  /* Estate names */
+  --color-bronze: #775830;         /* labels */
+  --color-soft: #EFE9DC;           /* alternate section ground */
+  --color-stone: #EAE3D5;          /* hero ground */
+  --color-oxblood: #5A1F24;
+  --color-oxblood-2: #74282F;
+
+  /* Corners: 2px everywhere, so older rounded-* classes sit square too */
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-xl: 2px;
+  --radius-2xl: 2px;
+  --radius-3xl: 2px;
 
   /* Lines */
-  --color-line: #E9EAEB;
-  --color-line-2: #D5D7DA;
+  --color-line: #D9CFBD;
+  --color-line-2: #C4B79F;
 
   /* Legacy "gold" names now carry the brand ramp. Gold is only ever a photograph. */
-  --color-gold-50: #F6F7F8;
-  --color-gold-100: #EEEFF1;
-  --color-gold-200: #D9DCE0;
-  --color-gold-300: #BFC4CC;
-  --color-gold-400: #25364D;
-  --color-gold-500: #25364D;
-  --color-gold-600: #203046;
-  --color-gold-700: #1B293E;
-  --color-gold-800: #152236;
-  --color-gold-900: #0E1A2B;
-  --color-gold-mark: #25364D;
+  --color-gold-50: #F8F5EE;
+  --color-gold-100: #F3EEE3;
+  --color-gold-200: #E4DBCA;
+  --color-gold-300: #B9AC95;
+  --color-gold-400: #775830;
+  --color-gold-500: #5A1F24;
+  --color-gold-600: #74282F;
+  --color-gold-700: #4B1A1E;
+  --color-gold-800: #3C1518;
+  --color-gold-900: #1D1B18;
+  --color-gold-mark: #775830;
 
   /* Data colors. Better is the deep color at weight 600, worse is gray. No red or green on money. */
-  --color-teal: #0E1A2B;
-  --color-coral: #535862;
-  --color-ember: #181D27;
+  --color-teal: #1D1B18;
+  --color-coral: #5A554C;
+  --color-ember: #1D1B18;
   --color-ember-brt: #FFFFFF;
-  --color-green-400: #0E1A2B;
-  --color-green-500: #0E1A2B;
-  --color-emerald-400: #0E1A2B;
-  --color-score-green: #0E1A2B;
-  --color-red-400: #535862;
-  --color-red-500: #535862;
-  --color-yellow-500: #535862;
-  --color-amber-400: #717680;
-  --color-orange-500: #535862;
+  --color-green-400: #1D1B18;
+  --color-green-500: #1D1B18;
+  --color-emerald-400: #1D1B18;
+  --color-score-green: #1D1B18;
+  --color-red-400: #5A554C;
+  --color-red-500: #5A554C;
+  --color-yellow-500: #5A554C;
+  --color-amber-400: #775830;
+  --color-orange-500: #5A554C;
   --color-error: #B42318;          /* form errors only */
 
   /* The deep band */
-  --color-panel: #0E1A2B;
-  --color-panel-2: #0E1A2B;
+  --color-panel: #1D1B18;
+  --color-panel-2: #1D1B18;
   --color-panel-ink: #FFFFFF;
-  --color-panel-mut: #BFC4CC;
+  --color-panel-mut: #CFC7B8;
   --color-gold-brt: #FFFFFF;
 
   /* Type. There is no monospace: font-mono is Inter with tabular numerals. */
-  --font-display: var(--font-aileron), "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Iowan Old Style", var(--font-newsreader), "Palatino Linotype", Palatino, Georgia, serif;
   --font-body: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
 
@@ -118,193 +136,158 @@
 html { scroll-behavior: smooth; }
 
 body {
-  background-color: #FFFFFF;
-  color: #181D27;
+  background-color: #F8F5EE;
+  color: #1D1B18;
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
+/* Phones: the contact bar is fixed at the bottom, so the page ends above it. */
+@media (max-width: 760px) { body:has(.rail) { padding-bottom: calc(62px + env(safe-area-inset-bottom)); } }
 
-::selection {
-  background-color: #D9DCE0;
-  color: #181D27;
-}
+::selection { background-color: #E7C9A5; color: #1D1B18; }
 
 @layer base {
-  :focus-visible {
-    outline: 2px solid #25364D;
-    outline-offset: 2px;
-  }
+  :focus-visible { outline: 2px solid #5A1F24; outline-offset: 3px; }
+  .on-dark :focus-visible, footer :focus-visible { outline-color: #E7C9A5; }
 }
 
 .font-mono { font-variant-numeric: tabular-nums; }
-
-/* Code samples and preformatted text use Inter too: there is no monospace. */
 pre, code, kbd, samp {
   font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
-/* Headings: Aileron 700, tight tracking. Unlayered so it holds on every page.
-   The font variables are set on <body> by next/font, so rules here name them
-   directly; the --font-* theme tokens only feed the Tailwind utilities. */
-h1, h2, h3, h4 {
-  font-family: var(--font-aileron), "Helvetica Neue", Arial, sans-serif;
-  font-weight: 700;
+/* Headlines are the serif at regular weight. Unlayered, so older font-bold and
+   font-semibold classes on headings don't thicken it. */
+h1, h2, h3, .font-display {
+  font-family: "Iowan Old Style", var(--font-newsreader), "Palatino Linotype", Palatino, Georgia, serif;
+  font-weight: 400;
+  font-variant-numeric: lining-nums;
   text-wrap: balance;
 }
-h1 { letter-spacing: -0.025em; line-height: 1.08; }
-h2 { letter-spacing: -0.02em; line-height: 1.15; }
-h3, h4 { letter-spacing: -0.01em; }
+h1 { letter-spacing: -0.026em; line-height: 1.04; }
+h2 { letter-spacing: -0.02em; line-height: 1.1; }
+h3, .font-display { letter-spacing: -0.012em; }
+h4 { font-family: var(--font-inter), "Inter", system-ui, sans-serif; font-weight: 600; letter-spacing: -0.005em; }
 
 @layer components {
-  .font-display {
-    font-weight: 700;
-    letter-spacing: -0.02em;
-  }
-
-  /* Section opener: kicker, heading, short accent rule, lead. */
+  /* Label: small tracked bronze caps with a short leading line. */
   .eyebrow,
   .label-maison {
-    font-family: var(--font-aileron), "Helvetica Neue", Arial, sans-serif;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
     font-size: 13px;
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1.4;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.11em;
     text-transform: uppercase;
-    color: #25364D;
+    color: #775830;
   }
-  .rule {
-    width: 44px;
-    height: 2.5px;
-    margin: 18px 0;
-    background: #C0404E;
-  }
-  /* The same rule, drawn automatically under a page or section heading that
-     follows a kicker, so every section opens the same way. Small card
-     headings do not get one. Skipped where the page places a .rule itself. */
-  .eyebrow + :is(h1, h2[class*="text-3xl"], h2[class*="text-4xl"], h2[class*="text-5xl"], h2[class*="text-6xl"]):not(:has(+ .rule))::after {
-    content: "";
-    display: block;
-    width: 44px;
-    height: 2.5px;
-    margin-top: 18px;
-    background: #C0404E;
-  }
-  .text-center .eyebrow + :is(h1, h2)::after,
-  .eyebrow + :is(h1, h2).text-center::after {
-    margin-left: auto;
-    margin-right: auto;
-  }
-  .lead {
-    max-width: 62ch;
-    font-size: 18px;
-    line-height: 1.6;
-    color: #535862;
-  }
+  .eyebrow::before { content: ""; flex: none; width: 32px; height: 1px; background: currentColor; }
+  .text-center .eyebrow, .eyebrow.text-center { justify-content: center; }
+  nav .eyebrow::before, .eyebrow.bare::before { display: none; }
 
-  /* Small data label and table header: Inter 600 caps, gray. */
+  /* The old 44px accent bar. Estate doesn't draw one; the element keeps its spacing. */
+  .rule { height: 0; margin: 14px 0; }
+  .lead { max-width: 60ch; font-size: 18px; line-height: 1.65; color: #5A554C; }
+
   .label-caps {
     font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
     font-size: 13px;
     font-weight: 600;
     line-height: 1.4;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: #535862;
+    color: #5A554C;
   }
 
-  /* Buttons: 8px radius, 48px tall. Primary is solid brand 600 with white text. */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    min-height: 48px;
-    padding: 12px 20px;
+    gap: 12px;
+    min-height: 52px;
+    padding: 14px 26px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: 2px;
     font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
     font-size: 16px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.2;
     text-align: center;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
   }
   .btn:disabled { cursor: not-allowed; }
-  .btn-primary {
-    background: #25364D;
-    color: #FFFFFF;
-    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-  }
-  .btn-primary:hover { background: #203046; }
-  .btn-secondary {
-    background: #FFFFFF;
-    color: #414651;
-    border-color: #D5D7DA;
-    box-shadow: 0 1px 2px 0 rgba(16, 24, 40, 0.05);
-  }
-  .btn-secondary:hover { background: #FAFAFA; border-color: #A4A7AE; }
-  .btn-light {
-    background: #FFFFFF;
-    color: #0E1A2B;
-  }
-  .btn-light:hover { background: #EEEFF1; }
-  .btn-ghost-light {
-    background: rgba(255, 255, 255, 0.10);
-    color: #FFFFFF;
-    border-color: rgba(255, 255, 255, 0.30);
-  }
-  .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.18); }
+  .btn-primary { background: #5A1F24; color: #FFFFFF; }
+  .btn-primary:hover { background: #74282F; }
+  .btn-secondary { background: transparent; color: #1D1B18; border-color: rgba(31, 29, 26, 0.45); }
+  .btn-secondary:hover { background: rgba(31, 29, 26, 0.06); border-color: #1D1B18; }
+  .btn-light { background: #F8F5EE; color: #1D1B18; }
+  .btn-light:hover { background: #FFFFFF; }
+  .btn-ghost-light { background: transparent; color: #FFFFFF; border-color: rgba(255, 255, 255, 0.4); }
+  .btn-ghost-light:hover { background: rgba(255, 255, 255, 0.1); }
 
-  /* Text link in the brand color. */
   .link {
-    font-weight: 600;
-    color: #25364D;
+    font-weight: 500;
+    color: #5A1F24;
     text-decoration: underline;
-    text-decoration-color: #BFC4CC;
-    text-underline-offset: 4px;
+    text-decoration-color: rgba(90, 31, 36, 0.35);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 5px;
   }
-  .link:hover { text-decoration-color: #25364D; }
+  .link:hover { text-decoration-color: #5A1F24; }
+  /* Quiet action: text on a hairline, with an arrow. */
+  .line {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    border-bottom: 1px solid rgba(31, 29, 26, 0.4);
+    font-size: 16px;
+    font-weight: 500;
+    color: #1D1B18;
+    transition: border-color 0.18s ease, color 0.18s ease;
+  }
+  .line:hover { color: #5A1F24; border-color: #5A1F24; }
+  .on-dark .line { color: #FFFFFF; border-color: rgba(255, 255, 255, 0.4); }
+  .on-dark .line:hover { color: #E7C9A5; border-color: #E7C9A5; }
 
-  /* Small pill for a tag such as "Sample". */
   .pill {
     display: inline-block;
-    padding: 2px 10px;
-    border: 1px solid #BFC4CC;
-    border-radius: 9999px;
-    background: #EEEFF1;
+    padding: 2px 9px;
+    border: 1px solid #C4B79F;
+    border-radius: 2px;
+    background: transparent;
     font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 500;
     line-height: 1.5;
-    color: #203046;
+    color: #775830;
     white-space: nowrap;
   }
 
-  /* House table: caps header, 1.5px deep rule under it, 1px row rules. */
-  .tbl { width: 100%; border-collapse: collapse; text-align: left; }
+  .tbl { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
   .tbl th {
-    padding: 14px 20px 12px;
-    border-bottom: 1.5px solid #0E1A2B;
+    padding: 14px 20px 12px 0;
+    border-bottom: 1px solid #1D1B18;
     font-family: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
     font-size: 13px;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.07em;
     text-transform: uppercase;
-    color: #535862;
+    color: #5A554C;
   }
-  .tbl td {
-    padding: 16px 20px;
-    border-bottom: 1px solid #E9EAEB;
-    font-size: 16px;
-    color: #414651;
-    vertical-align: top;
-  }
-  .tbl tr:last-child td { border-bottom: 0; }
-  .tbl td:first-child { font-weight: 600; color: #0E1A2B; }
+  .tbl td { padding: 17px 20px 17px 0; border-bottom: 1px solid #D9CFBD; font-size: 16px; color: #48443D; vertical-align: top; }
+  .tbl td:first-child { font-weight: 500; color: #1D1B18; }
 }
+
+/* Page frame shared by the header, home page and footer */
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: clamp(20px, 4.4vw, 56px); }
+.ico { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 
 @keyframes fadeInUp {
   0% { opacity: 0; transform: translateY(20px); }
@@ -336,6 +319,6 @@ input[type="number"]::-webkit-outer-spin-button {
 input[type="number"] { -moz-appearance: textfield; }
 
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #FFFFFF; }
-::-webkit-scrollbar-thumb { background: #D5D7DA; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #A4A7AE; }
+::-webkit-scrollbar-track { background: #F8F5EE; }
+::-webkit-scrollbar-thumb { background: #C4B79F; }
+::-webkit-scrollbar-thumb:hover { background: #A89C87; }

@@ -26,6 +26,13 @@ export interface PriceTable {
 /** Where the panel and /ask leave the id of a save this browser made. */
 const SESSION_KEY = "offramp-ledger-session";
 
+/** Made-up pieces for the signed-out page, always labelled as an example. */
+const SAMPLE = [
+  { name: "Wedding band", spec: "14K, 4.1 g", karat: "14k", grams: 4.1 },
+  { name: "Charm bracelet", spec: "10K, 22.6 g", karat: "10k", grams: 22.6 },
+  { name: "Curb chain", spec: "18K, 31.4 g", karat: "18k", grams: 31.4 },
+];
+
 type Phase = "checking" | "signed-out" | "loading" | "ready" | "error";
 
 const NOTICES: Record<string, string> = {
@@ -189,33 +196,86 @@ export function LedgerClient({ table }: { table: PriceTable | null }) {
   }
 
   /* Signed out (and the first paint, while the session is checked). */
+  const sample = SAMPLE.map((p) => ({
+    ...p,
+    value: (table?.rows.find((r) => r.karat === p.karat)?.perGram ?? 0) * p.grams,
+  }));
   return (
     <>
-      <header className="lg-band">
-        <div className="lg-wrap">
-          <p className="lg-k">The Gold Ledger</p>
-          <h1 className="lg-h1">See what the gold in your jewelry is worth today.</h1>
+      <div className="lg-door">
+        <div>
+          <p className="lg-k">Gold Ledger</p>
+          <h1 className="lg-h1">Every piece, in one place.</h1>
           <p className="lg-lead">
-            List each piece by karat and weight. The ledger shows today&apos;s price per gram, the gold content of
-            each piece, and how it has moved since you saved it. Free to use, with no offer attached.
+            List what you own by karat and weight. The ledger keeps the record, shows the gold in each piece at the
+            day&apos;s price, and shows how it has moved since you added it. It&apos;s free, and nothing in it is for
+            sale until you say so.
           </p>
+          {notice && <p className="lg-note" role="status">{notice}</p>}
         </div>
-      </header>
-
-      <div className="lg-wrap lg-body">
-        {notice && <p className="lg-note" style={{ margin: "0 0 12px" }} role="status">{notice}</p>}
         <SignIn supabase={supabase} />
+      </div>
 
+      {table && (
+        <section className="lg-sample" aria-label="A sample ledger">
+          <div className="lg-sample-in">
+            <div>
+              <h2 className="lg-h2">What a ledger looks like</h2>
+              <p>
+                Three example pieces at the gold price recorded {day(table.asOf, true)}, {usd(table.spot)} per troy
+                ounce. Figures are gold content before fees. A buyer pays a share of it.
+              </p>
+            </div>
+            <div>
+              <p className="lg-k">
+                <span>Sample collection</span>
+                <span>Example only</span>
+              </p>
+              <p className="lg-n">{usd(sample.reduce((n, p) => n + p.value, 0))}</p>
+              <ul className="lg-rows">
+                {sample.map((p) => (
+                  <li key={p.name}>
+                    <span>
+                      {p.name}
+                      <small>{p.spec}</small>
+                    </span>
+                    <b>{usd(p.value)}</b>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <div className="lg-more">
+        <section aria-label="What it keeps">
+          <h2 className="lg-h2" style={{ marginBottom: 20 }}>What it keeps</h2>
+          <dl>
+            {[
+              ["The piece", "A name you choose, its karat and its weight, the way you entered them."],
+              ["Its value today", "The gold content at the day's price. With no weight yet, it shows a value per gram."],
+              ["The change", "The gold price on the day you added it, so the difference is on the page."],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd>{v}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="lg-s">
+            Don&apos;t know the karat or weight yet? <Link href="/ask">Start with an estimate</Link>. No account needed.
+          </p>
+        </section>
         {table && (
-          <section className="lg-card" aria-label="Today's price per gram by karat">
-            <p className="lg-k">Today&apos;s price per gram</p>
-            <h2 className="lg-h2">Gold content, by karat</h2>
+          <section aria-label="Price per gram by karat">
+            <h2 className="lg-h2" style={{ marginBottom: 20 }}>Gold content per gram</h2>
             <table className="lg-table">
               <thead>
                 <tr>
                   <th scope="col">Karat</th>
                   <th scope="col">Share that is gold</th>
-                  <th scope="col">Per gram today</th>
+                  <th scope="col">Per gram</th>
                 </tr>
               </thead>
               <tbody>
@@ -229,43 +289,10 @@ export function LedgerClient({ table }: { table: PriceTable | null }) {
               </tbody>
             </table>
             <p className="lg-cap">
-              From a gold price of {usd(table.spot)} per troy ounce, recorded {day(table.asOf, true)}. This is gold
-              content only. A buyer pays a share of melt.
+              From a gold price of {usd(table.spot)} per troy ounce, recorded {day(table.asOf, true)}.
             </p>
           </section>
         )}
-
-        <div className="lg-three">
-          {[
-            {
-              title: "Grams and karat",
-              body: "Each piece keeps a name you choose, its karat and its weight, the way you entered them.",
-            },
-            {
-              title: "Today's price, not a guess",
-              body: "Values use the day's gold price. A piece with no weight shows a per-gram figure until you add one.",
-            },
-            {
-              title: "Change since you saved it",
-              body: "Every piece remembers the gold price on the day it was saved, so the difference is on the page.",
-            },
-          ].map((f) => (
-            <div className="lg-card" key={f.title}>
-              <h3 className="lg-name">{f.title}</h3>
-              <p className="lg-spec" style={{ fontSize: 14, color: "var(--ink2)" }}>
-                {f.body}
-              </p>
-            </div>
-          ))}
-        </div>
-
-        <p className="lg-s">
-          Don&apos;t know the karat or weight yet? <Link href="/ask">Start with a photo</Link>. No account needed.
-        </p>
-        <div className="lg-foot">
-          <span>Offramp · The Gold Ledger</span>
-          <span>Austin, Texas</span>
-        </div>
       </div>
     </>
   );

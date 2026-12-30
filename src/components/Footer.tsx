@@ -1,134 +1,122 @@
 import Link from "next/link";
-import { Wordmark } from "@/components/Logo";
+import { Icon } from "@/components/Icon";
+import { Lockup } from "@/components/Logo";
+import { PanelLink } from "@/components/PanelLink";
+import { EMAIL_ADDRESS, HOURS, PHONE_DISPLAY, REGISTRATION_LINE, TEL_HREF } from "@/lib/business";
 
-const PHONE_DISPLAY = "(512) 983-5997";
-const PHONE_HREF = `tel:${process.env.NEXT_PUBLIC_PHONE ?? "+15129835997"}`;
-
-const LINK_COLUMNS = [
+const COLUMNS = [
   {
     title: "Sell",
     links: [
-      { label: "Sell gold", href: "/sell" },
-      { label: "Sell jewelry", href: "/sell-jewelry" },
-      { label: "Sell coins", href: "/sell-coins" },
-      { label: "Sell dental gold", href: "/sell-dental-gold" },
-      { label: "How it works", href: "/how-it-works" },
+      { label: "How selling works", href: "/sell" },
+      { label: "Jewelry", href: "/sell-jewelry" },
+      { label: "Coins", href: "/sell-coins" },
+      { label: "Dental gold", href: "/sell-dental-gold" },
+      { label: "Austin, Texas", href: "/austin" },
     ],
   },
   {
-    title: "What it's worth",
+    title: "What it’s worth",
     links: [
       { label: "Gold calculator", href: "/gold-calculator" },
       { label: "Gold price today", href: "/gold-price" },
-      { label: "14k calculator", href: "/calculators/14k" },
-      { label: "Scrap gold calculator", href: "/calculators/scrap" },
+      { label: "14K calculator", href: "/calculators/14k" },
+      { label: "Scrap gold", href: "/calculators/scrap" },
       { label: "Pawn shop comparison", href: "/calculators/pawn-comparison" },
     ],
   },
   {
-    title: "Learn",
+    title: "Offramp",
     links: [
-      { label: "Learn hub", href: "/learn" },
-      { label: "Ask Offramp", href: "/ask" },
-      { label: "Where to sell gold", href: "/blog/best-place-to-sell-gold" },
-      { label: "Bitcoin vs gold", href: "/guide/bitcoin-vs-gold" },
-      { label: "Gold to bitcoin", href: "/gold-to-bitcoin" },
-      { label: "Gold ledger (beta)", href: "/ledger" },
-      { label: "Austin drop-off", href: "/austin" },
-      { label: "Free gold consult", href: "/consult" },
+      { label: "Gold Ledger", href: "/ledger" },
+      { label: "Journal", href: "/learn" },
+      { label: "About", href: "/about" },
+      { label: "Questions", href: "/faq" },
+      { label: "Book a call", href: "/consult" },
     ],
   },
 ] as const;
 
+const SISTERS = [
+  { href: "https://goldbuyer.io", label: "Gold Buyer", note: "Compare gold buyers near you" },
+  { href: "https://goldvsbitcoin.org", label: "Gold vs Bitcoin", note: "Neutral reading on both" },
+] as const;
+
 export function Footer() {
   const year = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-line bg-paper">
-      {/* Extra room at the bottom so the corner button never sits on the last line. */}
-      <div className="mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 lg:px-8">
-        <div className="grid gap-10 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
-          {/* NAP block */}
+    <footer className="bg-ink text-white [--seal:#E7C9A5]">
+      <div className="wrap py-14 lg:py-20">
+        <div className="grid gap-12 lg:grid-cols-[1.25fr_2fr] lg:gap-20">
           <div>
-            <p>
-              <Wordmark className="text-xl" />
-            </p>
-            <p className="mt-3 max-w-xs font-body text-base leading-relaxed text-ink-2">
-              The family way to know, keep, and sell your gold.
-            </p>
-            <address className="mt-5 space-y-1 font-body text-[15px] not-italic leading-relaxed text-ink-2">
-              <p>500 W 2nd St Ste 1900</p>
-              <p>Austin, TX 78701</p>
-              <p className="pt-1">
-                <a href={PHONE_HREF} className="font-semibold text-ink underline decoration-line-2 underline-offset-4">
+            <Lockup textClass="text-[1.75rem]" />
+            <p className="mt-6 max-w-[19ch] font-display text-[1.75rem] leading-[1.15]">Talk with a person about your gold.</p>
+            <ul className="mt-7 space-y-1 text-base">
+              <li>
+                <a href={TEL_HREF} className="inline-flex min-h-11 items-center gap-3 hover:text-[#E7C9A5]">
+                  <Icon name="phone" />
                   {PHONE_DISPLAY}
                 </a>
-              </p>
-              <p>Mon-Fri 9:00-5:00 CT · by appointment</p>
-              <p>
-                <a href="mailto:hello@offrampgold.com" className="font-semibold text-ink underline decoration-line-2 underline-offset-4">
-                  hello@offrampgold.com
+              </li>
+              <li>
+                <a href={`mailto:${EMAIL_ADDRESS}`} className="inline-flex min-h-11 items-center gap-3 hover:text-[#E7C9A5]">
+                  <Icon name="mail" />
+                  {EMAIL_ADDRESS}
                 </a>
-              </p>
+              </li>
+              <li>
+                <PanelLink view="contact" href="/contact" className="inline-flex min-h-11 items-center gap-3 hover:text-[#E7C9A5]">
+                  <Icon name="text" />
+                  Send a note or a photo
+                </PanelLink>
+              </li>
+            </ul>
+            <address className="mt-5 text-[15px] not-italic leading-relaxed text-white/70">
+              500 W 2nd St Ste 1900, Austin, TX 78701
+              <br />
+              By appointment. {HOURS}.
             </address>
           </div>
 
-          {LINK_COLUMNS.map((col) => (
-            <nav key={col.title} aria-label={col.title}>
-              <p className="eyebrow">{col.title}</p>
-              <ul className="mt-4 space-y-2.5">
-                {col.links.map((l) => (
-                  <li key={l.href}>
-                    <Link
-                      href={l.href}
-                      className="font-body text-[15px] text-ink-2 transition-colors hover:text-ink hover:underline"
-                    >
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          <div className="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            {COLUMNS.map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <p className="border-b border-white/20 pb-3 text-[13px] tracking-[0.06em] text-[#E7C9A5]">{col.title}</p>
+                <ul className="mt-2">
+                  {col.links.map((l) => (
+                    <li key={l.href}>
+                      <Link href={l.href} className="flex min-h-11 items-center text-[15px] text-white/85 hover:text-[#E7C9A5]">
+                        {l.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 grid gap-x-10 border-t border-white/20 sm:grid-cols-2">
+          {SISTERS.map((s) => (
+            <a key={s.href} href={s.href} className="group flex min-h-[76px] items-center justify-between gap-4 border-b border-white/20 py-4 hover:text-[#E7C9A5]">
+              <span>
+                <span className="block font-display text-xl">{s.label}</span>
+                <span className="block text-sm text-white/70">{s.note}</span>
+              </span>
+              <Icon name="up" />
+            </a>
           ))}
         </div>
 
-        {/* Hairline + bottom row */}
-        <div className="mt-12 border-t border-line pt-6">
-          <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-            <div>
-              <p className="font-body text-sm leading-relaxed text-ink-2">
-                © {year} Offramp. Texas precious-metals dealer registration in progress.{" "}
-                <br className="hidden sm:block" />
-                Estimates are informational, not insurance appraisals.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-              <Link href="/privacy" className="font-body text-sm text-ink-2 hover:text-ink hover:underline">
-                Privacy
-              </Link>
-              <Link href="/terms" className="font-body text-sm text-ink-2 hover:text-ink hover:underline">
-                Terms
-              </Link>
-              <span className="hidden h-3 w-px bg-line-2 sm:block" aria-hidden="true" />
-              <a
-                href="https://goldvsbitcoin.org"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-body text-sm text-ink-2 hover:text-ink hover:underline"
-              >
-                goldvsbitcoin.org
-              </a>
-              <a
-                href="https://goldbuyer.io"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="font-body text-sm text-ink-2 hover:text-ink hover:underline"
-              >
-                goldbuyer.io
-              </a>
-            </div>
-          </div>
+        <div className="mt-8 flex flex-col gap-4 text-sm leading-relaxed text-white/70 md:flex-row md:items-start md:justify-between">
+          <p className="max-w-[64ch]">
+            &copy; {year} Offramp, which also publishes Gold Buyer and Gold vs Bitcoin. {REGISTRATION_LINE ? `${REGISTRATION_LINE} ` : ""}
+            Online estimates show gold content before fees. They&rsquo;re not offers or insurance appraisals.
+          </p>
+          <p className="flex gap-6">
+            <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-[#E7C9A5] md:min-h-0">Privacy</Link>
+            <Link href="/terms" className="inline-flex min-h-11 items-center hover:text-[#E7C9A5] md:min-h-0">Terms</Link>
+          </p>
         </div>
       </div>
     </footer>

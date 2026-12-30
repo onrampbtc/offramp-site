@@ -38,18 +38,18 @@ export function DrawdownChart({ spot, asOf }: { spot: number; asOf: string }) {
       <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={`Gold price from December 2025 to ${last[0]}: record $${RECORD.price.toLocaleString()} on January 28, 2026, now $${last[1].toLocaleString()}, ${dd}% from the record.`}>
         {[3500, 4000, 4500, 5000, 5500].map((v) => (
           <g key={v}>
-            <line x1={l} x2={W - r} y1={y(v)} y2={y(v)} stroke="#E9EAEB" />
-            <text x={l - 8} y={y(v) + 5} fill="#535862" fontSize="16" textAnchor="end" className="hidden sm:block">${v / 1000}k</text>
+            <line x1={l} x2={W - r} y1={y(v)} y2={y(v)} stroke="#D9CFBD" />
+            <text x={l - 8} y={y(v) + 5} fill="#5A554C" fontSize="16" textAnchor="end" className="hidden sm:block">${v / 1000}k</text>
           </g>
         ))}
-        <polygon points={`${l},${y(lo)} ${line} ${x(pts.length - 1)},${y(lo)}`} fill="#25364D" opacity="0.08" />
-        <polyline points={line} fill="none" stroke="#25364D" strokeWidth="2.4" />
-        <circle cx={x(recIdx)} cy={y(RECORD.price)} r="5" fill="#0E1A2B" />
-        <text x={x(recIdx) + 10} y={y(RECORD.price) + 5} fill="#181D27" fontSize="16" className="hidden sm:block">Record</text>
-        <circle cx={x(pts.length - 1)} cy={y(last[1])} r="5" fill="#0E1A2B" />
-        <text x={x(pts.length - 1)} y={y(last[1]) + 26} fill="#181D27" fontSize="16" textAnchor="end" className="hidden sm:block">Now</text>
+        <polygon points={`${l},${y(lo)} ${line} ${x(pts.length - 1)},${y(lo)}`} fill="#5A1F24" opacity="0.08" />
+        <polyline points={line} fill="none" stroke="#5A1F24" strokeWidth="2.4" />
+        <circle cx={x(recIdx)} cy={y(RECORD.price)} r="5" fill="#1D1B18" />
+        <text x={x(recIdx) + 10} y={y(RECORD.price) + 5} fill="#1D1B18" fontSize="16" className="hidden sm:block">Record</text>
+        <circle cx={x(pts.length - 1)} cy={y(last[1])} r="5" fill="#1D1B18" />
+        <text x={x(pts.length - 1)} y={y(last[1]) + 26} fill="#1D1B18" fontSize="16" textAnchor="end" className="hidden sm:block">Now</text>
         {[[0, "Dec 2025"], [7, "Mar"], [13, "Jul"], [17, "Oct"]].map(([i, lab]) => (
-          <text key={String(lab)} x={x(Number(i))} y={H - 6} fill="#535862" fontSize="16" textAnchor={i === 0 ? "start" : "middle"} className="hidden sm:block">{lab}</text>
+          <text key={String(lab)} x={x(Number(i))} y={H - 6} fill="#5A554C" fontSize="16" textAnchor={i === 0 ? "start" : "middle"} className="hidden sm:block">{lab}</text>
         ))}
       </svg>
       <figcaption className="mt-3 font-body text-sm text-ink-2">

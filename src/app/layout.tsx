@@ -8,16 +8,28 @@ import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Analytics } from "@vercel/analytics/next";
 import { PriceSeedProvider } from "@/components/PriceSeedProvider";
 import { getPriceSeed } from "@/lib/price-seed";
+import { ContactRail } from "@/components/ContactRail";
 import { PanelLauncher } from "@/components/PanelLauncher";
 import { HubSpotTracking } from "@/components/HubSpotTracking";
 import { PostHogTracking } from "@/components/PostHogTracking";
 
 // Fonts are bundled with the site, not fetched from Google at build time:
 // three production builds failed on that download on Dec 29 2026.
-// House type: Aileron for headings, Inter for body and every numeral.
+// Estate type: a serif for headlines (Iowan Old Style where the device has it,
+// the bundled Newsreader elsewhere, so it is not preloaded), Inter for text and
+// numerals, Aileron for the wordmark.
+const newsreader = localFont({
+  src: [
+    { path: "../fonts/Newsreader-latin.woff2", weight: "300 600", style: "normal" },
+    { path: "../fonts/Newsreader-latin-italic.woff2", weight: "300 600", style: "italic" },
+  ],
+  variable: "--font-newsreader",
+  display: "swap",
+  preload: false,
+});
+
 const aileron = localFont({
   src: [
-    { path: "../../public/fonts/Aileron_SemiBold.woff2", weight: "600", style: "normal" },
     { path: "../../public/fonts/Aileron_Bold.woff2", weight: "700", style: "normal" },
   ],
   variable: "--font-aileron",
@@ -34,23 +46,11 @@ const inter = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL("https://offrampgold.com"),
   title: {
-    default: "Offramp | Sell Gold for Cash or Bitcoin",
+    default: "What’s Your Gold Worth? | Offramp",
     template: "%s | Offramp",
   },
   description:
-    "Sell your gold for cash or Bitcoin. Free insured shipping, every piece assayed on camera, wire payment to your bank. The bridge between physical gold and the digital economy.",
-  keywords: [
-    "sell gold online",
-    "sell gold for cash",
-    "sell gold for bitcoin",
-    "gold to bitcoin",
-    "cash for gold",
-    "gold calculator",
-    "gold price today",
-    "sell gold jewelry",
-    "sell gold coins",
-    "gold buyer online",
-  ],
+    "Work out what the gold in a piece is worth from its karat stamp and weight, keep a record of what you own, and talk with a real person in Austin, Texas.",
   authors: [{ name: "Offramp" }],
   creator: "Offramp",
   // og:title/og:description/og:image and the twitter equivalents are filled
@@ -68,9 +68,6 @@ export const metadata: Metadata = {
   },
   verification: {
     google: "kE79H4vFl-MtuLVjy_QxEXdEgb0YWarxhZvouY0GLbo",
-  },
-  other: {
-    "msvalidate.01": "PENDING_BING_VERIFICATION_CODE",
   },
   robots: {
     index: true,
@@ -91,16 +88,20 @@ export default async function RootLayout({
         <GoogleAnalytics />
       </head>
       <body
-        className={`${aileron.variable} ${inter.variable} font-body antialiased bg-paper text-ink`}
+        className={`${aileron.variable} ${inter.variable} ${newsreader.variable} font-body antialiased bg-paper text-ink`}
       >
         <OrganizationJsonLd />
         <WebSiteJsonLd />
         <ServiceJsonLd />
         <PriceSeedProvider seed={seed}>
+          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-paper focus:px-4 focus:py-3">
+            Skip to the page
+          </a>
           <Navigation />
-          <main className="min-h-screen">{children}</main>
+          <main id="main" className="min-h-screen">{children}</main>
           <Footer />
         </PriceSeedProvider>
+        <ContactRail />
         <PanelLauncher />
         <HubSpotTracking />
         <PostHogTracking />

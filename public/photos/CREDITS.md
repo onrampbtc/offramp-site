@@ -22,3 +22,6 @@ All images are free for commercial use, no attribution required (Unsplash Licens
 ## austin/
 - `austin/meeting-room-19th-floor.jpg` — glass conference room with downtown skyline, 500 W 2nd Ste 1900. Source: firmspace.com/locations/austin (Michael authorized use 2026-07-11; he is a member at this location).
 - `austin/front-desk.webp` — staffed reception desk, same location, same source/authorization.
+
+## estate/
+Crops of the photographs above for the Estate look (Dec 29 2026): chain (gold-chain-on-black), hands (hands-heirloom-ring-passing), coins (gold-coins-stacked-dark), bench (jeweler-bench-dark-workshop), ring (gold-ring-pendant-shadow), office (austin/meeting-room-19th-floor). Stock photographs are never captioned as staff, customers or an Offramp office.

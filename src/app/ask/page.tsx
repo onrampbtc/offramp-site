@@ -1,69 +1,48 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { BreadcrumbJsonLd } from "@/components/JsonLd";
-import { AskClient } from "./AskClient";
+import { PanelClient } from "@/app/panel/PanelClient";
+import { readPreset } from "@/app/panel/preset";
+import "@/app/panel/panel.css";
 
 /*
-  /ask — Ask Offramp, Phase A Valuation flow (docs/ask-offramp/ROADMAP.md).
-  Content type: calculator · funnel stage: top → capture.
-  Describe pieces → provisional ranges at live spot → email the breakdown.
-  Every number here is provisional; the recorded assay sets the final price.
-
-  ?embed=1 renders minimal chrome (the site nav/footer are covered by a
-  fixed white layer) for the /embed/ask.js widget iframe; ?brand= tags the
-  assistant_session's source_property.
+  /ask: the panel as a page of its own, for anyone who arrives by link, opens
+  it in a new tab, or whose browser didn't load the launcher.
+  ?karat= / ?mark= / ?photo=1 carry a choice made on the page before.
 */
 
 export const metadata: Metadata = {
-  title: "Ask Offramp | What Is Your Gold Worth?",
+  title: "What Is My Gold Worth? Estimate It From the Stamp",
   description:
-    "Describe your gold pieces — ring, chain, coin, dental — and get a provisional payout range at today's spot price in about a minute. Your final price comes from a recorded assay.",
+    "Pick the karat stamp, add the weight, and see the gold content at the day's price. Ask a question, check an offer, or reach a person in Austin, Texas.",
   alternates: { canonical: "https://offrampgold.com/ask" },
 };
 
 export default async function AskPage({
   searchParams,
 }: {
-  searchParams: Promise<{ embed?: string; brand?: string }>;
+  searchParams: Promise<{ karat?: string; mark?: string; photo?: string }>;
 }) {
-  const params = await searchParams;
-  const embed = params.embed === "1";
-  const brand = typeof params.brand === "string" ? params.brand : "offramp";
-
-  if (embed) {
-    // Minimal chrome: a fixed white layer covers the site nav/footer/assay
-    // line rendered by the root layout, so the iframe shows only the flow.
-    return (
-      <div className="fixed inset-0 z-[100] overflow-y-auto bg-white">
-        <div className="mx-auto max-w-2xl px-4 py-8 sm:px-6">
-          <AskClient embed brand={brand} />
-        </div>
-      </div>
-    );
-  }
-
+  const preset = readPreset(await searchParams);
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
+    <div className="wrap py-10 lg:py-16">
       <BreadcrumbJsonLd
         items={[
           { name: "Home", url: "https://offrampgold.com" },
-          { name: "Ask Offramp", url: "https://offrampgold.com/ask" },
+          { name: "What is my gold worth?", url: "https://offrampgold.com/ask" },
         ]}
       />
-
-      <p className="eyebrow text-gold-400">Ask Offramp</p>
-      <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-ink sm:text-5xl">
-        What is your gold worth?
-      </h1>
-      <p className="mt-4 max-w-2xl font-body text-lg leading-relaxed text-ink-2">
-        Describe your pieces and get a provisional range at today&apos;s spot
-        price, in about a minute, with no account. Provisional means honest: the
-        final number comes from a recorded assay of the actual metal, not a
-        guess over the internet.
+      <h1 className="text-[40px] text-ink lg:text-[64px]">What is my gold worth?</h1>
+      <p className="lead mt-4">
+        Read the karat stamp, weigh the piece, and this gives you the gold content at the day&rsquo;s price. It&rsquo;s an estimate before fees, not
+        an offer. A person is one tap away the whole time.
       </p>
-
-      <div className="mt-10">
-        <AskClient brand={brand} />
+      <div className="mt-8 lg:mt-12">
+        <PanelClient brand="offramp" page="/ask" initialView="value" explicitView preset={preset} inline />
       </div>
+      <p className="mt-8 text-[15px] text-ink-2">
+        Prefer a plain calculator? <Link href="/gold-calculator" className="link">Use the gold calculator</Link>.
+      </p>
     </div>
   );
 }

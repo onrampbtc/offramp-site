@@ -18,10 +18,10 @@ export type Karat = (typeof KARATS)[number];
 
 /** Fine-gold purity by karat stamp. */
 export const PURITY: Record<Exclude<Karat, "not-sure">, number> = {
-  "10k": 0.4167,
-  "14k": 0.5833,
+  "10k": 10 / 24,
+  "14k": 14 / 24,
   "18k": 0.75,
-  "22k": 0.9167,
+  "22k": 22 / 24,
   "24k": 0.999,
 };
 

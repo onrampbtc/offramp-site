@@ -1,37 +1,37 @@
 "use client";
 
+import Link from "next/link";
 import { useGoldPrice } from "@/hooks/useGoldPrice";
+import { GRAMS_PER_OZ } from "@/lib/ask";
 
-const usd = (n: number) =>
-  n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-const GRAMS_PER_TROY_OZ = 31.1035;
+const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
 /**
- * One price, in plain words: gold per troy ounce, per gram of pure gold and
- * per gram of 14K. A light strip under the hero. Bitcoin figures live on
- * /gold-to-bitcoin, not here.
+ * Today's gold price as one ruled row: per troy ounce, per gram of pure gold,
+ * per gram of 14K. Shows nothing at all when no real price is loaded.
  */
 export function LiveStrip() {
   const { goldPerOz, isLive } = useGoldPrice();
-  const perGram = goldPerOz / GRAMS_PER_TROY_OZ;
-
+  if (!isLive || !(goldPerOz > 0)) return null;
+  const gram = goldPerOz / GRAMS_PER_OZ;
+  const rows = [
+    ["Troy ounce", usd(goldPerOz)],
+    ["Gram, pure gold", usd(gram)],
+    ["Gram, 14K", usd((gram * 14) / 24)],
+  ];
   return (
     <section aria-label="Gold price today" className="border-b border-line bg-paper">
-      <div className="mx-auto flex max-w-7xl flex-col gap-x-7 gap-y-1.5 px-4 py-4 font-body text-[15px] text-ink sm:px-6 lg:flex-row lg:flex-wrap lg:items-center lg:px-8">
-        <span className="font-semibold">Gold today</span>
-        <span>
-          <b className="font-semibold tabular-nums">${usd(goldPerOz)}</b> per troy ounce
-        </span>
-        <span>
-          <b className="font-semibold tabular-nums">${usd(perGram)}</b> per gram of pure gold
-        </span>
-        <span>
-          <b className="font-semibold tabular-nums">${usd(perGram * (14 / 24))}</b> per gram of 14K
-        </span>
-        <span className="text-sm text-ink-2">
-          {isLive ? "Market price, updated through the day." : "Indicative price."}
-        </span>
+      <div className="wrap flex flex-col gap-x-10 gap-y-3 py-5 lg:flex-row lg:items-center">
+        <p className="text-[15px] font-semibold text-ink">Gold today</p>
+        <dl className="grid grid-cols-3 gap-4 lg:flex lg:gap-10">
+          {rows.map(([k, v]) => (
+            <div key={k} className="lg:flex lg:items-baseline lg:gap-2.5">
+              <dt className="text-[13px] text-ink-2 lg:text-[15px]">{k}</dt>
+              <dd className="text-[15px] font-semibold tabular-nums text-ink">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <Link href="/gold-price" className="link text-[15px] lg:ml-auto">Price history</Link>
       </div>
     </section>
   );

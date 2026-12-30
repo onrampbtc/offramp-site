@@ -103,7 +103,7 @@ function Sparkline({ history }: { history: SpotRow[] }) {
     .join(" ");
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-16 w-full" aria-label="30-day gold price trend">
-      <polyline points={pts} fill="none" stroke="#25364D" strokeWidth="2" />
+      <polyline points={pts} fill="none" stroke="#5A1F24" strokeWidth="2" />
     </svg>
   );
 }

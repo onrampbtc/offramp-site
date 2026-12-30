@@ -1,299 +1,240 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { HeroIntake } from "@/components/HeroIntake";
+import { Icon } from "@/components/Icon";
 import { LiveStrip } from "@/components/LiveStrip";
-import { AskLaunch } from "@/components/AskLaunch";
-import { WhoRows } from "@/components/WhoRows";
+import { PanelLink } from "@/components/PanelLink";
+import { GRAMS_PER_OZ, PURITY } from "@/lib/ask";
+import { HOURS, PHONE_DISPLAY, TEL_HREF } from "@/lib/business";
+import { getPriceSeed } from "@/lib/price-seed";
 
 export const metadata: Metadata = {
+  title: { absolute: "What’s Your Gold Worth? | Offramp, Austin, Texas" },
+  description:
+    "Find what the gold in a piece is worth from its karat stamp and weight, then talk with a real person in Austin, Texas. No account needed.",
   alternates: { canonical: "https://offrampgold.com" },
 };
 
 /*
-  Homepage, house design system: deep hero band, light price strip, white
-  cards with 1px lines, one closing deep band.
-  Omitted until real data exists (no fabricated proof): the payout ticker
-  (needs 5 or more real payouts) and any review line.
+  Home, in the Estate look. The first screen does one job: start an estimate
+  from the stamp. Below it: the three things people come for, how a price is
+  made, the Gold Ledger, a person in Austin, and three guides.
+  Nothing here is proof the business doesn't have yet: no reviews, no payout
+  figures, no customer counts.
 */
 
-// The sample ledger is arithmetic, like the real one: price per gram of pure
-// gold, times purity, times weight. One sample price keeps every row and the
-// total consistent with each other.
-const SAMPLE_SPOT = 3579; // dollars per troy ounce
-const SAMPLE_PIECES = [
-  { name: "Grandma's wedding band", detail: "14K · 4.1 g", purity: 14 / 24, grams: 4.1 },
-  { name: "Dad's Krugerrand", detail: "1 oz gold coin", purity: 1, grams: 31.1035 },
-  { name: "The charm bracelet", detail: "10K · 22.6 g", purity: 10 / 24, grams: 22.6 },
-] as const;
-const usd = (n: number) => `$${Math.round(n).toLocaleString("en-US")}`;
-const VAULT_PREVIEW_ITEMS = SAMPLE_PIECES.map((p) => ({
-  name: p.name,
-  detail: p.detail,
-  value: (SAMPLE_SPOT / 31.1035) * p.purity * p.grams,
-}));
-const SAMPLE_TOTAL = VAULT_PREVIEW_ITEMS.reduce((t, p) => t + p.value, 0);
+const TASKS = [
+  { title: "Sell gold", body: "Talk a piece, an offer or an estate through with a person.", href: "/sell" },
+  { title: "See what it’s worth", body: "Work out the gold content of a single piece.", href: "/ask", view: "value" as const },
+  { title: "Gold Ledger", body: "Keep every piece in one place and follow its value.", href: "/ledger" },
+];
 
-const STEPS = [
-  {
-    n: "1",
-    title: "Photograph your gold",
-    body: "Our AI reads the hallmark and gives you an honest range in about a minute. No account needed.",
-    href: "/ask",
-    link: "See what it's worth",
-  },
-  {
-    n: "2",
-    title: "Free insured kit, or drop off in Austin",
-    body: "FedEx kit with $25,000 insurance, or a by-appointment visit downtown.",
-    href: "/get-kit",
-    link: "Request a kit",
-  },
-  {
-    n: "3",
-    title: "Watch the assay, get paid your way",
-    body: "Every final price comes from a recorded assay. Wired to your bank within 48 hours of yes.",
-    href: "/how-it-works",
-    link: "How it works",
-  },
+const PRICE_PARTS = [
+  { title: "Weight", body: "Grams of metal, without stones or clasps that aren’t gold. Ask to see the scale." },
+  { title: "Karat", body: "The share that is gold. 14K is 14 parts in 24, or 58.3 percent." },
+  { title: "The gold price", body: "The market price per troy ounce on the day, divided by 31.1035 for a gram." },
+  { title: "The buyer’s share", body: "Testing, refining and margin come out. Ask any buyer what percent of melt they pay." },
+];
+
+const SAMPLE = [
+  { name: "Wedding band", spec: "14K, 4.1 g", karat: "14k", grams: 4.1 },
+  { name: "Charm bracelet", spec: "10K, 22.6 g", karat: "10k", grams: 22.6 },
+  { name: "Curb chain", spec: "18K, 31.4 g", karat: "18k", grams: 31.4 },
 ] as const;
 
-const COMPARISON_ROWS = [
-  { label: "Share of gold value paid", pawn: "20–55% of melt", offramp: "80–90% of melt" },
-  { label: "Price basis", pawn: "Verbal estimate", offramp: "An assay you can watch" },
-  { label: "Pressure", pawn: "Decide on the spot", offramp: "48h price lock, decide at home" },
-  { label: "Shipping", pawn: "You drive there", offramp: "Free insured kit, $25k coverage" },
-  { label: "If you decline", pawn: "Awkward walk out", offramp: "Free return shipping" },
-  { label: "Payment", pawn: "Cash only", offramp: "Wire to your bank, within 48 hours" },
-] as const;
+const STORIES = [
+  { href: "/worth/14k-gold-ring", title: "What is a 14K gold ring worth?", image: "ring", alt: "A plain gold band on a fine chain above dark still water" },
+  { href: "/guide/sell-inherited-gold", title: "Before you sell inherited gold", image: "hands", alt: "Two hands resting together, one wearing a thin gold ring" },
+  { href: "/learn/comparing-gold-offers", title: "How to read a gold offer", image: "bench", alt: "Hands working gold wire at a jeweler’s bench" },
+];
 
-export default function HomePage() {
+const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+
+export default async function HomePage() {
+  const seed = await getPriceSeed();
+  const perGram = seed ? seed.goldPerOz / GRAMS_PER_OZ : null;
+  const pieces = SAMPLE.map((p) => ({ ...p, value: perGram ? perGram * PURITY[p.karat] * p.grams : null }));
+  const total = perGram ? pieces.reduce((t, p) => t + (p.value ?? 0), 0) : null;
+  const asOf = seed ? new Date(seed.asOf).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "America/Chicago" }) : null;
+
   return (
     <>
-      {/* ============ HERO (deep band) ============ */}
-      <section className="bg-panel text-white">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16 lg:px-8 lg:py-20">
+      {/* First screen */}
+      <section className="bg-stone">
+        <div className="relative h-[clamp(104px,21svh,210px)] overflow-hidden bg-black lg:hidden">
+          <Image src="/photos/estate/chain.jpg" alt="A gold curb chain against black" fill priority sizes="100vw" className="object-cover object-[50%_42%]" />
+        </div>
+        <div className="wrap grid pb-9 pt-5 lg:min-h-[min(690px,calc(100svh-88px))] lg:grid-cols-[1fr_minmax(0,47%)] lg:items-center lg:gap-14 lg:pb-14 lg:pt-10">
           <div>
-            <p className="eyebrow text-white/80">Gold buyer in Austin, Texas</p>
-            <h1 className="mt-5 max-w-[15ch] text-[2.5rem] text-white sm:text-6xl">
-              Sell your gold for what it&rsquo;s actually worth.
+            <p className="eyebrow">Gold buyer&ensp;/&ensp;Austin, Texas</p>
+            <h1 className="mt-3 text-[clamp(38px,12vw,62px)] text-ink lg:mt-6 lg:text-[clamp(60px,5.9vw,92px)]">
+              What&rsquo;s your
+              <br />
+              gold <em className="text-oxblood">worth?</em>
             </h1>
-            <div className="rule mt-6" />
-            <p className="max-w-[44ch] font-body text-lg leading-relaxed text-white/85 sm:text-xl">
-              An honest range in about a minute, no account needed. Then a free
-              insured kit or an Austin appointment, an assay you can watch, and
-              payment by wire or bitcoin, with no obligation at any step.
-            </p>
-            <div className="mt-8">
-              <AskLaunch tone="dark" />
-            </div>
+            <p className="mt-2.5 text-base text-ink-2 lg:mt-5 lg:text-lg">Estimate one piece. No account needed.</p>
+            <HeroIntake />
           </div>
-
-          {/* Hero photograph */}
-          <div className="relative aspect-[5/4] overflow-hidden rounded-2xl ring-1 ring-white/15 lg:aspect-[5/5.4]">
-            <Image
-              src="/photos/hands-heirloom-ring-passing.jpg"
-              alt="Two hands resting together over dark stone, one wearing a fine gold ring"
-              fill
-              priority
-              sizes="(min-width: 1024px) 45vw, 100vw"
-              className="object-cover object-[50%_62%]"
-            />
+          <div className="relative hidden h-full max-h-[620px] min-h-[480px] overflow-hidden rounded-[2px] bg-black lg:block">
+            <Image src="/photos/estate/chain.jpg" alt="A gold curb chain against black" fill priority sizes="(min-width: 1024px) 45vw, 1px" className="object-cover" />
           </div>
         </div>
       </section>
 
-      {/* ============ PRICE STRIP (light) ============ */}
-      <LiveStrip />
-
-      {/* ============ HOW IT WORKS ============ */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <p className="eyebrow">How it works</p>
-        <h2 className="mt-3 text-3xl text-ink sm:text-4xl">From drawer to paid, in three steps</h2>
-        <div className="rule" />
-        <div className="mt-8 grid gap-6 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div key={s.n} className="flex flex-col rounded-xl border border-line bg-paper p-6">
-              <p className="flex h-9 w-9 items-center justify-center rounded-lg border border-brand-100 bg-brand-50 font-body text-base font-semibold text-brand-700">
-                {s.n}
-              </p>
-              <h3 className="mt-4 text-xl leading-snug text-ink">{s.title}</h3>
-              <p className="mt-2 flex-1 font-body text-base leading-relaxed text-ink-2">{s.body}</p>
-              <Link href={s.href} className="link mt-4 self-start text-base">
-                {s.link}
-              </Link>
-            </div>
-          ))}
+      {/* The three things people come for */}
+      <section aria-label="Start here" className="border-b border-line">
+        <div className="wrap grid lg:grid-cols-3">
+          {TASKS.map((t, i) => {
+            const cls = `group flex items-start justify-between gap-6 border-line py-7 lg:py-11 ${i ? "border-t lg:border-l lg:border-t-0 lg:pl-9" : ""} ${i < 2 ? "lg:pr-9" : ""}`;
+            const inner = (
+              <>
+                <span>
+                  <span className="block font-display text-[28px] leading-tight text-ink group-hover:text-oxblood lg:text-[32px]">{t.title}</span>
+                  <span className="mt-2 block max-w-[30ch] text-base leading-relaxed text-ink-2">{t.body}</span>
+                </span>
+                <Icon name="up" className="mt-2 text-ink group-hover:text-oxblood" />
+              </>
+            );
+            return t.view ? (
+              <PanelLink key={t.title} view={t.view} href={t.href} className={cls}>{inner}</PanelLink>
+            ) : (
+              <Link key={t.title} href={t.href} className={cls}>{inner}</Link>
+            );
+          })}
         </div>
       </section>
 
-      {/* ============ WHO YOU ARE DEALING WITH ============ */}
-      <section className="border-y border-line bg-wash">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:gap-12 lg:px-8 lg:py-20">
+      {/* How a price is made */}
+      <section className="wrap py-16 lg:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-5">
           <div>
-            <p className="eyebrow">Who you are dealing with</p>
-            <h2 className="mt-3 text-3xl text-ink sm:text-4xl">
-              A new business, run by a person you can call
-            </h2>
-            <div className="rule" />
-            <p className="lead">
-              Offramp is new. It has no customer reviews yet, so this page does
-              not show any. Here is what is true today.
-            </p>
+            <p className="eyebrow">How a price is made</p>
+            <h2 className="mt-5 max-w-[19ch] text-[36px] text-ink lg:text-[56px]">Four things set the price. Ask to see all four.</h2>
           </div>
-          <WhoRows />
+          <PanelLink view="contact" href="/contact" className="line">
+            Ask a person
+            <Icon name="arrow" />
+          </PanelLink>
         </div>
-      </section>
-
-      {/* ============ PAWN SHOP OR OFFRAMP ============ */}
-      <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-        <p className="eyebrow">Compare</p>
-        <h2 className="mt-3 text-3xl text-ink sm:text-4xl">Pawn shop or Offramp</h2>
-        <div className="rule" />
-        <p className="lead">
-          Pawn shops price for people who need money today. We price for families
-          deciding what an heirloom is worth.
-        </p>
-        {/* Phones: one block per row, so neither column is cut off. */}
-        <dl className="mt-8 divide-y divide-line rounded-xl border border-line bg-paper sm:hidden">
-          {COMPARISON_ROWS.map((row) => (
-            <div key={row.label} className="px-5 py-4">
-              <dt className="label-caps">{row.label}</dt>
-              <dd className="mt-2 font-body text-base text-brand-950">
-                <span className="font-semibold">Offramp:</span> {row.offramp}
-              </dd>
-              <dd className="mt-1 font-body text-base text-ink-2">
-                <span className="font-semibold">Pawn shop:</span> {row.pawn}
-              </dd>
+        <dl className="mt-10 grid border-t border-line sm:grid-cols-2 lg:mt-14 lg:grid-cols-4">
+          {PRICE_PARTS.map((p, i) => (
+            <div
+              key={p.title}
+              className={`border-b border-line py-7 sm:px-7 lg:border-b-0 lg:pb-2 ${i % 2 === 0 ? "sm:pl-0" : "sm:border-l"} ${i === 0 ? "" : "lg:border-l lg:!pl-7"} ${i === 3 ? "lg:pr-0" : ""}`}
+            >
+              <dt className="font-display text-[26px] leading-tight text-ink lg:text-[30px]">{p.title}</dt>
+              <dd className="mt-3 text-base leading-relaxed text-ink-2">{p.body}</dd>
             </div>
           ))}
         </dl>
-        <div className="mt-8 hidden overflow-hidden rounded-xl border border-line bg-paper sm:block">
-          <table className="tbl">
-            <thead>
-              <tr>
-                <th scope="col">
-                  <span className="sr-only">Term</span>
-                </th>
-                <th scope="col">Pawn shop</th>
-                <th scope="col">Offramp</th>
-              </tr>
-            </thead>
-            <tbody>
-              {COMPARISON_ROWS.map((row) => (
-                <tr key={row.label}>
-                  <td>{row.label}</td>
-                  <td>{row.pawn}</td>
-                  <td className="font-semibold text-brand-950">{row.offramp}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-        <div className="mt-6">
-          <Link href="/calculators/pawn-comparison" className="link text-base">
-            Run the numbers on your own gold
-          </Link>
-        </div>
+        <p className="mt-8 max-w-[62ch] text-[15px] leading-relaxed text-ink-2">
+          An online estimate covers the first three and stops there. It shows gold content before fees. It isn&rsquo;t an offer, and stones,
+          craftsmanship and collector value are separate.
+        </p>
       </section>
 
-      {/* ============ THE GOLD LEDGER ============ */}
-      <section className="border-t border-line bg-wash">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-12 lg:px-8 lg:py-20">
-          <div>
-            <p className="eyebrow">The gold ledger &middot; beta</p>
-            <h2 className="mt-3 text-3xl text-ink sm:text-4xl">
-              Value it once. Watch it until you&rsquo;re ready.
-            </h2>
-            <div className="rule" />
-            <p className="lead">
-              The inheritance, the pieces from another chapter, the jewelry you
-              never wear: photograph it once and every piece gets an honest,
-              tech-enabled valuation, tracked live against the gold price. Sell
-              in one step whenever you&rsquo;re ready. And if the pieces belong
-              to more than one of you, invite your family to see the same numbers.
-            </p>
-            <Link href="/ledger" className="btn btn-primary mt-7 w-full sm:w-auto">
-              Open your ledger
+      <div className="border-t border-line">
+        <LiveStrip />
+      </div>
+
+      {/* Gold Ledger */}
+      <section className="wrap grid items-center gap-10 py-16 lg:grid-cols-[1fr_1.15fr] lg:gap-20 lg:py-28">
+        <div>
+          <p className="eyebrow">Gold Ledger</p>
+          <h2 className="mt-5 text-[40px] text-ink lg:text-[64px]">
+            Every piece,
+            <br />
+            in one place.
+          </h2>
+          <p className="lead mt-6">
+            List a ring, a chain or a whole estate by karat and weight. The ledger keeps the record and shows how the gold in it changes with the
+            price. It&rsquo;s free, and nothing in it is for sale until you say so.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <Link href="/ledger" className="btn btn-primary">
+              Open Gold Ledger
+              <Icon name="arrow" />
             </Link>
+            <Link href="/ledger#sign-in" className="line">Sign in</Link>
           </div>
-
-          {/* Ledger preview card (a marked sample, not a customer) */}
-          <div className="rounded-xl border border-line bg-paper p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="flex flex-wrap items-center gap-2 font-display text-xl font-bold text-ink">
-                  Maya&rsquo;s ledger
-                  <span className="pill">Sample</span>
-                </p>
-                <p className="mt-1 font-body text-sm text-ink-2">3 pieces · shared with 3 family members</p>
-              </div>
-              <div className="flex -space-x-2" aria-hidden="true">
-                {["M", "S", "R", "L"].map((i) => (
-                  <span
-                    key={i}
-                    className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-paper bg-brand-50 font-body text-[13px] font-semibold text-brand-700"
-                  >
-                    {i}
+        </div>
+        <figure className="on-dark bg-ink text-white">
+          <div className="relative aspect-[16/9] overflow-hidden">
+            <Image src="/photos/estate/coins.jpg" alt="" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover object-[50%_64%]" />
+          </div>
+          <div className="px-6 pb-7 pt-6 sm:px-9 sm:pb-9">
+            <p className="flex items-center justify-between gap-4 text-[13px] text-[#E7C9A5]">
+              <span>Sample collection, 3 pieces</span>
+              <span>Example only</span>
+            </p>
+            <p className="mt-2 font-display text-[44px] leading-none tabular-nums sm:text-[54px]">{total ? usd(total) : "Price loading"}</p>
+            <ul className="mt-6 border-t border-white/20">
+              {pieces.map((p) => (
+                <li key={p.name} className="flex items-baseline justify-between gap-4 border-b border-white/20 py-3.5 text-base">
+                  <span>
+                    {p.name} <span className="ml-2 text-sm text-white/65">{p.spec}</span>
                   </span>
-                ))}
-              </div>
-            </div>
-
-            <ul className="mt-5 border-t-[1.5px] border-brand-950">
-              {VAULT_PREVIEW_ITEMS.map((item) => (
-                <li key={item.name} className="flex items-baseline justify-between gap-3 border-b border-line py-3.5">
-                  <div className="min-w-0">
-                    <p className="font-body text-base font-semibold text-brand-950">{item.name}</p>
-                    <p className="font-body text-sm tabular-nums text-ink-2">{item.detail}</p>
-                  </div>
-                  <span className="font-body text-base tabular-nums text-ink">{usd(item.value)}</span>
+                  <span className="tabular-nums">{p.value ? usd(p.value) : ""}</span>
                 </li>
               ))}
             </ul>
+            <figcaption className="mt-4 text-sm leading-relaxed text-white/65">
+              {seed && asOf ? `Gold content at ${usd(seed.goldPerOz)} per troy ounce, ${asOf}. ` : ""}A buyer pays a share of this.
+            </figcaption>
+          </div>
+        </figure>
+      </section>
 
-            <div className="flex items-baseline justify-between pt-4">
-              <span className="font-body text-base font-semibold text-brand-950">Gold content, total</span>
-              <span className="font-body text-2xl font-semibold tabular-nums text-brand-950">{usd(SAMPLE_TOTAL)}</span>
-            </div>
-            <p className="mt-3 font-body text-sm text-ink-2">
-              A made-up example. The gold in each piece at {usd(SAMPLE_SPOT)} an ounce. A buyer pays a share of this.
+      {/* A person in Austin */}
+      <section className="bg-soft">
+        <div className="wrap grid items-center gap-10 py-16 lg:grid-cols-[1.05fr_1fr] lg:gap-20 lg:py-28">
+          <div className="relative aspect-[3/2] overflow-hidden rounded-[2px]">
+            <Image src="/photos/estate/office.jpg" alt="A glass meeting room above downtown Austin at the building where Offramp meets by appointment" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
+          </div>
+          <div>
+            <p className="eyebrow">By appointment in Austin</p>
+            <h2 className="mt-5 text-[40px] text-ink lg:text-[60px]">Talk with real specialists.</h2>
+            <p className="lead mt-6">
+              Have the piece, the paperwork or a quote you already have in front of you. We&rsquo;ll go through the weight, the mark and the offer,
+              one item at a time.
             </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <PanelLink view="contact" href="/contact" className="btn btn-primary">
+                <Icon name="text" />
+                Talk with a live person
+              </PanelLink>
+              <a href={TEL_HREF} className="line">
+                <Icon name="phone" />
+                {PHONE_DISPLAY}
+              </a>
+            </div>
+            <p className="mt-5 text-[15px] text-ink-2">{HOURS}. Calling, asking and deciding not to sell are all free.</p>
           </div>
         </div>
       </section>
 
-      {/* ============ CLOSING BAND (deep): how you get paid ============ */}
-      <section className="bg-panel text-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.85fr]">
-            <div>
-              <h2 className="max-w-[20ch] text-3xl text-white sm:text-4xl">
-                Get paid by wire or in bitcoin. You choose.
-              </h2>
-              <div className="rule" />
-              <p className="max-w-[52ch] font-body text-lg leading-relaxed text-white/85">
-                When you accept an offer, pick a wire to your bank or bitcoin.
-                If you decline, your gold comes back to you with free return shipping.
-              </p>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <Link href="/ask" className="btn btn-light w-full sm:w-auto">
-                  See what it&rsquo;s worth
-                </Link>
-                <Link href="/gold-to-bitcoin" className="btn btn-ghost-light w-full sm:w-auto">
-                  Gold to bitcoin
-                </Link>
-              </div>
-            </div>
-            <div className="relative hidden aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/15 lg:block">
-              <Image
-                src="/photos/gold-coin-warm-light.jpg"
-                alt="A gold coin standing on edge in a blade of warm light"
-                fill
-                sizes="(min-width: 1024px) 38vw, 0px"
-                className="object-cover"
-              />
-            </div>
+      {/* Journal */}
+      <section className="wrap py-16 lg:py-28">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <p className="eyebrow">Journal</p>
+            <h2 className="mt-5 text-[40px] text-ink lg:text-[60px]">Before you sell</h2>
           </div>
+          <Link href="/learn" className="line">
+            All guides
+            <Icon name="arrow" />
+          </Link>
+        </div>
+        <div className="mt-10 grid gap-x-8 gap-y-11 md:grid-cols-3 lg:mt-14">
+          {STORIES.map((s) => (
+            <Link key={s.href} href={s.href} className="group block">
+              <span className="relative block aspect-[4/3] overflow-hidden rounded-[2px] bg-black">
+                <Image src={`/photos/estate/${s.image}.jpg`} alt={s.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover" />
+              </span>
+              <span className="mt-5 block font-display text-[26px] leading-[1.15] text-ink group-hover:text-oxblood">{s.title}</span>
+            </Link>
+          ))}
         </div>
       </section>
     </>

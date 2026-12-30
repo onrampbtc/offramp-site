@@ -1,20 +1,28 @@
 "use client";
+/* eslint-disable react-hooks/preserve-manual-memoization -- advice for the React Compiler, which this project does not run */
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Icon } from "@/components/Icon";
+import { readIntent, type ChatPiece } from "@/lib/ask/intent";
+import { HOURS } from "@/lib/business";
 import { REASON_CHOICES } from "@/lib/reasons";
 import { setContext, track } from "@/lib/analytics";
 
 /*
-  The Offramp panel: one decision tree on all three sites.
-    value   photo or karat + weight -> gold content today (or a per-gram value)
-    offer   an offer you already have -> what share of the gold content it is
-    ask     grounded Q&A from the published guides
-    contact call, text, or send a note with the photos
-    book    the free consult calendar
-    save    keep the estimate under an email (the Gold Ledger)
+  The Offramp panel: "Talk with a live person", with the tools beside it.
 
-  Every dollar figure comes from /api/ask/estimate (code, live spot). The
-  model only reads a stamp from a photo or answers from the guides, and the
+  The person side (left on a desktop, on top on a phone) is always there:
+  text, call, a note, a booked call. The tool side has three tabs:
+    value   karat and weight (or a photo of the stamp) -> gold content today
+    offer   an offer you already have -> what share of the gold content it is
+    ask     a chat. A message with a karat and a weight becomes an estimate, one
+            with a dollar offer becomes an offer check, a request for a person
+            becomes the person options (src/lib/ask/intent.ts, in code), and
+            everything else is answered by AI from the published guides.
+  and four steps that follow from them: result, contact, book, save.
+
+  Every dollar figure comes from /api/ask/estimate (code, daily gold price).
+  The model only reads a stamp from a photo or answers from the guides, and the
   panel says so wherever it does. Nothing is asked for before a number is
   shown. Records stay in Offramp's own database, tagged with site and page.
 
@@ -46,35 +54,20 @@ const KINDS = [
   ["ring", "Ring"], ["chain", "Chain"], ["bracelet", "Bracelet"], ["coin", "Coin"], ["dental", "Dental"], ["other", "Other"],
 ] as const;
 
-type Step = "value" | "offer" | "ask" | "contact" | "book";
-const STEPS: Record<Step, [string, string]> = {
-  value: ["Estimate the gold in my jewelry", "Karat and weight, or a photo of the stamp. No scale? Get a value per gram."],
-  offer: ["Check an offer I got", "See what share of the gold it comes to"],
-  ask: ["Ask a question", "Stamps, karats, selling, and what buyers do"],
-  contact: ["Talk to a person", "Call, text, send a note, or book 15 minutes"],
-  book: ["Book 15 minutes", "A free call, no requirement to sell"],
+type Tab = "value" | "offer" | "ask";
+const TABS: Record<Tab, string> = { value: "Estimate", offer: "Check an offer", ask: "Ask" };
+/** The small label over each step. */
+const STEP_LABEL: Record<PanelView, string> = {
+  home: "", value: "Gold estimate", result: "Gold estimate", offer: "Check an offer", ask: "Ask a question",
+  contact: "Send a note", book: "Book a call", save: "Gold Ledger",
 };
-
-const COPY: Record<Brand, { who: string; title: string; lead: string; order: Step[] }> = {
-  offramp: {
-    who: "Gold valuation · Austin, Texas",
-    title: "What would you like to know?",
-    lead: "Got a piece in front of you? A photo of the stamp is the fastest start.",
-    order: ["value", "offer", "ask", "contact"],
-  },
-  goldbuyer: {
-    who: "Offramp owns Gold Buyer and buys gold",
-    title: "How much of your gold's value is a buyer offering?",
-    lead: "Check an offer you already have, or work out what your gold holds before you walk in anywhere.",
-    order: ["offer", "value", "ask", "contact"],
-  },
-  goldvsbitcoin: {
-    who: "Offramp owns Gold vs Bitcoin and buys gold",
-    title: "Ask about gold or bitcoin",
-    lead: "Answers come from Offramp's published guides, with sources. We don't tell you what to own.",
-    order: ["ask", "value", "contact"],
-  },
+const COPY: Record<Brand, { first: Tab; order: Tab[]; owner: string }> = {
+  offramp: { first: "value", order: ["value", "offer", "ask"], owner: "Offramp, a gold buyer in Austin, Texas" },
+  goldbuyer: { first: "offer", order: ["offer", "value", "ask"], owner: "You’ll reach Offramp, the Austin gold buyer that owns Gold Buyer" },
+  goldvsbitcoin: { first: "ask", order: ["ask", "value", "offer"], owner: "You’ll reach Offramp, the Austin gold buyer that owns Gold vs Bitcoin" },
 };
+/** Numbers stamped instead of a karat, and the karat each one is priced as. */
+const OTHER_MARKS = [["417", "10k"], ["585", "14k"], ["750", "18k"], ["916", "22k"], ["999", "24k"]] as const;
 
 interface Piece {
   kind: string;
@@ -91,12 +84,22 @@ interface Estimate {
   total: Range;
   meltTotal: Range;
 }
-interface Exchange { q: string; a: string; sources: { title: string; url: string }[]; status?: "answered" | "refused" | "resting" }
+/** One turn of the chat. "sum" turns were worked out in code; "ai" turns came from the model. */
+interface Exchange {
+  q: string;
+  a: string;
+  by: "ai" | "sum" | "note";
+  sources?: { title: string; url: string }[];
+  status?: "answered" | "refused" | "resting";
+  pieces?: Piece[];
+  person?: boolean;
+  chips?: { label: string; say: string }[];
+}
 
 const usd = (n: number) => "$" + Math.round(n).toLocaleString("en-US");
 const usd2 = (n: number) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const perGram = (r: Range) => (r.low.toFixed(2) === r.high.toFixed(2) ? usd2(r.low) : `${usd2(r.low)} to ${usd2(r.high)}`);
-const span = (r: Range) => (Math.round(r.low) === Math.round(r.high) ? usd(r.low) : `${usd(r.low)} to ${usd(r.high)}`);
+const span = (r: Range) => (Math.round(r.low) === Math.round(r.high) ? usd2(r.low) : `${usd(r.low)} to ${usd(r.high)}`);
 const label = (list: readonly (readonly [string, string])[], v: string) => list.find((x) => x[0] === v)?.[1] ?? v;
 // Shops quote pennyweight and troy ounces as often as grams. Convert in code.
 const UNITS = [
@@ -111,6 +114,7 @@ const toGrams = (value: string, unit: string) => {
 };
 const STORE = "offramp-panel-pieces";
 const SELLER_STARTERS = ["How do I find the karat stamp?", "What does 585 mean on jewelry?", "How much do pawn shops pay for gold?"];
+const EXAMPLE = "My chain is 14K and weighs 22 grams";
 const STARTERS: Record<Brand, string[]> = {
   offramp: SELLER_STARTERS,
   goldbuyer: SELLER_STARTERS,
@@ -134,6 +138,22 @@ async function post<T>(path: string, body: unknown): Promise<{ ok: boolean; data
   }
 }
 
+/** The five karat tiles. */
+function Stamps({ value, onPick }: { value: string; onPick: (v: string) => void }) {
+  return (
+    <div className="op-stamps" role="group" aria-label="Karat stamp">
+      {KARATS.filter(([v]) => v !== "not-sure").map(([v, l]) => (
+        <button key={v} type="button" aria-pressed={value === v} onClick={() => onPick(v)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Open the phone's own text app with a first line the person can edit before sending. */
+const smsHref = (body: string) => `sms:${PHONE_E164}?&body=${encodeURIComponent(body)}`;
+
 /** Downscale to a ~1024px JPEG in the browser so the photo read stays fast. */
 async function toJpeg(file: File): Promise<string | null> {
   try {
@@ -151,10 +171,27 @@ async function toJpeg(file: File): Promise<string | null> {
   }
 }
 
-export function PanelClient({ brand, page: firstPage, initialView, explicitView = false }: { brand: Brand; page: string; initialView: PanelView; explicitView?: boolean }) {
+export interface Preset { karat?: string; mark?: string; photo?: boolean }
+
+export function PanelClient({
+  brand,
+  page: firstPage,
+  initialView,
+  explicitView = false,
+  preset,
+  inline = false,
+}: {
+  brand: Brand;
+  page: string;
+  initialView: PanelView;
+  explicitView?: boolean;
+  /** what the visitor already picked on the page that opened this */
+  preset?: Preset;
+  /** part of a normal page (/ask) instead of covering the window */
+  inline?: boolean;
+}) {
   // The page the visitor is on. The launcher sends a new one when they move without a reload.
   const [page, setPage] = useState(firstPage);
-  const copy = COPY[brand];
   const [view, setViewRaw] = useState<PanelView>(initialView);
   // In the widget iframe (true) or opened directly as a page (false).
   const embedded = useSyncExternalStore(
@@ -173,7 +210,10 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   const karatFromPhoto = useRef(false);
 
   // The estimate form. It describes ONE piece and is cleared after each use.
-  const [karat, setKarat] = useState("");
+  const [karat, setKarat] = useState(preset?.karat ?? "");
+  // "other" shows the number marks, "plated" explains GP and GF.
+  const [mark, setMark] = useState(preset?.mark ?? "");
+  const [photoFirst, setPhotoFirst] = useState(Boolean(preset?.photo));
   const [kind, setKind] = useState("");
   const [grams, setGrams] = useState("");
   const [unit, setUnit] = useState("g");
@@ -201,6 +241,9 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
 
   const [q, setQ] = useState("");
   const [chat, setChat] = useState<Exchange[]>([]);
+  const chatPiece = useRef<ChatPiece | null>(null); // the piece the chat is on, for "what if it's 18K?"
+  const [showNumber, setShowNumber] = useState(false); // desktop: text from your phone
+  const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<number | null>(null);
   // Starter questions are a fixed list, each checked against the live answer
   // engine on Dec 29 2026. They are never taken from what visitors typed.
@@ -236,10 +279,10 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   }, []);
   const goBack = useCallback(() => {
     setErr(null);
-    const v = stack.current.pop() ?? "home";
+    const v = stack.current.pop() ?? COPY[brand].first;
     viewNow.current = v;
     setViewRaw(v);
-  }, []);
+  }, [brand]);
 
   useEffect(() => {
     body.current?.scrollTo(0, 0);
@@ -255,22 +298,6 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   useEffect(() => {
     if (err) track("panel_error", { site: brand, view, message: err.slice(0, 80) });
   }, [err, brand, view]);
-
-  // The launcher on the host page can ask for a step or report a new page.
-  // Only the window that frames us is listened to, and only for those two things.
-  useEffect(() => {
-    const onMessage = (e: MessageEvent) => {
-      if (e.source !== window.parent || window.parent === window) return;
-      const d = e.data as { source?: string; type?: string; view?: string; page?: string } | null;
-      if (!d || d.source !== "offramp-launcher") return;
-      if (d.type === "view" && typeof d.view === "string" && ["value", "offer", "ask", "contact", "book"].includes(d.view)) {
-        setView(d.view as PanelView);
-      }
-      if (d.type === "page" && typeof d.page === "string") setPage(d.page.replace(/[^\w\-./]/g, "").slice(0, 120));
-    };
-    window.addEventListener("message", onMessage);
-    return () => window.removeEventListener("message", onMessage);
-  }, [setView]);
 
   const tell = useCallback((msg: Record<string, string>) => {
     window.parent?.postMessage({ source: "offramp-panel", ...msg }, "*");
@@ -322,13 +349,13 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       setPieces(stored);
       setEst(data);
       setHydrated(true);
-      if (!explicitView && viewNow.current !== "ask") {
+      if (!explicitView && !preset && viewNow.current !== "ask") {
         stack.current.push(viewNow.current);
         viewNow.current = "result";
         setViewRaw("result");
       }
     });
-  }, [estimate, explicitView]);
+  }, [estimate, explicitView, preset]);
   useEffect(() => {
     if (!hydrated && pieces.length === 0) return;
     try {
@@ -343,6 +370,8 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
     photoSeq.current++;
     karatFromPhoto.current = false;
     setKarat("");
+    setMark("");
+    setPhotoFirst(false);
     setKind("");
     setGrams("");
     setUnit("g");
@@ -368,6 +397,28 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
     },
     [clearForm, pieces, setView]
   );
+
+  // The launcher on the host page can ask for a step or report a new page.
+  // Only the window that frames us is listened to, and only for those two things.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== window.parent || window.parent === window) return;
+      const d = e.data as { source?: string; type?: string; view?: string; page?: string; karat?: string; mark?: string; photo?: boolean } | null;
+      if (!d || d.source !== "offramp-launcher") return;
+      if (d.type === "view" && typeof d.view === "string" && ["value", "offer", "ask", "contact", "book"].includes(d.view)) {
+        const picked = typeof d.karat === "string" && KARATS.some(([v]) => v === d.karat) ? d.karat : "";
+        if (d.view === "value" && (picked || d.mark || d.photo)) {
+          startPiece(null);
+          setKarat(picked);
+          setMark(d.mark === "other" || d.mark === "plated" ? d.mark : "");
+          setPhotoFirst(d.photo === true);
+        } else setView(d.view as PanelView);
+      }
+      if (d.type === "page" && typeof d.page === "string") setPage(d.page.replace(/[^\w\-./]/g, "").slice(0, 120));
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [setView, startPiece]);
 
   const onPhoto = useCallback(
     async (file: File | null) => {
@@ -445,7 +496,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
     const data = await estimate(next);
     if (mine !== epoch.current) return;
     setBusy(false);
-    if (!data) return setErr("The live gold price isn't loading right now. Try again in a moment.");
+    if (!data) return setErr("The gold price isn't loading right now. Try again in a moment, or call us.");
     setPieces(next);
     setEst(data);
     setSaved(false);
@@ -463,18 +514,18 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       if (next.length === 0) {
         setPieces([]);
         setEst(null);
-        return landOn("home");
+        return landOn(COPY[brand].first);
       }
       const mine = epoch.current;
       setBusy(true);
       const data = await estimate(next);
       if (mine !== epoch.current) return;
       setBusy(false);
-      if (!data) return setErr("The live gold price isn't loading right now. Try again in a moment.");
+      if (!data) return setErr("The gold price isn't loading right now. Try again in a moment, or call us.");
       setPieces(next);
       setEst(data);
     },
-    [pieces, estimate, landOn]
+    [pieces, estimate, landOn, brand]
   );
 
   // ── what the estimate adds up to ──
@@ -499,7 +550,7 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   const oneKey = `one|${oKarat}|${oGrams}|${oUnit}|${offer}`;
   const usingLot = offerLot && lotReady;
 
-  const checkOffer = useCallback(async () => {
+  const checkOffer = async () => {
     const o = parseFloat(offer);
     if (!(o > 0)) return setErr("Enter the offer in dollars.");
     let value = 0;
@@ -518,47 +569,168 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
       setBusy(false);
       value = data?.items[0]?.melt.low ?? 0;
     }
-    if (!(value > 0)) return setErr("The live gold price isn't loading right now. Try again in a moment.");
+    if (!(value > 0)) return setErr("The gold price isn't loading right now. Try again in a moment, or call us.");
     const pct = Math.round((o / value) * 100);
     setErr(null);
     setOfferRes({ melt: value, pct, key: usingLot ? lotKey : oneKey });
     requestAnimationFrame(() => offerBox.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
     track("panel_offer_checked", { site: brand, pct_of_melt: pct, against: usingLot ? "estimate" : "one_piece" });
-  }, [offer, usingLot, melt.low, oGrams, oUnit, oKarat, estimate, lotKey, oneKey, brand]);
+  };
 
-  // ── questions ──
+  // ── the chat ──
+  const say = useCallback((x: Exchange) => setChat((c) => [...c, x]), []);
+
+  /** Answer from the published guides. */
+  const askGuides = useCallback(
+    async (t: string, mine: number) => {
+      const r = await post<{ answer?: string; status?: Exchange["status"]; sources?: Exchange["sources"]; sessionId?: string; error?: string }>(
+        "/api/ask/chat",
+        { question: t, brand, sessionId: session.current ?? undefined }
+      );
+      if (mine !== epoch.current) return;
+      if (r.data?.sessionId) session.current = r.data.sessionId;
+      if (!r.ok || !r.data?.answer) return setErr(r.data?.error ?? "The answer service isn't responding. Try again, or ask a person.");
+      // The server says what kind of reply this is; the wording check covers an older server.
+      const status = r.data.status ?? (isRefusal(r.data.answer) ? "refused" : "answered");
+      say({ q: t, a: r.data.answer, by: "ai", sources: r.data.sources ?? [], status });
+      track("panel_question", { site: brand, answered: status === "answered", status, sources: (r.data.sources ?? []).length });
+    },
+    [brand, say]
+  );
+
+  /** Read a typed message: do the sum, check the offer, hand to a person, or answer it. */
   const ask = useCallback(
     async (text: string) => {
       const t = text.trim().slice(0, 400);
       if (t.length < 3 || busy) return;
       touched.current = true;
       const mine = epoch.current;
+      const intent = readIntent(t, chatPiece.current);
+      setErr(null);
+      setQ("");
+      if (intent.type !== "question") track("panel_chat_action", { site: brand, action: intent.type });
+      const karatChoices = (["10k", "14k", "18k", "22k", "24k"] as const).map((k) => ({ label: k.toUpperCase(), say: `It's ${k.toUpperCase()}` }));
+
+      switch (intent.type) {
+        case "person":
+          return say({ q: t, a: "Here’s how to reach a person at Offramp.", by: "note", person: true });
+        case "plated":
+          return say({ q: t, a: "That mark means a thin layer of gold over another metal, so its weight doesn’t give a gold value and this tool won’t price it. A person can still take a look.", by: "note", person: true });
+        case "other-karat":
+          return say({ q: t, a: "This tool prices 10K, 14K, 18K, 22K and 24K. For another karat, ask a person and they’ll work it out with you.", by: "note", person: true });
+        case "ounces":
+          return say({ q: t, a: "Which ounce is that? A troy ounce, used for gold, is 31.1 grams. A kitchen-scale ounce is 28.35 grams. Send me the weight in grams and I’ll work it out.", by: "note" });
+        case "unclear":
+          return say({ q: t, a: "I’d rather ask than guess the total. Send one piece at a time, with its karat and its own weight, such as “14K, 5 grams”.", by: "note" });
+        case "need-karat":
+          chatPiece.current = { karat: null, grams: intent.grams };
+          return say({ q: t, a: `${intent.grams} grams. What karat is stamped on it?`, by: "note", chips: karatChoices });
+        case "need-weight":
+          chatPiece.current = { karat: intent.karat, grams: null };
+          return say({ q: t, a: `${intent.karat.toUpperCase()}. What does it weigh in grams? A kitchen scale is close enough to start.`, by: "note" });
+        case "offer":
+        case "estimate": {
+          if (intent.type === "offer" && (!intent.karat || !intent.grams)) {
+            setOffer(String(intent.offer));
+            setOKarat(intent.karat ?? "");
+            setOGrams(intent.grams ? String(intent.grams) : "");
+            setOUnit("g");
+            setOfferLot(false);
+            setOfferRes(null);
+            say({ q: t, a: "I’ve put that offer in the offer check. Add the karat and weight there to see what share of the gold it is.", by: "note" });
+            return setView("offer");
+          }
+          const list: Piece[] =
+            intent.type === "offer"
+              ? [{ kind: "other", karat: intent.karat as string, grams: intent.grams, photoB64: null }]
+              : intent.pieces.map((x) => ({ kind: "other", karat: x.karat, grams: x.grams, photoB64: null }));
+          setBusy(true);
+          const data = await estimate(list);
+          if (mine !== epoch.current) return;
+          if (!data) {
+            setBusy(false);
+            return setErr("The gold price isn't loading right now. Try again in a moment, or call us.");
+          }
+          const total = data.items.reduce((sum, x) => sum + x.melt.low, 0);
+          const last = list[list.length - 1];
+          chatPiece.current = list.length === 1 ? { karat: last.karat, grams: last.grams } : null;
+          const day = new Date(data.spotAsOf).toLocaleDateString("en-US", { month: "long", day: "numeric" });
+          const what = list.map((x) => `${x.grams} g of ${x.karat.toUpperCase()}`).join(" and ");
+          if (intent.type === "offer") {
+            const pct = Math.round((intent.offer / total) * 100);
+            say({ q: t, a: `${usd(intent.offer)} is ${pct}% of the gold in ${what}, which comes to ${usd2(total)} at ${usd2(data.spot)} an ounce (${day}). ${pct >= 100 ? "That’s at or above the gold itself, so recheck the weight and karat." : "Buyers keep a margin for testing and refining, so offers come in under 100%. A second quote is the easiest check."}`, by: "sum", pieces: list });
+          } else {
+            say({ q: t, a: `The gold in ${what} comes to ${usd2(total)} at ${usd2(data.spot)} an ounce (${day}). That’s before fees and isn’t an offer. Stones, craftsmanship and collector value are separate.`, by: "sum", pieces: list });
+            if (intent.alsoAsk) await askGuides(t, mine);
+          }
+          if (mine === epoch.current) setBusy(false);
+          return;
+        }
+      }
+      setBusy(true);
+      await askGuides(t, mine);
+      if (mine === epoch.current) setBusy(false);
+    },
+    [brand, busy, say, askGuides, estimate, setView]
+  );
+  /** A photo sent in the chat: the AI reads the stamp, then the chat asks for the weight. */
+  const askPhoto = useCallback(
+    async (file: File | null) => {
+      if (!file || busy) return;
+      touched.current = true;
+      const mine = epoch.current;
       setBusy(true);
       setErr(null);
-      const r = await post<{ answer?: string; status?: Exchange["status"]; sources?: Exchange["sources"]; sessionId?: string; error?: string }>(
-        "/api/ask/chat",
-        { question: t, brand, sessionId: session.current ?? undefined }
-      );
+      const b64 = await toJpeg(file);
+      const r = b64
+        ? await post<{ read: { karatStamp: string | null; karat: string | null; plated?: boolean } }>("/api/ask/vision", { imageBase64: b64, mediaType: "image/jpeg", sessionId: session.current ?? undefined })
+        : null;
       if (mine !== epoch.current) return;
       setBusy(false);
-      if (r.data?.sessionId) session.current = r.data.sessionId;
-      if (!r.ok || !r.data?.answer) return setErr(r.data?.error ?? "The answer service isn't responding. Try again, or ask a person.");
-      // The server says what kind of reply this is; the wording check covers an older server.
-      const status = r.data.status ?? (isRefusal(r.data.answer) ? "refused" : "answered");
-      setChat((c) => [...c, { q: t, a: r.data!.answer!, sources: r.data!.sources ?? [], status }]);
-      track("panel_question", { site: brand, answered: status === "answered", status, sources: (r.data.sources ?? []).length });
-      setQ("");
+      const read = r?.data?.read;
+      const seen = read?.karatStamp ?? read?.karat?.toUpperCase();
+      track("panel_photo_read", { site: brand, in_chat: true, result: !read ? "service_error" : read.plated ? "plated" : read.karat ? "karat_read" : "no_stamp" });
+      if (read?.plated) return say({ q: "Photo of a stamp", a: `I read ${seen ?? "a plated mark"}. That means a gold layer over another metal, so this tool won’t price it.`, by: "ai", status: "answered", person: true });
+      if (read?.karat) {
+        chatPiece.current = { karat: read.karat, grams: chatPiece.current?.grams ?? null };
+        return say({ q: "Photo of a stamp", a: `I read ${seen}. Check it matches what you see. What does the piece weigh in grams?`, by: "ai", status: "answered" });
+      }
+      say({ q: "Photo of a stamp", a: "I couldn’t read a stamp in that photo. Try a closer one with light from the side, or send it to a person.", by: "ai", status: "answered", person: true });
     },
-    [brand, busy]
+    [brand, busy, say]
   );
-  /** Hand a question to a person: it becomes the start of a note. */
+  /** Keep pieces worked out in the chat as part of the visitor's estimate. */
+  const keepFromChat = useCallback(
+    async (more: Piece[]) => {
+      const next = [...pieces, ...more].slice(0, 20);
+      const mine = epoch.current;
+      setBusy(true);
+      const data = await estimate(next);
+      if (mine !== epoch.current) return;
+      setBusy(false);
+      if (!data) return setErr("The gold price isn't loading right now. Try again in a moment, or call us.");
+      setPieces(next);
+      setEst(data);
+      setSaved(false);
+      setOfferRes(null);
+      track("panel_estimate", { site: brand, pieces: next.length, weighed: true, from_chat: true });
+      setView("result");
+    },
+    [pieces, estimate, brand, setView]
+  );
+  /** Hand the conversation to a person: it becomes the start of a note they can read and edit first. */
   const askAPerson = useCallback(
     (question: string) => {
       setNoteSent(false);
-      setNote((cur) => (cur.trim() ? cur : `My question: ${question}`));
+      setNote((cur) => {
+        if (cur.trim()) return cur;
+        const said = chat.filter((x) => x.by !== "note" && x.q !== question).slice(-3).map((x) => `- ${x.q}`);
+        const lines = pieces.map((x) => `- ${x.karat.toUpperCase()}${x.grams ? `, ${x.grams} g` : ", not weighed"}`);
+        return [`My question: ${question}`, said.length ? `\nI also asked:\n${said.join("\n")}` : "", lines.length ? `\nMy pieces:\n${lines.join("\n")}` : ""].filter(Boolean).join("\n");
+      });
       setView("contact");
     },
-    [setView]
+    [setView, chat, pieces]
   );
 
   // ── saving and notes ──
@@ -680,32 +852,31 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
     setNotePhotos([]);
     setWithEstimatePhotos(false);
     setErr(null);
-    viewNow.current = "home";
-    setViewRaw("home");
-  }, [clearForm]);
+    chatPiece.current = null;
+    viewNow.current = COPY[brand].first;
+    setViewRaw(COPY[brand].first);
+  }, [clearForm, brand]);
 
   // ── shared pieces of the forms ──
-  const karatChips = (value: string, pick: (v: string) => void, withNotSure: boolean) => (
-    <div className="op-cs" role="group" aria-label="Karat">
-      {KARATS.filter(([v]) => withNotSure || v !== "not-sure").map(([v, l]) => (
-        <button key={v} type="button" className="op-c" aria-pressed={value === v} onClick={() => pick(v)}>
-          {l}
-        </button>
-      ))}
-    </div>
-  );
+  const pickKarat = (v: string) => {
+    touched.current = true;
+    karatFromPhoto.current = false;
+    setErr(null);
+    setKarat(v);
+  };
   const stampHelp = (
     <details className="op-help">
       <summary>Where do I look?</summary>
-      Inside a ring band, on a clasp, or on the back of a pendant. 417 means 10K, 585 is 14K, 750 is 18K, 916 is 22K and 999 is
-      24K. GP, GF, HGE or a fraction such as 1/20 means plated or gold filled, which this tool doesn&apos;t price. Can&apos;t read it?
-      Send a photo to a person.
+      <p>
+        Inside a ring band, on a clasp, or on the back of a pendant. 417 means 10K, 585 is 14K, 750 is 18K, 916 is 22K and 999 is 24K. GP, GF,
+        HGE or a fraction such as 1/20 means plated or gold filled, which this tool doesn&apos;t price.
+      </p>
     </details>
   );
   const weightField = (id: string, value: string, setValue: (v: string) => void, u: string, setU: (v: string) => void, hint: string) => (
     <div className="op-l">
       <label htmlFor={id}>
-        Weight <small>{hint}</small>
+        Weight {hint && <small>{hint}</small>}
       </label>
       <div className="op-wt">
         <input
@@ -734,506 +905,605 @@ export function PanelClient({ brand, page: firstPage, initialView, explicitView 
   const honeypot = (
     <input className="op-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" name="company" value={company} onChange={(e) => setCompany(e.target.value)} />
   );
-  const option = (s: Step) => (
-    <button key={s} type="button" className="op-o" onClick={() => (s === "value" ? startPiece(null) : s === "offer" ? toOffer() : setView(s))}>
-      <b>{STEPS[s][0]}</b>
-      <span>{STEPS[s][1]}</span>
-    </button>
-  );
-  const bookButton = (cls: string, text: string) =>
-    embedded ? (
-      <button
-        type="button"
-        className={cls}
-        onClick={() => {
-          track("panel_book_click", { site: brand });
-          tell({ type: "go", to: "consult" });
-        }}
-      >
-        {text}
-      </button>
-    ) : (
-      <a className={cls} href="/consult">{text}</a>
-    );
   const pieceLabel = (p: Piece) =>
     `${label(KARATS, p.karat)}${p.kind !== "other" ? ` ${label(KINDS, p.kind).toLowerCase()}` : ""}${p.grams ? `, ${p.grams} g` : ", not weighed"}`;
 
-  // The estimate step with nothing to show is the menu, never a blank screen.
-  const shown: PanelView = view === "result" && (!est || pieces.length === 0) ? "home" : view;
+  // ── reaching a person ──
+  const smsBody =
+    pieces.length > 0 && est
+      ? `Hi Offramp, I have ${pieces.slice(0, 4).map(pieceLabel).join("; ")}.${lotReady ? ` Your estimate shows ${span(melt)} of gold.` : ""} Can you help?`
+      : "Hi Offramp, I have a question about some gold.";
+  // Opening a text app only works from a phone. On a computer, show the number to text instead.
+  const textUs = (e: React.MouseEvent) => {
+    track("panel_text_click", { site: brand, view });
+    if (!window.matchMedia("(pointer: coarse)").matches) {
+      e.preventDefault();
+      setShowNumber((v) => !v);
+    }
+  };
+  const copyNumber = async () => {
+    try {
+      await navigator.clipboard.writeText(PHONE);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setErr(`Copying isn't allowed here. The number is ${PHONE}.`);
+    }
+  };
+  const callProps = { href: `tel:${PHONE_E164}`, target: "_top", onClick: () => track("panel_call_click", { site: brand, view }) };
+  const textProps = { href: smsHref(smsBody), target: "_top", onClick: textUs };
+  const numberBox = showNumber && (
+    <p className="op-number" role="status">
+      Text <b>{PHONE}</b> from your phone. A photo of the stamp helps.
+      <button type="button" onClick={copyNumber}>{copied ? "Copied" : "Copy number"}</button>
+    </p>
+  );
+  const goBook = () => {
+    track("panel_book_click", { site: brand });
+    if (embedded) tell({ type: "go", to: "consult" });
+    else window.location.assign("/consult");
+  };
+
+  // A step with nothing to show falls back to the site's first tab, never a blank screen.
+  const first = COPY[brand].first;
+  const shown: PanelView = view === "home" || (view === "result" && (!est || pieces.length === 0)) ? first : view;
+  const tab: Tab | null = shown === "value" || shown === "result" ? "value" : shown === "offer" ? "offer" : shown === "ask" ? "ask" : null;
   const offerShown = offerRes && offerRes.key === (usingLot ? lotKey : oneKey) ? offerRes : null;
+  const goTab = (t: Tab) => {
+    if (t === tab && shown !== "result") return;
+    if (t === "value") {
+      if (pieces.length > 0 && est) return setView("result");
+      return karat || grams || photoUrl ? setView("value") : startPiece(null);
+    }
+    if (t === "offer") return offer ? setView("offer") : toOffer();
+    setView("ask");
+  };
+  const somethingToLose = pieces.length > 0 || chat.length > 0 || note.trim().length > 0;
+  const H = inline ? "h2" : "h1";
+
+  const upload = (
+    <label className={photoFirst || photoUrl ? "op-photo op-photo-big" : "op-photo"}>
+      <Icon name="camera" />
+      <span>
+        <b>{photoUrl ? "Use a different photo" : "Upload your photo"}</b>
+        <small>{photoFirst || photoUrl ? "A close-up of the mark. AI reads the stamp, never the price. Offramp doesn’t keep the photo unless you save." : "Use a close-up of the mark. AI reads the stamp."}</small>
+      </span>
+      <input className="op-file" type="file" accept="image/*" aria-label="Upload a photo of the stamp" onChange={(e) => onPhoto(e.target.files?.[0] ?? null)} />
+    </label>
+  );
 
   return (
-    <div className={embedded ? "op" : "op op-page"}>
-      <header className="op-h">
-        <div>
-          <div className="op-brand">Offramp</div>
-          <div className="op-who">{copy.who}</div>
-        </div>
-        {embedded ? (
-          <button type="button" className="op-x" aria-label="Close" onClick={close}>
-            ×
-          </button>
-        ) : (
-          <a className="op-home" href="https://offrampgold.com/">offrampgold.com</a>
-        )}
-      </header>
-
-      <div className="op-b" ref={body} aria-live="polite">
-        {shown === "home" && (
-          <>
-            <h1 className="op-t">{copy.title}</h1>
-            <p className="op-p">{copy.lead}</p>
-            {est && pieces.length > 0 && (
-              <button type="button" className="op-o op-back" onClick={() => setView("result")}>
-                <b>Back to your estimate</b>
-                <span>{pieces.length === 1 ? "1 piece" : `${pieces.length} pieces`} from earlier</span>
+    <div className={`op op-${brand}${embedded ? "" : inline ? " op-inline" : " op-page"}`}>
+      {/* The person side */}
+      <aside className="op-side" aria-label="Talk with a live person">
+        <div className="op-side-in">
+          <p className="op-live">Talk with a live person</p>
+          <ul className="op-ways">
+            <li>
+              <a {...textProps}>
+                <Icon name="text" />
+                <span>Text us</span>
+              </a>
+            </li>
+            <li>
+              <a {...callProps}>
+                <Icon name="phone" />
+                <span className="op-wide">{PHONE}</span>
+                <span className="op-slim">Call</span>
+              </a>
+            </li>
+            <li>
+              <button type="button" aria-current={shown === "contact" ? "step" : undefined} onClick={() => setView("contact")}>
+                <Icon name="mail" />
+                <span className="op-wide">Send a note or photo</span>
+                <span className="op-slim">Note</span>
               </button>
-            )}
-            {copy.order.map(option)}
-          </>
-        )}
+            </li>
+            <li>
+              <button type="button" aria-current={shown === "book" ? "step" : undefined} onClick={() => setView("book")}>
+                <Icon name="calendar" />
+                <span className="op-wide">Book a call</span>
+                <span className="op-slim">Book</span>
+              </button>
+            </li>
+          </ul>
+          <p className="op-hours">
+            {HOURS}. Outside those hours, text or send a note and a person will reply.
+            <span>{COPY[brand].owner}.</span>
+          </p>
+        </div>
+      </aside>
 
-        {shown === "value" && (
-          <>
-            <h1 className="op-t">
-              {editIndex != null ? (pieces[editIndex]?.grams ? "Change this piece" : "Add the weight") : pieces.length > 0 ? `Piece ${pieces.length + 1}` : "Estimate the gold in a piece"}
-            </h1>
-            <label className="op-photo">
-              <b>{photoUrl ? "Use a different photo" : "Read the stamp from a photo"}</b>
-              <span>Optional. The photo goes to an AI model to read the stamp. Offramp doesn&apos;t keep it unless you save.</span>
-              <input className="op-file" type="file" accept="image/*" onChange={(e) => onPhoto(e.target.files?.[0] ?? null)} />
-            </label>
-            {photoUrl && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img className="op-shot" src={photoUrl} alt="Your photo" />
-            )}
-            {reading && <p className="op-note">Reading your photo…</p>}
-            {readNote && <p className="op-note">{readNote}</p>}
-            {plated && (
-              <>
+      {/* The tool side */}
+      <section className="op-main" aria-label="Estimate, check an offer or ask">
+        <header className="op-h">
+          <div className="op-tabs" role="group" aria-label="What would you like to do?">
+            {COPY[brand].order.map((t) => (
+              <button key={t} type="button" aria-pressed={tab === t} onClick={() => goTab(t)}>
+                {TABS[t]}
+              </button>
+            ))}
+          </div>
+          {embedded && (
+            <button type="button" className="op-x" aria-label="Close" onClick={close}>
+              <svg className="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+            </button>
+          )}
+        </header>
+
+        <div className="op-b" ref={body}>
+          {numberBox}
+          {shown !== "ask" && !(shown === "value" && !photoFirst && !photoUrl) && <p className="op-k">{STEP_LABEL[shown]}</p>}
+
+          {shown === "value" && (
+            <>
+              <H className="op-t">
+                {editIndex != null ? (pieces[editIndex]?.grams ? "Change this piece" : "Add the weight") : pieces.length > 0 ? `What does piece ${pieces.length + 1} say?` : "What does the stamp say?"}
+              </H>
+              {(photoFirst || photoUrl) && upload}
+              {photoUrl && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="op-shot" src={photoUrl} alt="Your photo" />
+              )}
+              <div aria-live="polite">
+                {reading && <p className="op-note">Reading your photo…</p>}
+                {readNote && <p className="op-note">{readNote}</p>}
+              </div>
+              {plated && (
                 <label className="op-check">
                   <input type="checkbox" checked={platedOk} onChange={(e) => setPlatedOk(e.target.checked)} />
                   <span>I&apos;ve looked at the piece. Its stamp does not say GP, GF, HGE or a fraction such as 1/20.</span>
                 </label>
-                <button type="button" className="op-go op-alt" style={{ marginBottom: 14 }} onClick={() => setView("contact")}>
-                  Send it to a person
-                </button>
-              </>
-            )}
-            <p className="op-l" style={{ marginBottom: 0 }}>Karat stamp</p>
-            {karatChips(
-              karat,
-              (v) => {
-                touched.current = true;
-                karatFromPhoto.current = false;
-                setKarat(v);
-              },
-              !plated
-            )}
-            {stampHelp}
-            {weightField("op-weight", grams, setGrams, unit, setUnit, "Leave blank for a per-gram value")}
-            <button type="button" className="op-go" disabled={busy || reading} onClick={showValue}>
-              {busy ? "Pricing…" : editIndex != null ? "Update my estimate" : "Show my estimate"}
-            </button>
-            <details className="op-help" style={{ marginTop: 14 }}>
-              <summary>What is it? (optional)</summary>
-              <div className="op-cs" role="group" aria-label="Type of piece" style={{ marginBottom: 0 }}>
-                {KINDS.map(([v, l]) => (
-                  <button key={v} type="button" className="op-c" aria-pressed={kind === v} onClick={() => setKind(v)}>
-                    {l}
-                  </button>
-                ))}
-              </div>
-            </details>
-            <p className="op-s">Nothing is saved or sent to a person unless you choose to.</p>
-          </>
-        )}
-
-        {shown === "result" && est && (
-          <>
-            {weighed.length > 0 && (
-              <>
-                <p className="op-k">Gold content today</p>
-                <div className="op-card">
-                  <div className="op-n">{span(melt)}</div>
-                  <div>
-                    The gold in {weighed.length === 1 ? "it" : `${weighed.length} weighed pieces`}, at {usd(est.spot)} an ounce ({asOf})
-                  </div>
-                </div>
-                <p className="op-p">
-                  A buyer pays a share of this, never all of it: testing, refining and their margin come out. Ask any buyer what share
-                  of melt they pay, then check their offer here. This is an estimate, not an offer. Testing the piece sets the real
-                  number.
-                  {unsure && " The range is wide because the karat isn't known yet."}
-                  {pieces.some((x) => x.kind === "coin") && " A coin can be worth more than its gold, so look up the coin itself before selling it for melt."}
-                </p>
-              </>
-            )}
-            {unweighed.length > 0 && (
-              <>
-                <p className="op-k">{weighed.length > 0 ? "Not weighed yet" : "Gold content today, per gram"}</p>
-                {unweighed.map((x) => (
-                  <div className="op-card" key={x.i}>
-                    <div className="op-n" style={{ fontSize: 28 }}>{perGram(x.r.melt)}</div>
-                    <div>
-                      per gram of {x.p.karat === "not-sure" ? "10K to 18K" : label(KARATS, x.p.karat)} gold, at {usd(est.spot)} an ounce ({asOf})
-                    </div>
-                  </div>
-                ))}
-                <p className="op-p">
-                  Multiply by the weight in grams for the gold content. A kitchen scale is close enough to start. This is an estimate, not an
-                  offer.
-                </p>
-              </>
-            )}
-            <ul className="op-rows">
-              {pieces.map((piece, i) => (
-                <li key={i}>
-                  <span>{pieceLabel(piece)}</span>
-                  <span className="op-acts">
-                    <button type="button" className="op-x2" disabled={busy} onClick={() => startPiece(i)}>
-                      {piece.grams ? "Change" : "Add weight"}
-                    </button>
-                    <button type="button" className="op-x2" disabled={busy} onClick={() => removePiece(i)}>
-                      Remove
-                    </button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {(() => {
-              const click = (action: string, go: () => void) => () => {
-                track("panel_result_click", { action });
-                go();
-              };
-              const main =
-                weighed.length === 0
-                  ? { text: "Add the weight", action: "add_weight", go: () => startPiece(unweighed[0]?.i ?? 0) }
-                  : brand === "goldbuyer" && lotReady
-                    ? { text: "Check an offer against this", action: "offer", go: toOffer }
-                    : { text: saved ? "Saved. See next steps" : "Save this estimate", action: "save", go: () => setView("save") };
-              return (
-                <>
-                  <button type="button" className="op-go" onClick={click(main.action, main.go)}>{main.text}</button>
-                  <div className="op-links">
-                    <button type="button" onClick={click("add_piece", () => startPiece(null))}>Add another piece</button>
-                    {main.action !== "offer" && weighed.length > 0 && <button type="button" onClick={click("offer", toOffer)}>Check an offer</button>}
-                    {main.action !== "save" && <button type="button" onClick={click("save", () => setView("save"))}>{saved ? "Saved" : "Save it"}</button>}
-                  </div>
-                </>
-              );
-            })()}
-          </>
-        )}
-
-        {shown === "offer" && (
-          <>
-            <h1 className="op-t">Check an offer</h1>
-            {usingLot ? (
-              <>
-                <p className="op-p">
-                  Checking against your estimate: {pieces.length === 1 ? pieceLabel(pieces[0]) : `${pieces.length} pieces`}, {usd(melt.low)} of
-                  gold today. Enter what the buyer offered for {pieces.length === 1 ? "it" : "all of them"}, after any fees.
-                </p>
-                <button type="button" className="op-x2" style={{ marginBottom: 12 }} onClick={() => { setOfferLot(false); setOfferRes(null); }}>
-                  Check a different piece instead
-                </button>
-              </>
-            ) : (
-              <>
-                <p className="op-p">Enter what the buyer weighed and what they offered, after any fees.</p>
-                <p className="op-l" style={{ marginBottom: 0 }}>Karat stamp</p>
-                {karatChips(oKarat, (v) => { touched.current = true; setOKarat(v); }, false)}
-                {stampHelp}
-                {weightField("op-oweight", oGrams, setOGrams, oUnit, setOUnit, "")}
-              </>
-            )}
-            <label className="op-l">
-              Their offer, in dollars
-              <input
-                className="op-i"
-                type="number"
-                inputMode="decimal"
-                min={0}
-                value={offer}
-                onChange={(e) => {
-                  touched.current = true;
-                  setOffer(e.target.value);
+              )}
+              <Stamps
+                value={karat}
+                onPick={(v) => {
+                  if (mark === "plated") setMark("");
+                  pickKarat(v);
                 }}
               />
-            </label>
-            <button type="button" className="op-go" disabled={busy} onClick={checkOffer}>
-              {busy ? "Checking…" : "Check it"}
-            </button>
-            {offerShown && (
-              <div className="op-card" style={{ marginTop: 18 }} ref={offerBox}>
-                <p className="op-k">Share of the gold content</p>
-                <div className="op-n">{offerShown.pct}%</div>
-                <div className="op-bar" aria-hidden="true">
-                  <em style={{ left: `calc(${Math.min(100, offerShown.pct)}% - 1.5px)` }} />
-                </div>
-                <p className="op-s" style={{ color: "var(--ink)" }}>
-                  The gold in {usingLot && pieces.length > 1 ? "them" : "it"} is worth {usd(offerShown.melt)} today.{" "}
-                  {offerShown.pct >= 100
-                    ? "The offer is at or above that, so recheck the weight and karat. The piece may also carry value beyond its gold."
-                    : "A buyer keeps a margin for testing and refining, so offers come in under 100%. A second quote is the easiest check."}{" "}
-                  Stones and other materials add weight that isn&apos;t gold. This says nothing about whether the piece is genuine.
-                </p>
+              <div className="op-petite">
+                <button type="button" aria-expanded={mark === "other"} onClick={() => setMark(mark === "other" ? "" : "other")}>Other marks</button>
+                <button type="button" aria-expanded={mark === "plated"} onClick={() => { setMark(mark === "plated" ? "" : "plated"); if (mark !== "plated") setKarat(""); }}>GP or GF</button>
+                {!plated && <button type="button" aria-pressed={karat === "not-sure"} onClick={() => { setMark(""); pickKarat(karat === "not-sure" ? "" : "not-sure"); }}>Not sure</button>}
               </div>
-            )}
-          </>
-        )}
-
-        {shown === "ask" && (
-          <>
-            <h1 className="op-t">Ask a question</h1>
-            {chat.length === 0 && (
-              <>
-                <p className="op-p">Answered by AI from Offramp&apos;s published guides, with the source shown. Pick one, or type your own.</p>
-                {chips.map((c) => (
-                  <button key={c} type="button" className="op-o" disabled={busy} onClick={() => ask(c)}>
-                    <b style={{ fontWeight: 400 }}>{c}</b>
-                  </button>
-                ))}
-              </>
-            )}
-            {chat.map((x, i) => {
-              const refused = x.status ? x.status !== "answered" : isRefusal(x.a);
-              const last = i === chat.length - 1;
-              return (
-                <div key={i}>
-                  <p className="op-q">{x.q}</p>
-                  <div className="op-a">
-                    <span className="op-ai">AI answer</span>
-                    {x.a}
-                    {x.sources.length > 0 && !refused && (
-                      <small>
-                        From:{" "}
-                        {x.sources.map((s, j) => (
-                          <span key={s.url}>
-                            {j > 0 && " · "}
-                            <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
-                          </span>
-                        ))}
-                      </small>
-                    )}
+              {mark === "other" && (
+                <div className="op-more">
+                  <p>Some pieces carry a number instead of a karat. Pick the one you see.</p>
+                  <div className="op-stamps op-marks" role="group" aria-label="Number stamps">
+                    {OTHER_MARKS.map(([n, k]) => (
+                      <button key={n} type="button" aria-pressed={karat === k} onClick={() => pickKarat(k)}>
+                        {n}
+                        <small>{k.toUpperCase()}</small>
+                      </button>
+                    ))}
                   </div>
-                  {last && refused && (
-                    <div className="op-next">
-                      <button type="button" className="op-c" onClick={() => askAPerson(x.q)}>Send this question to a person</button>
-                      <button type="button" className="op-c" onClick={() => startPiece(null)}>Value a piece</button>
-                    </div>
-                  )}
-                  {last && !refused && (
-                    <div className="op-next">
-                      {feedback !== i && (
-                        <>
-                          <span className="op-s" style={{ margin: 0 }}>Did this answer it?</span>
-                          <button
-                            type="button"
-                            className="op-c"
-                            onClick={() => {
-                              track("panel_answer_feedback", { site: brand, helpful: true });
-                              setFeedback(i);
-                            }}
-                          >
-                            Yes
-                          </button>
-                          <button
-                            type="button"
-                            className="op-c"
-                            onClick={() => {
-                              track("panel_answer_feedback", { site: brand, helpful: false });
-                              setFeedback(i);
-                              askAPerson(x.q);
-                            }}
-                          >
-                            No, ask a person
-                          </button>
-                        </>
-                      )}
-                      <button type="button" className="op-c" onClick={() => startPiece(null)}>Value a piece</button>
-                    </div>
-                  )}
+                  <p>A different mark, such as 375, 9K or 21K? <button type="button" className="op-x2" onClick={() => setView("contact")}>Send it to a person</button></p>
                 </div>
-              );
-            })}
-            <form
-              className="op-ask"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (q.trim().length < 3) return setErr("Type your question first.");
-                ask(q);
-              }}
-            >
-              <input className="op-i" type="text" maxLength={400} value={q} placeholder="Your question" aria-label="Your question" onChange={(e) => setQ(e.target.value)} />
-              <button type="submit" className="op-go" disabled={busy}>{busy ? "…" : "Ask"}</button>
-            </form>
-            <p className="op-s">
-              It can&apos;t predict prices or tell you what to own. It can explain what moves them, or you can work out today&apos;s value.
-            </p>
-          </>
-        )}
-
-        {shown === "contact" && (
-          <>
-            <h1 className="op-t">Call or text</h1>
-            <a className="op-tel" href={`tel:${PHONE_E164}`} target="_top">{PHONE}</a>
-            <div className="op-two">
-              <a className="op-go" href={`tel:${PHONE_E164}`} target="_top" onClick={() => track("panel_call_click", { site: brand })}>Call</a>
-              <a className="op-go op-alt" href={`sms:${PHONE_E164}`} target="_top" onClick={() => track("panel_text_click", { site: brand })}>Text</a>
-            </div>
-            <p className="op-p">
-              {brand === "offramp"
-                ? "This is Offramp's line in Austin."
-                : `You're contacting Offramp, the Austin gold buyer that owns ${brand === "goldbuyer" ? "Gold Buyer" : "Gold vs Bitcoin"}. This is its line.`}{" "}
-              A text with a photo of the stamp works too.
-            </p>
-            <p className="op-s" style={{ margin: "-6px 0 14px" }}>{OFFICE}</p>
-            {bookButton("op-go op-alt", "Book 15 minutes")}
-            <hr className="op-hr" />
-            {noteSent ? (
-              <>
-                <p className="op-note">Sent to Offramp with your email, so a person can reply.</p>
-                <button type="button" className="op-go op-alt" onClick={() => setNoteSent(false)}>Send another note</button>
-              </>
-            ) : (
-              <>
-                <p className="op-k">Or send a note</p>
-                <label className="op-l">
-                  Your email
-                  <input className="op-i" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-                </label>
-                <label className="op-l">
-                  What do you have?
-                  <textarea className="op-i" maxLength={2000} value={note} onChange={(e) => setNote(e.target.value)} />
-                </label>
-                <label className="op-photo">
-                  <b>{notePhotos.length > 0 ? `${notePhotos.length} photo${notePhotos.length > 1 ? "s" : ""} attached. Add another` : "Add photos"}</b>
-                  <span>Up to four. They go to Offramp with your note.</span>
-                  <input className="op-file" type="file" accept="image/*" multiple onChange={(e) => addNotePhotos(e.target.files)} />
-                </label>
-                {notePhotos.length > 0 && (
-                  <button type="button" className="op-x2" style={{ marginBottom: 12 }} onClick={() => setNotePhotos([])}>
-                    Remove the photos
-                  </button>
-                )}
-                {estimatePhotos.length > 0 && (
-                  <label className="op-check">
-                    <input type="checkbox" checked={withEstimatePhotos} onChange={(e) => setWithEstimatePhotos(e.target.checked)} />
-                    <span>
-                      Also send the {estimatePhotos.length === 1 ? "photo" : `${estimatePhotos.length} photos`} from my estimate.
-                    </span>
-                  </label>
-                )}
-                <details className="op-help">
-                  <summary>More details (optional)</summary>
-                  <label className="op-l" style={{ marginTop: 10 }}>
-                    Phone
-                    <input className="op-i" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
-                  </label>
-                  <label className="op-l">
-                    What can we help with?
-                    <select className="op-i" value={reason} onChange={(e) => setReason(e.target.value)}>
-                      <option value="">Choose one</option>
-                      {REASON_CHOICES.map((r) => (
-                        <option key={r} value={r}>{r}</option>
-                      ))}
-                    </select>
-                  </label>
-                </details>
-                {honeypot}
-                <button type="button" className="op-go" disabled={busy} onClick={sendNote}>
-                  {busy ? "Sending…" : "Send to Offramp"}
-                </button>
-                <p className="op-s">
-                  Offramp doesn&apos;t sell your information. <a href="https://offrampgold.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
-                </p>
-              </>
-            )}
-          </>
-        )}
-
-        {shown === "book" && (
-          <>
-            <h1 className="op-t">Book 15 minutes</h1>
-            <p className="op-p">A free call with Michael at Offramp, in Austin or by phone. No fee, and no requirement to sell.</p>
-            {bookButton("op-go", "See open times")}
-            <p className="op-s">
-              Rather talk now? Call or text <a href={`tel:${PHONE_E164}`} target="_top">{PHONE}</a>. {OFFICE}
-            </p>
-            {pieces.length > 0 && !saved && (
-              <>
-                <p className="op-s">Want your estimate on file for the call? Save it first.</p>
-                <button type="button" className="op-go op-alt" onClick={() => setView("save")}>Save my estimate</button>
-              </>
-            )}
-          </>
-        )}
-
-        {shown === "save" &&
-          (saved ? (
-            <>
-              <h1 className="op-t">Saved</h1>
-              <p className="op-p">Your {pieces.length === 1 ? "piece is" : "pieces are"} on file with Offramp under {email.trim()}.</p>
-              <a className="op-go" href={ledgerHref} target="_blank" rel="noopener noreferrer">
-                Open your Gold Ledger
-              </a>
-              <button type="button" className="op-go op-alt" onClick={() => setView("book")}>Book 15 minutes</button>
-              <button type="button" className="op-go op-alt" onClick={() => startPiece(null)}>Add another piece</button>
-              <p className="op-s">The ledger emails you a sign-in link. No password.</p>
-            </>
-          ) : (
-            <>
-              <h1 className="op-t">Save this estimate</h1>
-              <p className="op-p">
-                {pieces.length > 0 ? "Keep your pieces and today's number in one place. No password." : "Value a piece first, then save it here."}
-              </p>
-              {pieces.length > 0 ? (
+              )}
+              {mark === "plated" ? (
+                <div className="op-more">
+                  <p>
+                    GP means gold plated and GF means gold filled: a layer of gold over another metal. The weight and karat don&apos;t give a gold
+                    value, so this tool won&apos;t price it.
+                  </p>
+                  <button type="button" className="op-go op-alt" onClick={() => setView("contact")}>Show it to a person</button>
+                </div>
+              ) : (
                 <>
+                  {karat === "not-sure" && <p className="op-note">That&apos;s fine. You&apos;ll get a range from 10K to 18K, which covers most jewelry. A photo of the mark can narrow it.</p>}
+                  {weightField("op-weight", grams, setGrams, unit, setUnit, "Leave blank for a value per gram")}
+                  <button type="button" className="op-go" disabled={busy || reading} onClick={showValue}>
+                    {busy ? "Pricing…" : editIndex != null ? "Update my estimate" : "Show my estimate"}
+                  </button>
+                </>
+              )}
+              {!photoFirst && !photoUrl && upload}
+              {stampHelp}
+            </>
+          )}
+
+          {shown === "result" && est && (
+            <>
+              {weighed.length > 0 && (
+                <>
+                  <H className="op-t">Estimated gold content</H>
+                  <p className="op-n">{span(melt)}</p>
+                  <p className="op-before">
+                    Before fees. This isn&apos;t an offer.
+                    <small>Stones, craftsmanship and collector value are separate.</small>
+                  </p>
+                </>
+              )}
+              {unweighed.length > 0 && (
+                <>
+                  {weighed.length === 0 && <H className="op-t">Gold content per gram</H>}
+                  {unweighed.map((x) => (
+                    <p key={x.i} className={weighed.length === 0 ? "op-n" : "op-per"}>
+                      {perGram(x.r.melt)}
+                      <small> per gram of {x.p.karat === "not-sure" ? "10K to 18K" : label(KARATS, x.p.karat)}</small>
+                    </p>
+                  ))}
+                  <p className="op-before">
+                    Multiply by the weight in grams. A kitchen scale is close enough to start.
+                    {weighed.length === 0 && <small>Before fees. This isn&apos;t an offer.</small>}
+                  </p>
+                </>
+              )}
+              <ul className="op-rows">
+                {pieces.map((piece, i) => (
+                  <li key={i}>
+                    <span>{pieceLabel(piece)}</span>
+                    <span className="op-acts">
+                      <button type="button" className="op-x2" disabled={busy} onClick={() => startPiece(i)}>
+                        {piece.grams ? "Edit" : "Add weight"}
+                      </button>
+                      <button type="button" className="op-x2" disabled={busy} onClick={() => removePiece(i)}>
+                        Remove
+                      </button>
+                    </span>
+                  </li>
+                ))}
+                <li>
+                  <span>Gold price per troy ounce, {asOf}</span>
+                  <b>{usd2(est.spot)}</b>
+                </li>
+                {weighed.length === 1 && weighed[0].p.grams && !unsure && (
+                  <li>
+                    <span>Value per gram of {label(KARATS, weighed[0].p.karat)}</span>
+                    <b>{usd2(weighed[0].r.melt.low / weighed[0].p.grams)}</b>
+                  </li>
+                )}
+              </ul>
+              {unsure && <p className="op-note">The range is wide because the karat isn&apos;t known yet.</p>}
+              {pieces.some((x) => x.kind === "coin") && <p className="op-note">A coin can be worth more than its gold. Look up the coin itself before selling it for melt.</p>}
+              {brand === "goldbuyer" && lotReady ? (
+                <button type="button" className="op-go" onClick={() => { track("panel_result_click", { action: "offer" }); toOffer(); }}>Check an offer against this</button>
+              ) : weighed.length === 0 ? (
+                <button type="button" className="op-go" onClick={() => { track("panel_result_click", { action: "add_weight" }); startPiece(unweighed[0]?.i ?? 0); }}>Add the weight</button>
+              ) : (
+                <div className="op-two">
+                  <a className="op-go" {...textProps}>
+                    <Icon name="text" />
+                    Text us about it
+                  </a>
+                  <a className="op-go op-alt" {...callProps}>
+                    <Icon name="phone" />
+                    Call
+                  </a>
+                </div>
+              )}
+              <div className="op-links">
+                {!(brand === "goldbuyer" && lotReady) && weighed.length > 0 && <button type="button" onClick={() => { track("panel_result_click", { action: "offer" }); toOffer(); }}>Check an offer</button>}
+                <button type="button" onClick={() => { track("panel_result_click", { action: "add_piece" }); startPiece(null); }}>Add another piece</button>
+              </div>
+              <button type="button" className="op-save" onClick={() => { track("panel_result_click", { action: "save" }); setView("save"); }}>
+                {saved ? "In your Gold Ledger" : "Add to Gold Ledger"}
+                <Icon name={saved ? "arrow" : "plus"} />
+              </button>
+            </>
+          )}
+
+          {shown === "offer" && (
+            <>
+              <H className="op-t">What share of the gold is the offer?</H>
+              {usingLot ? (
+                <>
+                  <p className="op-p">
+                    Checking against your estimate: {pieces.length === 1 ? pieceLabel(pieces[0]) : `${pieces.length} pieces`}, {usd2(melt.low)} of
+                    gold today. Enter what the buyer offered for {pieces.length === 1 ? "it" : "all of them"}, after any fees.
+                  </p>
+                  <button type="button" className="op-x2" style={{ marginBottom: 12 }} onClick={() => { setOfferLot(false); setOfferRes(null); }}>
+                    Check a different piece instead
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p className="op-p">Enter what the buyer weighed and what they offered, after any fees.</p>
+                  <p className="op-l" style={{ marginBottom: 0 }}>Karat stamp</p>
+                  <Stamps value={oKarat} onPick={(v) => { touched.current = true; setOKarat(v); }} />
+                  {weightField("op-oweight", oGrams, setOGrams, oUnit, setOUnit, "")}
+                </>
+              )}
+              <label className="op-l">
+                Their offer, in dollars
+                <input
+                  className="op-i"
+                  type="number"
+                  inputMode="decimal"
+                  min={0}
+                  value={offer}
+                  onChange={(e) => {
+                    touched.current = true;
+                    setOffer(e.target.value);
+                  }}
+                />
+              </label>
+              <button type="button" className="op-go" disabled={busy} onClick={checkOffer}>
+                {busy ? "Checking…" : "Check it"}
+              </button>
+              <div aria-live="polite">
+                {offerShown && (
+                  <div className="op-card" ref={offerBox}>
+                    <p className="op-k">Share of the gold content</p>
+                    <p className="op-n">{offerShown.pct}%</p>
+                    <div className="op-bar" aria-hidden="true">
+                      <em style={{ width: `${Math.min(100, offerShown.pct)}%` }} />
+                    </div>
+                    <p className="op-p">
+                      The gold in {usingLot && pieces.length > 1 ? "them" : "it"} is worth {usd2(offerShown.melt)} today.{" "}
+                      {offerShown.pct >= 100
+                        ? "The offer is at or above that, so recheck the weight and karat. The piece may also carry value beyond its gold."
+                        : "A buyer keeps a margin for testing and refining, so offers come in under 100%. A second quote is the easiest check."}
+                    </p>
+                    <p className="op-s">Stones and other materials add weight that isn&apos;t gold. This says nothing about whether the piece is genuine.</p>
+                    <div className="op-links">
+                      <a {...textProps}>Talk it over by text</a>
+                      <a {...callProps}>Call {PHONE}</a>
+                    </div>
+                  </div>
+                )}
+              </div>
+              {!usingLot && stampHelp}
+            </>
+          )}
+
+          {shown === "ask" && (
+            <>
+              {chat.length === 0 && (
+                <>
+                  <H className="op-t">Ask anything about your gold</H>
+                  <p className="op-p">
+                    Type a question, or a piece and its weight to get the number. AI answers questions from our published guides and shows the source.
+                    The sums are plain arithmetic.
+                  </p>
+                  <div className="op-starters">
+                    {(brand === "goldvsbitcoin" ? chips : [EXAMPLE, ...chips]).map((c) => (
+                      <button key={c} type="button" disabled={busy} onClick={() => ask(c)}>
+                        {c}
+                        <Icon name="arrow" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+              <div aria-live="polite">
+                {chat.map((x, i) => {
+                  const refused = x.by === "ai" && (x.status ? x.status !== "answered" : isRefusal(x.a));
+                  const last = i === chat.length - 1;
+                  return (
+                    <div key={i} className="op-turn">
+                      <p className="op-q">{x.q}</p>
+                      <div className="op-a">
+                        <span className="op-ai">{x.by === "ai" ? "AI answer" : x.by === "sum" ? "Worked out from today’s price" : "Offramp"}</span>
+                        {x.a}
+                        {x.sources && x.sources.length > 0 && !refused && (
+                          <small>
+                            From:{" "}
+                            {x.sources.map((s, j) => (
+                              <span key={s.url}>
+                                {j > 0 && " · "}
+                                <a href={s.url} target="_blank" rel="noopener noreferrer">{s.title}</a>
+                              </span>
+                            ))}
+                          </small>
+                        )}
+                      </div>
+                      {(last || x.pieces) && (
+                        <div className="op-next">
+                          {x.pieces && <button type="button" className="op-c" disabled={busy} onClick={() => keepFromChat(x.pieces ?? [])}>Keep this estimate</button>}
+                          {last && x.chips?.map((c) => (
+                            <button key={c.label} type="button" className="op-c" disabled={busy} onClick={() => ask(c.say)}>{c.label}</button>
+                          ))}
+                          {last && (x.person || refused || x.pieces) && (
+                            <>
+                              <a className="op-c" {...callProps}>Call</a>
+                              <a className="op-c" {...textProps}>Text us</a>
+                              <button type="button" className="op-c" onClick={() => askAPerson(x.q)}>Send this to a person</button>
+                            </>
+                          )}
+                          {last && x.by === "ai" && !refused && !x.person && (x.sources?.length ?? 0) > 0 && feedback !== i && (
+                            <>
+                              <span className="op-s">Did this answer it?</span>
+                              <button
+                                type="button"
+                                className="op-c"
+                                onClick={() => {
+                                  track("panel_answer_feedback", { site: brand, helpful: true });
+                                  setFeedback(i);
+                                }}
+                              >
+                                Yes
+                              </button>
+                              <button
+                                type="button"
+                                className="op-c"
+                                onClick={() => {
+                                  track("panel_answer_feedback", { site: brand, helpful: false });
+                                  setFeedback(i);
+                                  askAPerson(x.q);
+                                }}
+                              >
+                                No, ask a person
+                              </button>
+                            </>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+                {busy && <p className="op-s">Working on it…</p>}
+              </div>
+            </>
+          )}
+
+          {shown === "contact" && (
+            <>
+              {noteSent ? (
+                <>
+                  <H className="op-t">Sent. A person will read it.</H>
+                  <p className="op-p">Your note is with Offramp, with your email so someone can reply. If it&apos;s quicker, call or text {PHONE}.</p>
+                  <button type="button" className="op-go op-alt" onClick={() => setNoteSent(false)}>Send another note</button>
+                </>
+              ) : (
+                <>
+                  <H className="op-t">What do you have?</H>
+                  <label className="op-l">
+                    <span className="op-hide">Your note</span>
+                    <textarea className="op-i" maxLength={2000} value={note} placeholder="A ring from my mother, stamped 18K…" onChange={(e) => setNote(e.target.value)} />
+                  </label>
                   <label className="op-l">
                     Your email
                     <input className="op-i" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
                   </label>
-                  <label className="op-check">
-                    <input type="checkbox" checked={alsoNotes} onChange={(e) => setAlsoNotes(e.target.checked)} />
-                    <span>Also email me when gold moves. Optional.</span>
+                  <label className="op-photo">
+                    <Icon name="camera" />
+                    <span>
+                      <b>{notePhotos.length > 0 ? `${notePhotos.length} photo${notePhotos.length > 1 ? "s" : ""} attached. Add another` : "Add photos"}</b>
+                      <small>Up to four. They go to Offramp with your note.</small>
+                    </span>
+                    <input className="op-file" type="file" accept="image/*" multiple aria-label="Add photos to your note" onChange={(e) => addNotePhotos(e.target.files)} />
                   </label>
+                  {notePhotos.length > 0 && (
+                    <button type="button" className="op-x2" style={{ marginBottom: 12 }} onClick={() => setNotePhotos([])}>
+                      Remove the photos
+                    </button>
+                  )}
+                  {estimatePhotos.length > 0 && (
+                    <label className="op-check">
+                      <input type="checkbox" checked={withEstimatePhotos} onChange={(e) => setWithEstimatePhotos(e.target.checked)} />
+                      <span>
+                        Also send the {estimatePhotos.length === 1 ? "photo" : `${estimatePhotos.length} photos`} from my estimate.
+                      </span>
+                    </label>
+                  )}
+                  <details className="op-help">
+                    <summary>Add a phone number or topic (optional)</summary>
+                    <label className="op-l" style={{ marginTop: 10 }}>
+                      Phone
+                      <input className="op-i" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                    </label>
+                    <label className="op-l">
+                      What can we help with?
+                      <select className="op-i" value={reason} onChange={(e) => setReason(e.target.value)}>
+                        <option value="">Choose one</option>
+                        {REASON_CHOICES.map((r) => (
+                          <option key={r} value={r}>{r}</option>
+                        ))}
+                      </select>
+                    </label>
+                  </details>
                   {honeypot}
-                  <button type="button" className="op-go" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save it"}</button>
+                  <button type="button" className="op-go" disabled={busy} onClick={sendNote}>
+                    {busy ? "Sending…" : "Send to a person"}
+                  </button>
                   <p className="op-s">
-                    Kept by Offramp. We don&apos;t sell your information. <a href="https://offrampgold.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+                    Offramp doesn&apos;t sell your information. <a href="https://offrampgold.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
                   </p>
                 </>
-              ) : (
-                <button type="button" className="op-go" onClick={() => startPiece(null)}>Value a piece</button>
               )}
             </>
-          ))}
+          )}
 
-        {err && <p className="op-err" role="alert">{err}</p>}
-      </div>
+          {shown === "book" && (
+            <>
+              <H className="op-t">Fifteen minutes, by phone or in Austin</H>
+              <p className="op-p">A free call with Michael at Offramp. No fee, and no requirement to sell.</p>
+              <button type="button" className="op-go" onClick={goBook}>
+                <Icon name="calendar" />
+                See open times
+              </button>
+              <p className="op-s">{OFFICE}</p>
+              {pieces.length > 0 && !saved && (
+                <>
+                  <hr className="op-hr" />
+                  <p className="op-p">Want your estimate on file for the call? Save it first.</p>
+                  <button type="button" className="op-go op-alt" onClick={() => setView("save")}>Add to Gold Ledger</button>
+                </>
+              )}
+            </>
+          )}
 
-      <footer className="op-f">
-        {sure && shown === "home" ? (
-          <>
-            <span className="op-sure" role="alert">Clear everything?</span>
-            <button type="button" onClick={() => { setSure(false); reset(); }}>Yes, clear</button>
-            <button type="button" onClick={() => setSure(false)}>Keep</button>
-          </>
-        ) : (
-          <>
-            {shown === "home" ? (
-              // One tap can't wipe an estimate or a conversation: ask once when there is something to lose.
-              <button type="button" onClick={() => (pieces.length > 0 || chat.length > 0 || note.trim() ? setSure(true) : reset())}>Start over</button>
+          {shown === "save" &&
+            (saved ? (
+              <>
+                <H className="op-t">Saved to your Gold Ledger</H>
+                <p className="op-p">Your {pieces.length === 1 ? "piece is" : "pieces are"} kept under {email.trim()}. Sign in with that email to see {pieces.length === 1 ? "it" : "them"}.</p>
+                <a className="op-go" href={ledgerHref} target={embedded || inline ? "_blank" : undefined} rel="noopener noreferrer">
+                  Open Gold Ledger
+                  <Icon name="arrow" />
+                </a>
+                <button type="button" className="op-go op-alt" onClick={() => startPiece(null)}>Add another piece</button>
+              </>
             ) : (
-              <button type="button" onClick={goBack}>Back</button>
-            )}
-            <span>Run by Offramp</span>
-            <button type="button" onClick={() => setView("contact")}>Talk to a person</button>
-          </>
+              <>
+                <H className="op-t">{pieces.length > 0 ? "Keep this in your Gold Ledger" : "Start with one piece"}</H>
+                <p className="op-p">
+                  {pieces.length > 0 ? "Your pieces and today's number, in one place. No password." : "Work out what a piece holds first, then keep it here."}
+                </p>
+                {pieces.length > 0 ? (
+                  <>
+                    <label className="op-l">
+                      Your email
+                      <input className="op-i" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
+                    </label>
+                    <label className="op-check">
+                      <input type="checkbox" checked={alsoNotes} onChange={(e) => setAlsoNotes(e.target.checked)} />
+                      <span>Also email me when gold moves. Optional.</span>
+                    </label>
+                    {honeypot}
+                    <button type="button" className="op-go" disabled={busy} onClick={save}>{busy ? "Saving…" : "Save it"}</button>
+                    <p className="op-s">
+                      Kept by Offramp. We don&apos;t sell your information. <a href="https://offrampgold.com/privacy" target="_blank" rel="noopener noreferrer">Privacy</a>
+                    </p>
+                  </>
+                ) : (
+                  <button type="button" className="op-go" onClick={() => startPiece(null)}>Start an estimate</button>
+                )}
+              </>
+            ))}
+
+          {err && <p className="op-err" role="alert">{err}</p>}
+        </div>
+
+        {shown === "ask" && (
+          <form
+            className="op-ask"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (q.trim().length < 3) return setErr("Type your question first.");
+              void ask(q);
+            }}
+          >
+            <label className="op-clip">
+              <Icon name="camera" />
+              <input className="op-file" type="file" accept="image/*" aria-label="Send a photo of the stamp" disabled={busy} onChange={(e) => { void askPhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+            </label>
+            <input className="op-i" type="text" maxLength={400} value={q} placeholder="Ask, or type a piece and its weight" aria-label="Your message" enterKeyHint="send" onChange={(e) => setQ(e.target.value)} />
+            <button type="submit" className="op-send" disabled={busy} aria-label="Send">
+              <Icon name="arrow" />
+            </button>
+          </form>
         )}
-      </footer>
+
+        <footer className="op-f">
+          {sure ? (
+            <>
+              <span role="alert">Clear everything you&apos;ve entered?</span>
+              <span className="op-acts">
+                <button type="button" onClick={() => { setSure(false); reset(); }}>Yes, clear</button>
+                <button type="button" onClick={() => setSure(false)}>Keep it</button>
+              </span>
+            </>
+          ) : (
+            <>
+              {tab && shown !== "result" ? <span>Nothing is saved or sent unless you choose to.</span> : <button type="button" onClick={goBack}><Icon name="back" /> Back</button>}
+              {somethingToLose && <button type="button" onClick={() => setSure(true)}>Start over</button>}
+            </>
+          )}
+        </footer>
+      </section>
     </div>
   );
 }

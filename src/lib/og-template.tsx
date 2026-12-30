@@ -3,20 +3,20 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Shared Open Graph card for offrampgold.com — Verdant register.
- * Deep hunter ground, champagne rules, bone type, Source Serif 4.
+ * Shared Open Graph card for offrampgold.com, in the Estate look:
+ * limestone ground, charcoal serif, oxblood mark, bronze label.
  * Used by the route-level opengraph-image files and /api/og.
  */
 
 export const OG_SIZE = { width: 1200, height: 630 };
 export const OG_CONTENT_TYPE = "image/png";
 
-const HUNTER_DEEP = "#0E2015";
-const BONE = "#EDE8D8";
-const BONE_DIM = "rgba(237, 232, 216, 0.62)";
-const CHAMPAGNE = "#D9BC82";
-const CHAMPAGNE_DEEP = "#A98D4B";
-const RULE = "rgba(217, 188, 130, 0.34)";
+const GROUND = "#EAE3D5";
+const INK = "#1D1B18";
+const INK_DIM = "#5A554C";
+const BRONZE = "#775830";
+const OXBLOOD = "#5A1F24";
+const RULE = "#C4B79F";
 
 async function loadFonts() {
   const dir = path.join(process.cwd(), "src/assets/fonts");
@@ -49,7 +49,7 @@ export async function renderOgCard({
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          backgroundColor: HUNTER_DEEP,
+          backgroundColor: GROUND,
           padding: "64px 76px 56px",
           fontFamily: '"Source Serif 4"',
         }}
@@ -64,15 +64,15 @@ export async function renderOgCard({
               width: 58,
               height: 58,
               borderRadius: 29,
-              border: `2px solid ${CHAMPAGNE_DEEP}`,
-              color: BONE,
+              border: `2px solid ${OXBLOOD}`,
+              color: INK,
               fontSize: 32,
               fontWeight: 600,
             }}
           >
             O
           </div>
-          <div style={{ display: "flex", color: BONE, fontSize: 40, fontWeight: 600, letterSpacing: "0.01em" }}>
+          <div style={{ display: "flex", color: INK, fontSize: 40, fontWeight: 600, letterSpacing: "0.01em" }}>
             Offramp
           </div>
           <div style={{ display: "flex", flex: 1, height: 1, backgroundColor: RULE }} />
@@ -84,10 +84,10 @@ export async function renderOgCard({
             <div
               style={{
                 display: "flex",
-                color: CHAMPAGNE,
+                color: BRONZE,
                 fontSize: 24,
                 fontWeight: 400,
-                letterSpacing: "0.32em",
+                letterSpacing: "0.12em",
               }}
             >
               {kicker.toUpperCase()}
@@ -96,11 +96,11 @@ export async function renderOgCard({
           <div
             style={{
               display: "flex",
-              color: BONE,
-              fontSize: long ? 58 : 68,
-              fontWeight: 600,
+              color: INK,
+              fontSize: long ? 62 : 78,
+              fontWeight: 400,
               lineHeight: 1.16,
-              letterSpacing: "-0.01em",
+              letterSpacing: "-0.02em",
             }}
           >
             {headline}
@@ -109,13 +109,13 @@ export async function renderOgCard({
 
         {/* Footer row */}
         <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
-          <div style={{ display: "flex", width: 44, height: 1, backgroundColor: CHAMPAGNE_DEEP }} />
+          <div style={{ display: "flex", width: 44, height: 1, backgroundColor: OXBLOOD }} />
           <div
             style={{
               display: "flex",
-              color: BONE_DIM,
+              color: INK_DIM,
               fontSize: 21,
-              letterSpacing: "0.26em",
+              letterSpacing: "0.12em",
             }}
           >
             OFFRAMPGOLD.COM

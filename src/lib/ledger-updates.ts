@@ -225,36 +225,36 @@ export function buildValueEmail(input: ValueEmailInput): ValueEmail | null {
     `Offramp, ${ADDRESS}`,
   ].join("\n");
 
-  const cell = "padding:9px 0;border-bottom:1px solid #E9EAEB;font-size:14px;";
-  const small = "margin:10px 0 0;font-size:13px;line-height:1.5;color:#717680;";
+  const cell = "padding:9px 0;border-bottom:1px solid #D9CFBD;font-size:14px;";
+  const small = "margin:10px 0 0;font-size:13px;line-height:1.5;color:#5A554C;";
   const html =
     `<!doctype html><html><body style="margin:0;padding:0;background:#F6F7F8;">` +
     `<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preview)}</div>` +
     `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#F6F7F8;"><tr><td align="center" style="padding:24px 12px;">` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border:1px solid #E9EAEB;border-radius:12px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#535862;font-variant-numeric:tabular-nums;">` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#FFFFFF;border:1px solid #D9CFBD;border-radius:2px;font-family:Inter,'Helvetica Neue',Arial,sans-serif;color:#5A554C;font-variant-numeric:tabular-nums;">` +
     `<tr><td style="padding:22px 22px 0;">` +
-    `<p style="margin:0 0 14px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#25364D;">Offramp · The Gold Ledger</p>` +
+    `<p style="margin:0 0 14px;font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#5A1F24;">Offramp · The Gold Ledger</p>` +
     `<p style="margin:0;font-size:15px;line-height:1.5;">The gold in your pieces is worth</p>` +
-    `<p style="margin:2px 0 4px;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.02em;color:#181D27;">${usd(now)} <span style="font-size:15px;font-weight:400;letter-spacing:0;color:#535862;">today</span></p>` +
-    `<p style="margin:0 0 18px;font-size:14px;font-weight:600;color:${up ? "#067647" : "#B42318"};">${signedUsd(change)} (${signedPct(pct)}) <span style="font-weight:400;color:#717680;">since ${esc(thenDay)}, when it was ${usd(then)}</span></p>` +
-    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1.5px solid #0E1A2B;">` +
+    `<p style="margin:2px 0 4px;font-size:34px;line-height:1.1;font-weight:600;letter-spacing:-.02em;color:#1D1B18;">${usd(now)} <span style="font-size:15px;font-weight:400;letter-spacing:0;color:#5A554C;">today</span></p>` +
+    `<p style="margin:0 0 18px;font-size:14px;font-weight:600;color:${up ? "#067647" : "#B42318"};">${signedUsd(change)} (${signedPct(pct)}) <span style="font-weight:400;color:#5A554C;">since ${esc(thenDay)}, when it was ${usd(then)}</span></p>` +
+    `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1.5px solid #1D1B18;">` +
     rows
       .map(
         (r) =>
-          `<tr><td style="${cell}color:#181D27;font-weight:600;">${esc(r.label)}<br><span style="font-weight:400;font-size:13px;color:#717680;">${esc(r.spec)}</span></td>` +
-          `<td align="right" valign="top" style="${cell}color:#181D27;font-weight:600;white-space:nowrap;">${r.value}</td></tr>`
+          `<tr><td style="${cell}color:#1D1B18;font-weight:600;">${esc(r.label)}<br><span style="font-weight:400;font-size:13px;color:#5A554C;">${esc(r.spec)}</span></td>` +
+          `<td align="right" valign="top" style="${cell}color:#1D1B18;font-weight:600;white-space:nowrap;">${r.value}</td></tr>`
       )
       .join("") +
     `</table>` +
     (waitingLine ? `<p style="margin:14px 0 0;font-size:13.5px;line-height:1.5;">${esc(waitingLine)}</p>` : "") +
-    `<p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#717680;">${esc(priceLine)}</p>` +
+    `<p style="margin:14px 0 0;font-size:13px;line-height:1.5;color:#5A554C;">${esc(priceLine)}</p>` +
     explain.map((x) => `<p style="${small}">${esc(x)}</p>`).join("") +
-    `<p style="margin:20px 0 22px;"><a href="${ledgerUrl}" style="display:inline-block;padding:12px 18px;border-radius:8px;background:#0E1A2B;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;">See each piece in your ledger</a></p>` +
+    `<p style="margin:20px 0 22px;"><a href="${ledgerUrl}" style="display:inline-block;padding:12px 18px;border-radius:2px;background:#5A1F24;color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:none;">See each piece in your ledger</a></p>` +
     `</td></tr>` +
-    `<tr><td style="padding:16px 22px 20px;border-top:1px solid #E9EAEB;font-size:12px;line-height:1.6;color:#717680;">` +
+    `<tr><td style="padding:16px 22px 20px;border-top:1px solid #D9CFBD;font-size:12px;line-height:1.6;color:#5A554C;">` +
     `${esc(from)}<br>` +
     `${esc(why)}<br>` +
-    `<a href="${esc(input.unsubscribeUrl)}" style="color:#25364D;">Unsubscribe with one click</a><br>` +
+    `<a href="${esc(input.unsubscribeUrl)}" style="color:#5A1F24;">Unsubscribe with one click</a><br>` +
     `Offramp, ${ADDRESS}` +
     `</td></tr></table></td></tr></table></body></html>`;
 
