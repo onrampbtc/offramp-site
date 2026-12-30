@@ -44,7 +44,7 @@ export function HeroIntake() {
           <Icon name="camera" className="text-oxblood" />
           <span className={under}>Upload your photo</span>
         </PanelLink>
-        <span className="block pl-8 text-[15px] text-ink-2 lg:pl-0">Use a close-up of the mark.</span>
+        <span className="block pl-8 text-[15px] text-ink-2 lg:pl-0">AI reads the mark from a close-up.</span>
       </div>
     </div>
   );

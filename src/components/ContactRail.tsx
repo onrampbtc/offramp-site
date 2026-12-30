@@ -26,7 +26,7 @@ export function ContactRail() {
       </a>
       <PanelLink view="ask" href="/ask" className={`${item} border-l border-line`} onOpen={() => track("rail_ask_click", { page: pathname })}>
         <Icon name="ask" />
-        Ask
+        Ask AI
       </PanelLink>
     </div>
   );

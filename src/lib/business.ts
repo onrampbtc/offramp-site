@@ -17,4 +17,5 @@ export const PHONE_E164 = process.env.NEXT_PUBLIC_PHONE ?? "+15129835997";
 export const TEL_HREF = `tel:${PHONE_E164}`;
 export const EMAIL_ADDRESS = "hello@offrampgold.com";
 export const HOURS = "Monday to Friday, 9 to 5 Central";
+export const HOURS_SHORT = "Mon–Fri, 9–5 Central";
 export const OFFICE_LINE = "500 W 2nd St Ste 1900, Austin, TX 78701. By appointment.";

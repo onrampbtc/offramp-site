@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/Icon";
 import { readIntent, type ChatPiece } from "@/lib/ask/intent";
-import { HOURS } from "@/lib/business";
+import { HOURS, HOURS_SHORT } from "@/lib/business";
 import { REASON_CHOICES } from "@/lib/reasons";
 import { setContext, track } from "@/lib/analytics";
 
@@ -55,10 +55,10 @@ const KINDS = [
 ] as const;
 
 type Tab = "value" | "offer" | "ask";
-const TABS: Record<Tab, string> = { value: "Estimate", offer: "Check an offer", ask: "Ask" };
+const TABS: Record<Tab, string> = { value: "Estimate", offer: "Check an offer", ask: "Ask AI" };
 /** The small label over each step. */
 const STEP_LABEL: Record<PanelView, string> = {
-  home: "", value: "Gold estimate", result: "Gold estimate", offer: "Check an offer", ask: "Ask a question",
+  home: "", value: "Gold estimate", result: "Gold estimate", offer: "Check an offer", ask: "Ask AI",
   contact: "Send a note", book: "Book a call", save: "Gold Ledger",
 };
 const COPY: Record<Brand, { first: Tab; order: Tab[]; owner: string }> = {
@@ -138,16 +138,69 @@ async function post<T>(path: string, body: unknown): Promise<{ ok: boolean; data
   }
 }
 
-/** The five karat tiles. */
-function Stamps({ value, onPick }: { value: string; onPick: (v: string) => void }) {
+/** The five karat tiles, with the ways out for number stamps, plated marks and "no idea". */
+function StampPicker({
+  value,
+  onPick,
+  mark,
+  setMark,
+  notSure = false,
+  onPerson,
+}: {
+  value: string;
+  onPick: (v: string) => void;
+  mark: string;
+  setMark: (m: string) => void;
+  /** offer "Not sure" (an estimate can be a range, an offer check can't) */
+  notSure?: boolean;
+  onPerson: () => void;
+}) {
   return (
-    <div className="op-stamps" role="group" aria-label="Karat stamp">
-      {KARATS.filter(([v]) => v !== "not-sure").map(([v, l]) => (
-        <button key={v} type="button" aria-pressed={value === v} onClick={() => onPick(v)}>
-          {l}
-        </button>
-      ))}
-    </div>
+    <>
+      <div className="op-stamps" role="group" aria-label="Karat stamp">
+        {KARATS.filter(([v]) => v !== "not-sure").map(([v, l]) => (
+          <button
+            key={v}
+            type="button"
+            aria-pressed={value === v}
+            onClick={() => {
+              if (mark === "plated") setMark("");
+              onPick(v);
+            }}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      <div className="op-petite">
+        <button type="button" aria-expanded={mark === "other"} onClick={() => setMark(mark === "other" ? "" : "other")}>Other marks</button>
+        <button type="button" aria-expanded={mark === "plated"} onClick={() => { setMark(mark === "plated" ? "" : "plated"); if (mark !== "plated") onPick(""); }}>GP or GF</button>
+        {notSure && <button type="button" aria-pressed={value === "not-sure"} onClick={() => { setMark(""); onPick(value === "not-sure" ? "" : "not-sure"); }}>Not sure</button>}
+      </div>
+      {mark === "other" && (
+        <div className="op-more">
+          <p>Some pieces carry a number instead of a karat. Pick the one you see.</p>
+          <div className="op-stamps op-marks" role="group" aria-label="Number stamps">
+            {OTHER_MARKS.map(([n, k]) => (
+              <button key={n} type="button" aria-pressed={value === k} onClick={() => onPick(k)}>
+                {n}
+                <small>{k.toUpperCase()}</small>
+              </button>
+            ))}
+          </div>
+          <p>A different mark, such as 375, 9K or 21K? <button type="button" className="op-x2" onClick={onPerson}>Send it to a person</button></p>
+        </div>
+      )}
+      {mark === "plated" && (
+        <div className="op-more">
+          <p>
+            GP means gold plated and GF means gold filled: a layer of gold over another metal. The weight and karat don&apos;t give a gold value,
+            so this tool won&apos;t price it.
+          </p>
+          <button type="button" className="op-go op-alt" onClick={onPerson}>Show it to a person</button>
+        </div>
+      )}
+    </>
   );
 }
 
@@ -213,6 +266,7 @@ export function PanelClient({
   const [karat, setKarat] = useState(preset?.karat ?? "");
   // "other" shows the number marks, "plated" explains GP and GF.
   const [mark, setMark] = useState(preset?.mark ?? "");
+  const [oMark, setOMark] = useState(""); // the same, in the offer check
   const [photoFirst, setPhotoFirst] = useState(Boolean(preset?.photo));
   const [kind, setKind] = useState("");
   const [grams, setGrams] = useState("");
@@ -242,6 +296,7 @@ export function PanelClient({
   const [q, setQ] = useState("");
   const [chat, setChat] = useState<Exchange[]>([]);
   const chatPiece = useRef<ChatPiece | null>(null); // the piece the chat is on, for "what if it's 18K?"
+  const lastTurn = useRef<HTMLDivElement>(null);
   const [showNumber, setShowNumber] = useState(false); // desktop: text from your phone
   const [copied, setCopied] = useState(false);
   const [feedback, setFeedback] = useState<number | null>(null);
@@ -578,6 +633,10 @@ export function PanelClient({
   };
 
   // ── the chat ──
+  // The newest question goes to the top of the view, with its answer under it.
+  useEffect(() => {
+    if (chat.length > 0 && viewNow.current === "ask") lastTurn.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [chat.length]);
   const say = useCallback((x: Exchange) => setChat((c) => [...c, x]), []);
 
   /** Answer from the published guides. */
@@ -726,7 +785,7 @@ export function PanelClient({
         if (cur.trim()) return cur;
         const said = chat.filter((x) => x.by !== "note" && x.q !== question).slice(-3).map((x) => `- ${x.q}`);
         const lines = pieces.map((x) => `- ${x.karat.toUpperCase()}${x.grams ? `, ${x.grams} g` : ", not weighed"}`);
-        return [`My question: ${question}`, said.length ? `\nI also asked:\n${said.join("\n")}` : "", lines.length ? `\nMy pieces:\n${lines.join("\n")}` : ""].filter(Boolean).join("\n");
+        return [question ? `My question: ${question}` : "I'd like to talk about this.", said.length ? `\nI also asked:\n${said.join("\n")}` : "", lines.length ? `\nMy pieces:\n${lines.join("\n")}` : ""].filter(Boolean).join("\n");
       });
       setView("contact");
     },
@@ -978,6 +1037,7 @@ export function PanelClient({
       <aside className="op-side" aria-label="Talk with a live person">
         <div className="op-side-in">
           <p className="op-live">Talk with a live person</p>
+          <p className="op-when">{PHONE} &middot; {HOURS_SHORT}</p>
           <ul className="op-ways">
             <li>
               <a {...textProps}>
@@ -1055,44 +1115,11 @@ export function PanelClient({
                   <span>I&apos;ve looked at the piece. Its stamp does not say GP, GF, HGE or a fraction such as 1/20.</span>
                 </label>
               )}
-              <Stamps
-                value={karat}
-                onPick={(v) => {
-                  if (mark === "plated") setMark("");
-                  pickKarat(v);
-                }}
-              />
-              <div className="op-petite">
-                <button type="button" aria-expanded={mark === "other"} onClick={() => setMark(mark === "other" ? "" : "other")}>Other marks</button>
-                <button type="button" aria-expanded={mark === "plated"} onClick={() => { setMark(mark === "plated" ? "" : "plated"); if (mark !== "plated") setKarat(""); }}>GP or GF</button>
-                {!plated && <button type="button" aria-pressed={karat === "not-sure"} onClick={() => { setMark(""); pickKarat(karat === "not-sure" ? "" : "not-sure"); }}>Not sure</button>}
-              </div>
-              {mark === "other" && (
-                <div className="op-more">
-                  <p>Some pieces carry a number instead of a karat. Pick the one you see.</p>
-                  <div className="op-stamps op-marks" role="group" aria-label="Number stamps">
-                    {OTHER_MARKS.map(([n, k]) => (
-                      <button key={n} type="button" aria-pressed={karat === k} onClick={() => pickKarat(k)}>
-                        {n}
-                        <small>{k.toUpperCase()}</small>
-                      </button>
-                    ))}
-                  </div>
-                  <p>A different mark, such as 375, 9K or 21K? <button type="button" className="op-x2" onClick={() => setView("contact")}>Send it to a person</button></p>
-                </div>
-              )}
-              {mark === "plated" ? (
-                <div className="op-more">
-                  <p>
-                    GP means gold plated and GF means gold filled: a layer of gold over another metal. The weight and karat don&apos;t give a gold
-                    value, so this tool won&apos;t price it.
-                  </p>
-                  <button type="button" className="op-go op-alt" onClick={() => setView("contact")}>Show it to a person</button>
-                </div>
-              ) : (
+              <StampPicker value={karat} onPick={pickKarat} mark={mark} setMark={setMark} notSure={!plated} onPerson={() => setView("contact")} />
+              {mark !== "plated" && (
                 <>
                   {karat === "not-sure" && <p className="op-note">That&apos;s fine. You&apos;ll get a range from 10K to 18K, which covers most jewelry. A photo of the mark can narrow it.</p>}
-                  {weightField("op-weight", grams, setGrams, unit, setUnit, "Leave blank for a value per gram")}
+                  {weightField("op-weight", grams, setGrams, unit, setUnit, "without stones. Leave blank for a value per gram")}
                   <button type="button" className="op-go" disabled={busy || reading} onClick={showValue}>
                     {busy ? "Pricing…" : editIndex != null ? "Update my estimate" : "Show my estimate"}
                   </button>
@@ -1162,16 +1189,29 @@ export function PanelClient({
               ) : weighed.length === 0 ? (
                 <button type="button" className="op-go" onClick={() => { track("panel_result_click", { action: "add_weight" }); startPiece(unweighed[0]?.i ?? 0); }}>Add the weight</button>
               ) : (
-                <div className="op-two">
-                  <a className="op-go" {...textProps}>
-                    <Icon name="text" />
-                    Text us about it
-                  </a>
-                  <a className="op-go op-alt" {...callProps}>
-                    <Icon name="phone" />
-                    Call
-                  </a>
-                </div>
+                <>
+                  {/* A phone can text; a computer is better at a note */}
+                  <div className="op-two op-narrow">
+                    <a className="op-go" {...textProps}>
+                      <Icon name="text" />
+                      Text us about it
+                    </a>
+                    <a className="op-go op-alt" {...callProps}>
+                      <Icon name="phone" />
+                      Call
+                    </a>
+                  </div>
+                  <div className="op-two op-broad">
+                    <button type="button" className="op-go" onClick={() => { track("panel_result_click", { action: "note" }); askAPerson(""); }}>
+                      <Icon name="mail" />
+                      Send this to a person
+                    </button>
+                    <button type="button" className="op-go op-alt" onClick={() => setView("book")}>
+                      <Icon name="calendar" />
+                      Book a call
+                    </button>
+                  </div>
+                </>
               )}
               <div className="op-links">
                 {!(brand === "goldbuyer" && lotReady) && weighed.length > 0 && <button type="button" onClick={() => { track("panel_result_click", { action: "offer" }); toOffer(); }}>Check an offer</button>}
@@ -1201,8 +1241,8 @@ export function PanelClient({
                 <>
                   <p className="op-p">Enter what the buyer weighed and what they offered, after any fees.</p>
                   <p className="op-l" style={{ marginBottom: 0 }}>Karat stamp</p>
-                  <Stamps value={oKarat} onPick={(v) => { touched.current = true; setOKarat(v); }} />
-                  {weightField("op-oweight", oGrams, setOGrams, oUnit, setOUnit, "")}
+                  <StampPicker value={oKarat} onPick={(v) => { touched.current = true; setOKarat(v); }} mark={oMark} setMark={setOMark} onPerson={() => setView("contact")} />
+                  {weightField("op-oweight", oGrams, setOGrams, oUnit, setOUnit, "of the metal, from the buyer’s quote")}
                 </>
               )}
               <label className="op-l">
@@ -1254,8 +1294,8 @@ export function PanelClient({
                 <>
                   <H className="op-t">{brand === "goldvsbitcoin" ? "Ask about gold" : "Ask anything about your gold"}</H>
                   <p className="op-p">
-                    Type a question, or a piece and its weight to get the number. AI answers questions from our published guides and shows the source.
-                    The sums are plain arithmetic.
+                    AI answers from our published guides and shows its source. Type a karat and weight, or send a photo of the stamp, and you get the
+                    gold content, worked out from the day&apos;s price.
                   </p>
                   <div className="op-starters">
                     {(brand === "goldvsbitcoin" ? chips : [EXAMPLE, ...chips]).map((c) => (
@@ -1272,10 +1312,10 @@ export function PanelClient({
                   const refused = x.by === "ai" && (x.status ? x.status !== "answered" : isRefusal(x.a));
                   const last = i === chat.length - 1;
                   return (
-                    <div key={i} className="op-turn">
+                    <div key={i} className="op-turn" ref={last ? lastTurn : undefined}>
                       <p className="op-q">{x.q}</p>
                       <div className="op-a">
-                        <span className="op-ai">{x.by === "ai" ? "AI answer" : x.by === "sum" ? "Worked out from today’s price" : "Offramp"}</span>
+                        <span className="op-ai">{x.by === "ai" ? "AI answer" : x.by === "sum" ? "Worked out from the gold price" : "Offramp"}</span>
                         {x.a}
                         {x.sources && x.sources.length > 0 && !refused && (
                           <small>
@@ -1291,7 +1331,7 @@ export function PanelClient({
                       </div>
                       {(last || x.pieces) && (
                         <div className="op-next">
-                          {x.pieces && <button type="button" className="op-c" disabled={busy} onClick={() => keepFromChat(x.pieces ?? [])}>Keep this estimate</button>}
+                          {x.pieces && <button type="button" className="op-c" disabled={busy} onClick={() => keepFromChat(x.pieces ?? [])}>Open this estimate</button>}
                           {last && x.chips?.map((c) => (
                             <button key={c.label} type="button" className="op-c" disabled={busy} onClick={() => ask(c.say)}>{c.label}</button>
                           ))}
@@ -1478,9 +1518,10 @@ export function PanelClient({
           >
             <label className="op-clip">
               <Icon name="camera" />
+              <span>Photo</span>
               <input className="op-file" type="file" accept="image/*" aria-label="Send a photo of the stamp" disabled={busy} onChange={(e) => { void askPhoto(e.target.files?.[0] ?? null); e.target.value = ""; }} />
             </label>
-            <input className="op-i" type="text" maxLength={400} value={q} placeholder="Ask, or type a piece and its weight" aria-label="Your message" enterKeyHint="send" onChange={(e) => setQ(e.target.value)} />
+            <input className="op-i" type="text" maxLength={400} value={q} placeholder="Ask, or type 14K, 22 g" aria-label="Your message" enterKeyHint="send" onChange={(e) => setQ(e.target.value)} />
             <button type="submit" className="op-send" disabled={busy} aria-label="Send">
               <Icon name="arrow" />
             </button>
@@ -1499,7 +1540,7 @@ export function PanelClient({
           ) : (
             <>
               {tab && shown !== "result" ? (
-                <span>{tab === "ask" ? "AI can be wrong. Questions are kept, without your name, to improve the answers." : "No name or email needed for an estimate."}</span>
+                <span>{tab === "ask" ? "AI can be wrong. Questions are kept, without your name, to improve the answers." : "No name or email needed."}</span>
               ) : <button type="button" onClick={goBack}><Icon name="back" /> Back</button>}
               {somethingToLose && <button type="button" onClick={() => setSure(true)}>Start over</button>}
             </>

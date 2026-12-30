@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 */
 
 const TASKS = [
-  { title: "Sell gold", body: "Talk a piece, an offer or an estate through with a person.", href: "/sell" },
+  { title: "Sell gold", body: "Go through a piece, an offer or an estate with a person.", href: "/sell" },
   { title: "See what it’s worth", body: "Work out the gold content of a single piece.", href: "/ask", view: "value" as const },
   { title: "Gold Ledger", body: "Keep every piece in one place and follow its value.", href: "/ledger" },
 ];
@@ -93,7 +93,7 @@ export default async function HomePage() {
                   <span className="block font-display text-[28px] leading-tight text-ink group-hover:text-oxblood lg:text-[32px]">{t.title}</span>
                   <span className="mt-2 block max-w-[30ch] text-base leading-relaxed text-ink-2">{t.body}</span>
                 </span>
-                <Icon name="up" className="mt-2 text-ink group-hover:text-oxblood" />
+                <Icon name="arrow" className="mt-2 text-ink group-hover:text-oxblood" />
               </>
             );
             return t.view ? (
