@@ -26,7 +26,7 @@ export const metadata: Metadata = {
 
 const TASKS = [
   { title: "Sell gold", body: "Go through a piece, an offer or an estate with a person.", href: "/sell" },
-  { title: "See what it’s worth", body: "Work out the gold content of a single piece.", href: "/ask", view: "value" as const },
+  { title: "What it’s worth", body: "Work out the gold content of a single piece.", href: "/ask", view: "value" as const },
   { title: "Gold Ledger", body: "Keep every piece in one place and follow its value.", href: "/ledger" },
 ];
 
@@ -62,24 +62,24 @@ export default async function HomePage() {
 
   return (
     <>
-      {/* First screen */}
-      <section className="bg-stone">
-        <div className="relative h-[clamp(104px,21svh,210px)] overflow-hidden bg-black lg:hidden">
-          <Image src="/photos/estate/chain.jpg" alt="A gold curb chain against black" fill priority sizes="100vw" className="object-cover object-[50%_42%]" />
+      {/* First screen: one dark room, edge to edge, with the header inside it */}
+      <section className="on-dark relative -mt-[68px] overflow-hidden bg-night pt-[68px] text-white lg:-mt-[88px] lg:pt-[88px]">
+        <div className="relative h-[clamp(120px,24svh,230px)] lg:hidden">
+          <Image src="/photos/estate/chain-wide.jpg" alt="A gold curb chain against black" fill priority sizes="(min-width: 1024px) 1px, 100vw" className="object-cover object-right [mask-image:linear-gradient(to_left,black_70%,transparent)]" />
         </div>
-        <div className="wrap grid pb-9 pt-5 lg:min-h-[min(690px,calc(100svh-88px))] lg:grid-cols-[1fr_minmax(0,47%)] lg:items-center lg:gap-14 lg:pb-14 lg:pt-10">
+        <div className="pointer-events-none absolute bottom-0 right-0 top-[88px] hidden w-[54%] [mask-composite:intersect] [mask-image:linear-gradient(to_bottom,transparent,black_16%),linear-gradient(to_right,transparent,black_18%)] lg:block">
+          <Image src="/photos/estate/chain-tall.jpg" alt="A gold curb chain against black" fill priority sizes="(min-width: 1024px) 54vw, 1px" className="object-cover object-[50%_60%]" />
+        </div>
+        <div className="wrap relative pb-10 pt-4 lg:flex lg:min-h-[clamp(600px,calc(100svh-150px),820px)] lg:items-center lg:py-14">
           <div>
-            <p className="eyebrow">{BUYING_OPEN ? "Gold buyer" : "Gold estimates"}&ensp;/&ensp;Austin, Texas</p>
-            <h1 className="mt-3 text-[clamp(38px,12vw,62px)] text-ink lg:mt-6 lg:text-[clamp(60px,5.9vw,92px)]">
+            <p className="eyebrow !text-gilt">{BUYING_OPEN ? "Gold buyer" : "Gold estimates"}&ensp;/&ensp;Austin, Texas</p>
+            <h1 className="mt-3 text-[clamp(42px,13vw,64px)] text-white lg:mt-6 lg:text-[clamp(68px,6.4vw,104px)]">
               What&rsquo;s your
               <br />
-              gold <em className="text-oxblood">worth?</em>
+              gold <em className="text-gilt">worth?</em>
             </h1>
-            <p className="mt-2.5 text-base text-ink-2 lg:mt-5 lg:text-lg">Estimate one piece. No account needed.</p>
+            <p className="mt-3 text-base text-white/75 lg:mt-6 lg:text-lg">Estimate one piece. No account needed.</p>
             <HeroIntake />
-          </div>
-          <div className="relative hidden h-full max-h-[620px] min-h-[480px] overflow-hidden rounded-[2px] bg-black lg:block">
-            <Image src="/photos/estate/chain.jpg" alt="A gold curb chain against black" fill priority sizes="(min-width: 1024px) 45vw, 1px" className="object-cover" />
           </div>
         </div>
       </section>

@@ -51,13 +51,17 @@ export function Navigation() {
   }, [open]);
 
   const close = () => setOpen(false);
+  // Home opens on black, with the header inside it. An open menu puts it back on paper.
+  const dark = home && !open;
+  const text = dark ? "text-white" : "text-ink";
+  const hover = dark ? "hover:text-gilt" : "hover:text-oxblood";
   const current = (href: string) => pathname === href || pathname.startsWith(href + "/");
 
   return (
-    <header className={`relative z-40 ${home ? "bg-paper lg:bg-stone" : "bg-paper"}`}>
+    <header className={`relative z-40 ${dark ? "on-dark" : "bg-paper"}`}>
       <div className="wrap">
-        <div className="flex h-[68px] items-center gap-5 border-b border-line lg:h-[88px] lg:gap-12">
-          <Link href="/" aria-label="Offramp home" className="flex min-h-11 shrink-0 items-center text-ink" onClick={close}>
+        <div className={`flex h-[68px] items-center gap-5 border-b lg:h-[88px] lg:gap-12 ${dark ? "border-white/20" : "border-line"}`}>
+          <Link href="/" aria-label="Offramp home" className={`flex min-h-11 shrink-0 items-center ${text}`} style={dark ? ({ "--seal": "#E3C188" } as React.CSSProperties) : undefined} onClick={close}>
             <Lockup textClass="text-[1.375rem] lg:text-[1.75rem]" />
           </Link>
 
@@ -68,8 +72,8 @@ export function Navigation() {
                   <Link
                     href={href}
                     aria-current={current(href) ? "page" : undefined}
-                    className={`flex min-h-11 items-center text-[15px] underline-offset-[7px] hover:text-oxblood ${
-                      current(href) ? "text-oxblood underline decoration-1" : "text-ink"
+                    className={`flex min-h-11 items-center text-[15px] underline-offset-[7px] ${hover} ${
+                      current(href) ? "text-oxblood underline decoration-1" : text
                     }`}
                   >
                     {label}
@@ -81,20 +85,20 @@ export function Navigation() {
 
           {/* Phones: the two pages people come back for, always in reach */}
           <div className="ml-auto flex items-center gap-4 min-[360px]:gap-5 lg:hidden">
-            <Link href="/sell" className="hidden min-h-11 items-center text-[15px] text-ink min-[400px]:flex">
+            <Link href="/sell" className={`hidden min-h-11 items-center text-[15px] min-[400px]:flex ${text}`}>
               Sell gold
             </Link>
-            <Link href="/ledger" className="flex min-h-11 items-center text-[15px] text-ink">
+            <Link href="/ledger" className={`flex min-h-11 items-center text-[15px] ${text}`}>
               Gold Ledger
             </Link>
           </div>
 
           <div className="flex items-center gap-7 lg:ml-auto">
-            <Link href="/ledger#sign-in" className="hidden min-h-11 items-center gap-2.5 text-[15px] text-ink hover:text-oxblood lg:flex">
+            <Link href="/ledger#sign-in" className={`hidden min-h-11 items-center gap-2.5 text-[15px] lg:flex ${text} ${hover}`}>
               <Icon name="person" className="!h-[18px] !w-[18px]" />
               {known ? "Your ledger" : "Sign in"}
             </Link>
-            <PanelLink view="contact" href="/contact" className="btn btn-primary !hidden !min-h-11 !px-5 !py-2.5 !text-[15px] lg:!inline-flex">
+            <PanelLink view="contact" href="/contact" className={`btn ${dark ? "btn-ghost-light" : "btn-primary"} !hidden !min-h-11 !px-5 !py-2.5 !text-[15px] lg:!inline-flex`}>
               <Icon name="phone" className="!h-[17px] !w-[17px]" />
               Talk with a live person
             </PanelLink>
@@ -102,7 +106,7 @@ export function Navigation() {
               ref={menuButton}
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="-mr-2.5 flex h-11 w-11 items-center justify-center text-ink lg:hidden"
+              className={`-mr-2.5 flex h-11 w-11 items-center justify-center lg:hidden ${text}`}
               aria-label={open ? "Close menu" : "Open menu"}
               aria-expanded={open}
               aria-controls="site-menu"

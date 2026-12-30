@@ -69,7 +69,9 @@
   /* Estate names */
   --color-bronze: #775830;         /* labels */
   --color-soft: #EFE9DC;           /* alternate section ground */
-  --color-stone: #EAE3D5;          /* hero ground */
+  --color-stone: #EAE3D5;
+  --color-night: #0C0B0A;          /* home, first screen: the chain photos are baked onto this exact black */
+  --color-gilt: #E3C188;           /* the one gold word, on night only */
   --color-oxblood: #5A1F24;
   --color-oxblood-2: #74282F;
 

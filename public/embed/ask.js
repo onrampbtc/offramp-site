@@ -47,9 +47,9 @@
   var PHONE_OFF = attr("data-phone") === "off";
 
   var LABEL = {
-    offramp: ["Talk with a live person", "Or estimate a piece"],
-    goldbuyer: ["Check an offer", "Or talk with a person"],
-    goldvsbitcoin: ["Ask a question", "Answers with their sources"],
+    offramp: "Talk with a live person",
+    goldbuyer: "Check an offer",
+    goldvsbitcoin: "Ask a question",
   }[BRAND];
   // ground, hover, text on it, paper, line
   var SKIN = {
@@ -68,8 +68,7 @@
 
   var FONT = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
   var css = [
-    "." + P + "-btn{position:fixed;right:24px;bottom:24px;z-index:" + Z + ";box-sizing:border-box;display:block;margin:0;padding:11px 20px;min-height:54px;border:0;border-radius:2px;background:" + SKIN[0] + ";color:" + SKIN[2] + ";text-align:left;cursor:pointer;box-shadow:0 10px 24px -8px rgba(20,18,15,.38);font:500 15.5px/1.3 " + FONT + ";letter-spacing:0}",
-    "." + P + "-btn small{display:block;font-weight:400;font-size:13px;color:rgba(255,255,255,.82)}",
+    "." + P + "-btn{position:fixed;right:24px;bottom:24px;z-index:" + Z + ";box-sizing:border-box;display:inline-flex;align-items:center;margin:0;padding:0 20px;min-height:48px;border:0;border-radius:2px;background:" + SKIN[0] + ";color:" + SKIN[2] + ";text-align:left;cursor:pointer;box-shadow:0 10px 24px -8px rgba(20,18,15,.38);font:500 15.5px/1.3 " + FONT + ";letter-spacing:0}",
     "." + P + "-btn:hover{background:" + SKIN[1] + "}",
     "." + P + "-btn:focus-visible,." + P + "-nudge button:focus-visible{outline:2px solid " + SKIN[0] + ";outline-offset:3px}",
     "." + P + "-wrap{position:fixed;inset:0;margin:auto;z-index:" + (Z + 2) + ";width:min(960px,calc(100vw - 48px));height:min(680px,calc(100vh - 48px));height:min(680px,calc(100dvh - 48px));border-radius:2px;overflow:hidden;background:" + SKIN[3] + ";box-shadow:0 40px 90px -24px rgba(20,18,15,.6)}",
@@ -79,7 +78,7 @@
     "." + P + "-nudge{position:fixed;right:24px;bottom:92px;z-index:" + Z + ";box-sizing:border-box;width:290px;max-width:calc(100vw - 40px);padding:15px 44px 15px 17px;border:1px solid " + SKIN[4] + ";border-radius:2px;background:" + SKIN[3] + ";color:" + SKIN[5] + ";box-shadow:0 10px 24px -10px rgba(20,18,15,.3);font:400 15px/1.45 " + FONT + ";cursor:pointer}",
     "." + P + "-nudge button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;line-height:1;cursor:pointer}",
     "[hidden]." + P + "-btn,[hidden]." + P + "-wrap,[hidden]." + P + "-nudge{display:none}",
-    "@media(max-width:767px){." + P + "-wrap{inset:auto 0 0 0;margin:0;box-sizing:border-box;width:100%;height:92vh;height:92dvh;padding-bottom:env(safe-area-inset-bottom)}." + P + "-btn{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:48px;padding:13px 18px}." + P + "-btn small{display:none}." + P + "-nudge{right:14px;bottom:calc(74px + env(safe-area-inset-bottom))}}",
+    "@media(max-width:767px){." + P + "-wrap{inset:auto 0 0 0;margin:0;box-sizing:border-box;width:100%;height:92vh;height:92dvh;padding-bottom:env(safe-area-inset-bottom)}." + P + "-btn{right:14px;bottom:calc(14px + env(safe-area-inset-bottom));min-height:48px;padding:0 18px}." + P + "-nudge{right:14px;bottom:calc(74px + env(safe-area-inset-bottom))}}",
     "@media print{." + P + "-btn,." + P + "-wrap,." + P + "-nudge,." + P + "-scrim{display:none!important}}",
     calm ? "" : "." + P + "-wrap,." + P + "-nudge{animation:" + P + "-in .22s ease-out}." + P + "-scrim{animation:" + P + "-fade .22s ease-out}@keyframes " + P + "-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes " + P + "-fade{from{opacity:0}to{opacity:1}}",
   ].join("");
@@ -294,10 +293,7 @@
     btn.type = "button";
     btn.className = P + "-btn";
     btn.setAttribute("aria-haspopup", "dialog");
-    btn.appendChild(document.createTextNode(LABEL[0]));
-    var sub = document.createElement("small");
-    sub.textContent = LABEL[1];
-    btn.appendChild(sub);
+    btn.appendChild(document.createTextNode(LABEL));
     btn.addEventListener("click", function () { openPanel("", "button"); });
     document.body.appendChild(btn);
     if (window.matchMedia) window.matchMedia("(max-width:767px)").addEventListener("change", show);
