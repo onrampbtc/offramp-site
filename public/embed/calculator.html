@@ -6,45 +6,43 @@
 <title>Gold Value Calculator | Offramp</title>
 <meta name="robots" content="noindex" />
 <style>
-  /* House design system: white card, 1px lines, brand 600 for the action,
-     system Inter stack with tabular numerals. No serif, no monospace. */
+  /* Estate: cream, ink, oxblood for the action, serif title and total. */
   :root {
-    --bg: #FFFFFF; --card: #FFFFFF; --brand: #25364D; --brand-dark: #203046; --deep: #0E1A2B;
-    --tint: #F6F7F8; --ink: #181D27; --ink-2: #535862; --line: #E9EAEB; --line-2: #D5D7DA;
+    --bg: #FFFFFF; --card: #FFFFFF; --brand: #5A1F24; --brand-dark: #74282F; --deep: #1D1B18;
+    --tint: #F8F5EE; --ink: #1D1B18; --ink-2: #5A554C; --line: #D9CFBD; --line-2: #8F8674;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { background: var(--bg); color: var(--ink);
     font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
   .wrap { max-width: 420px; margin: 0 auto; padding: 18px; }
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-  h1 { font-size: 20px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 2px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 2px; padding: 20px; }
+  h1 { font: 400 26px/1.15 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; letter-spacing: -.02em; margin-bottom: 4px; }
   .sub { font-size: 14px; color: var(--ink-2); margin-bottom: 18px; }
   label { display: block; font-size: 14px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
   .karats { display: flex; gap: 6px; margin-bottom: 16px; }
   .karat { flex: 1; min-height: 44px; padding: 8px 0; border: 1px solid var(--line-2); background: var(--card);
-    color: var(--ink-2); border-radius: 8px; font-size: 15px; font-family: inherit; font-weight: 600;
+    color: var(--ink-2); border-radius: 2px; font-size: 15px; font-family: inherit; font-weight: 600;
     font-variant-numeric: tabular-nums; cursor: pointer; transition: background-color .15s, border-color .15s; }
   .karat.active { border-color: var(--brand); background: var(--brand); color: #FFFFFF; }
   .wrow { display: flex; align-items: center; gap: 8px; margin-bottom: 18px; }
   .wbtn { width: 44px; height: 48px; border: 1px solid var(--line-2); background: var(--card);
-    color: var(--ink); border-radius: 8px; font-size: 18px; cursor: pointer; }
-  .winput { flex: 1; background: var(--bg); border: 1px solid var(--line-2); border-radius: 8px;
+    color: var(--ink); border-radius: 2px; font-size: 18px; cursor: pointer; }
+  .winput { flex: 1; background: var(--bg); border: 1px solid var(--line-2); border-radius: 2px;
     color: var(--ink); font-size: 20px; font-family: inherit; font-variant-numeric: tabular-nums;
     padding: 10px 14px; width: 100%; min-height: 48px; }
   .winput:focus { outline: 2px solid var(--brand); outline-offset: 1px; border-color: var(--brand); }
-  .result { border: 1px solid var(--line-2); border-radius: 12px; padding: 16px;
+  .result { border: 1px solid var(--line-2); border-radius: 2px; padding: 16px;
     background: var(--tint); margin-bottom: 14px; }
   .rrow { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 6px 0; }
   .rlabel { font-size: 14px; color: var(--ink-2); }
   .rval { font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--ink); }
-  .pays { padding: 12px 0; border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); margin: 6px 0; }
-  .pays .rval { font-size: 26px; color: var(--deep); font-weight: 600; }
-  .pays .rlabel { color: var(--deep); font-weight: 600; }
-  .btc { font-size: 15px; color: var(--ink-2); }
-  .save { color: var(--deep); }
+  .total { padding: 0 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 6px; }
+  .total .rval { font: 400 34px/1.1 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  .total .rlabel { color: var(--deep); font-weight: 600; }
+  .fine { font-size: 13px; line-height: 1.5; color: var(--ink-2); padding-top: 8px; }
   .cta { display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center;
     text-decoration: none; background: var(--brand); color: #FFFFFF; font-weight: 600; font-size: 16px;
-    padding: 12px; border-radius: 8px; margin-top: 4px; }
+    padding: 12px; border-radius: 2px; margin-top: 4px; }
   .cta:hover { background: var(--brand-dark); }
   .live { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink-2); margin-bottom: 12px; }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--deep); }
@@ -56,7 +54,7 @@
 <div class="wrap">
   <div class="card">
     <h1>Gold Value Calculator</h1>
-    <p class="sub">Live spot price · updated every 60s</p>
+    <p class="sub">Pick the karat stamp and enter the weight.</p>
 
     <label>Gold purity (karat)</label>
     <div class="karats" id="karats"></div>
@@ -68,29 +66,27 @@
       <button class="wbtn" id="plus">+</button>
     </div>
 
-    <div class="live"><span class="dot" id="dot"></span><span id="livetxt">Loading live price…</span></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="livetxt">Loading the gold price</span></div>
 
     <div class="result">
-      <div class="rrow"><span class="rlabel">Melt Value</span><span class="rval" id="melt">—</span></div>
-      <div class="rrow pays"><span class="rlabel">Offramp Pays</span><span class="rval" id="pays">—</span></div>
-      <div class="rrow"><span class="rlabel">In Bitcoin</span><span class="rval btc" id="btc">—</span></div>
-      <div class="rrow"><span class="rlabel save">You Save vs Pawn</span><span class="rval save" id="save">—</span></div>
+      <div class="rrow total"><span class="rlabel">Gold content</span><span class="rval" id="melt">Loading</span></div>
+      <div class="rrow"><span class="rlabel">Value per gram</span><span class="rval" id="gram"></span></div>
+      <p class="fine">Before fees. This isn't an offer. A buyer pays a share of it.</p>
     </div>
 
-    <a class="cta" id="cta" href="https://offrampgold.com/get-kit" target="_blank" rel="noopener">Get a Free Insured Kit →</a>
-    <p class="credit">Powered by <a href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">Offramp</a>. Sell gold for cash or bitcoin.</p>
+    <a class="cta" id="cta" href="https://offrampgold.com/ask" target="_blank" rel="noopener">See the full estimate</a>
+    <p class="credit">By <a href="https://offrampgold.com/gold-calculator" target="_blank" rel="noopener">Offramp</a>, a gold buyer in Austin, Texas.</p>
   </div>
 </div>
 
 <script>
 (function () {
   var KARATS = [
-    { label: "10K", purity: 0.417 }, { label: "14K", purity: 0.583 },
-    { label: "18K", purity: 0.75 }, { label: "22K", purity: 0.917 }, { label: "24K", purity: 0.999 }
+    { label: "10K", purity: 10 / 24 }, { label: "14K", purity: 14 / 24 },
+    { label: "18K", purity: 0.75 }, { label: "22K", purity: 22 / 24 }, { label: "24K", purity: 0.999 }
   ];
-  var GRAMS_PER_OZ = 31.1035;
-  var FALLBACK_GOLD = 2950, FALLBACK_BTC = 88000;
-  var gold = FALLBACK_GOLD, btc = FALLBACK_BTC, isLive = false;
+  var GRAMS_PER_OZ = 31.1034768;
+  var gold = 0; // no number is shown until a real price has loaded
   var selected = 1, weight = 10;
 
   // honor ?k=14k&g=10 so embedded results are pre-fillable
@@ -121,31 +117,21 @@
   document.getElementById("plus").onclick = function () { weight = Math.round((weight + 1) * 10) / 10; weightEl.value = weight; render(); };
 
   function usd(n) { return "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
-  function fmtBTC(n) { return n < 0.0001 ? n.toFixed(8) : n.toFixed(6); }
-
   function render() {
-    var purity = KARATS[selected].purity;
-    var perGram = gold / GRAMS_PER_OZ;
-    var melt = weight * purity * perGram;
-    var pays = melt * 0.8;
-    var pawn = melt * 0.35;
-    document.getElementById("melt").textContent = usd(melt);
-    document.getElementById("pays").textContent = usd(pays);
-    document.getElementById("btc").textContent = fmtBTC(pays / btc) + " BTC";
-    document.getElementById("save").textContent = "+" + usd(pays - pawn);
-    var cta = document.getElementById("cta");
-    cta.href = "https://offrampgold.com/gold-calculator?k=" + slugs[selected] + "&g=" + weight;
+    var gram = (gold / GRAMS_PER_OZ) * KARATS[selected].purity;
+    document.getElementById("melt").textContent = gold ? usd(weight * gram) : "Loading";
+    document.getElementById("gram").textContent = gold ? usd(gram) : "";
+    document.getElementById("cta").href = "https://offrampgold.com/ask?karat=" + slugs[selected];
   }
 
   function fetchPrices() {
+    var miss = function () { if (!gold) { document.getElementById("livetxt").textContent = "The gold price isn't loading. Try again in a moment."; } };
     fetch("https://offrampgold.com/api/prices").then(function (r) { return r.json(); }).then(function (d) {
-      if (d.goldPerOz > 0 && d.btcPrice > 0) { gold = d.goldPerOz; btc = d.btcPrice; isLive = true; }
-      document.getElementById("dot").style.background = isLive ? "#0E1A2B" : "#A4A7AE";
-      document.getElementById("livetxt").textContent = isLive
-        ? "Live · " + usd(gold) + "/oz gold"
-        : "Estimated price";
+      if (!(d.goldPerOz > 0)) return miss();
+      gold = d.goldPerOz;
+      document.getElementById("livetxt").textContent = "Gold at " + usd(gold) + " a troy ounce";
       render();
-    }).catch(function () { render(); });
+    }).catch(miss);
   }
 
   render();

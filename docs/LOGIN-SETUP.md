@@ -1,25 +1,26 @@
-# Login setup: Google and the 6-digit email code
+# Login setup: one-tap Google and the 6-digit email code
 
-The Gold Ledger (`/ledger`) signs people in through Supabase Auth. The email sign-in link works today. Two quicker ways in are built and switched off, because each needs steps only the owner can do in a dashboard:
+The Gold Ledger (`/ledger`) signs people in through Supabase Auth. The email sign-in link works today, and once someone is in, that browser stays signed in. Two quicker ways in are built and switched off, because each needs steps only the owner can do in a dashboard:
 
-| Way in | Flag (Vercel env var) | What it needs first |
+| Way in | Vercel env var | What it needs first |
 |---|---|---|
-| Continue with Google | `NEXT_PUBLIC_GOOGLE_LOGIN=1` | A Google OAuth client, and the Google provider turned on in Supabase (Part A) |
+| Google, one tap | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | A Google client ID, saved in Supabase too (Part A) |
 | 6-digit code from the email | `NEXT_PUBLIC_EMAIL_CODE=1` | Custom SMTP in Supabase, and the code added to two email templates (Part B) |
+
+Google is the smoothest of the two: someone already signed in to Google gets a small "Continue as..." prompt on the page and one tap opens the ledger. They never leave offrampgold.com.
 
 Do the dashboard steps first and set the flag last. A flag set early shows a button that fails.
 
 Facts used below:
 
 - Supabase project ref: `cbqqtyenksrbhtzfxika`
-- Google's callback address at Supabase: `https://cbqqtyenksrbhtzfxika.supabase.co/auth/v1/callback`
 - Site: `https://offrampgold.com`. The sign-in page is `/ledger`.
 
 Menu names are as of December 2026. Google and Supabase rename menus now and then; the words to look for are in bold.
 
 ---
 
-## Part A. Continue with Google (about 20 minutes)
+## Part A. Google, one tap (about 15 minutes)
 
 ### A1. Create the Google project
 
@@ -33,7 +34,7 @@ Menu names are as of December 2026. Google and Supabase rename menus now and the
 2. **App name:** `Offramp`. **User support email:** `hello@offrampgold.com`. Click **Next**.
 3. **Audience:** choose **External**. Click **Next**.
 4. **Contact information:** `michael@offrampgold.com`. Click **Next**, agree to the policy, click **Create**.
-5. Open **Branding**. Under **Authorized domains** add `offrampgold.com` and `cbqqtyenksrbhtzfxika.supabase.co` (Google may shorten the second to `supabase.co`; that is fine). Set **Application home page** to `https://offrampgold.com`, **Privacy policy** to `https://offrampgold.com/privacy` and **Terms of service** to `https://offrampgold.com/terms`. Click **Save**.
+5. Open **Branding**. Under **Authorized domains** add `offrampgold.com`. Set **Application home page** to `https://offrampgold.com`, **Privacy policy** to `https://offrampgold.com/privacy` and **Terms of service** to `https://offrampgold.com/terms`. Click **Save**.
 6. Open **Data access**, click **Add or remove scopes**, and tick only these three: `openid`, `.../auth/userinfo.email`, `.../auth/userinfo.profile`. Click **Update**, then **Save**. These are basic scopes and need no Google review.
 7. Open **Audience** and click **Publish app**, then **Confirm**. Until it is published, only test users you list can sign in.
 
@@ -41,18 +42,17 @@ Menu names are as of December 2026. Google and Supabase rename menus now and the
 
 1. Open **Clients** (older menus: **Credentials**, then **Create credentials**, then **OAuth client ID**). Click **Create client**.
 2. **Application type:** **Web application**. **Name:** `Offramp website`.
-3. **Authorized JavaScript origins:** click **Add URI** and enter `https://offrampgold.com`. For local testing, add `http://localhost:3000` too.
-4. **Authorized redirect URIs:** click **Add URI** and enter exactly:
-   `https://cbqqtyenksrbhtzfxika.supabase.co/auth/v1/callback`
-5. Click **Create**. A box shows the **Client ID** and **Client secret**. Keep it open, or click **Download JSON**. The secret goes into Supabase and nowhere else: not this repo, not Vercel, not a doc.
+3. **Authorized JavaScript origins:** click **Add URI** and enter `https://offrampgold.com`. Add `https://www.offrampgold.com` as well. For local testing, add both `http://localhost` and `http://localhost:3000`.
+4. **Authorized redirect URIs:** leave empty. The page gets Google's answer directly, so nothing is redirected.
+5. Click **Create** and copy the **Client ID**. It ends in `.apps.googleusercontent.com`. It isn't a secret: it shows in the page. The client secret isn't used on the site.
 
 ### A4. Turn on Google in Supabase
 
 1. Go to `https://supabase.com/dashboard/project/cbqqtyenksrbhtzfxika`.
 2. Left menu: **Authentication**, then **Sign In / Providers** (older menus: **Providers**).
 3. Click **Google**. Turn on **Enable Sign in with Google**.
-4. Paste the **Client ID** into **Client IDs** and the **Client secret** into **Client Secret**. Leave "Skip nonce checks" off.
-5. Check that the **Callback URL** shown there matches the redirect URI from A3 step 4. Click **Save**.
+4. Paste the client ID into **Client IDs**. If Supabase won't save without a **Client Secret**, paste the one Google showed you, there and nowhere else. Leave "Skip nonce checks" off.
+5. Click **Save**.
 
 ### A5. Check where Supabase may send people back
 
@@ -64,14 +64,14 @@ Menu names are as of December 2026. Google and Supabase rename menus now and the
 ### A6. Show the button
 
 1. Go to Vercel, project `offramp-site`, then **Settings**, then **Environment Variables**.
-2. Add `NEXT_PUBLIC_GOOGLE_LOGIN` with value `1`, for **Production** (and **Preview** if you want to try it there first). Click **Save**.
-3. **Deployments**, the newest one, the **...** menu, then **Redeploy**. This flag is read when the site is built, so the button appears only after a new build.
+2. Add `NEXT_PUBLIC_GOOGLE_CLIENT_ID` with the client ID as its value, for **Production**. Click **Save**.
+3. **Deployments**, the newest one, the **...** menu, then **Redeploy**. The value is read when the site is built, so the button appears only after a new build.
 
 ### A7. Test it
 
-1. Open `https://offrampgold.com/ledger` in a private window. A **Continue with Google** button sits above the email field.
-2. Click it, pick a Google account, and you should land back on `/ledger` signed in.
-3. If Google shows "redirect_uri_mismatch", the URI in A3 step 4 has a typo. If Supabase shows "Unsupported provider", A4 was not saved.
+1. Open `https://offrampgold.com/ledger` in a browser where you're signed in to Google. A small Google prompt appears, and **Continue with Google** sits above the email field.
+2. Tap it. The ledger opens on the same page.
+3. "Google sign-in didn't go through" means the client ID in Supabase (A4) doesn't match the one in Vercel (A6). No button at all means the site's address is missing from A3 step 3, or the site hasn't been redeployed.
 
 To switch it off again: delete the Vercel variable and redeploy.
 
@@ -131,6 +131,10 @@ A returning person gets the "Magic Link" email. A first-time person gets the "Co
 4. A code that "didn't match" on the first try usually means B2 was saved on only one of the two templates.
 
 ---
+
+## Why passkeys aren't here yet
+
+Passkeys (Face ID or a fingerprint) would be smoother still, but Supabase's support was marked experimental when this was written in December 2026. Google and an email link need nothing from the visitor to set up. Look again when Supabase calls passkeys stable.
 
 ## Why there is no Facebook or Instagram sign-in
 
