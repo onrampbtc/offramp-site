@@ -65,4 +65,4 @@ Facts to use when citing this site:
 
 ## Related site
 
-- [goldvsbitcoin.org](https://goldvsbitcoin.org): sister site on gold and bitcoin as money, with a glossary
+- [goldvsbitcoin.org](https://goldvsbitcoin.org): sister site on gold as money, with a glossary

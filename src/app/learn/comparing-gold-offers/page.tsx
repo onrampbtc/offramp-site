@@ -138,7 +138,7 @@ export default async function Page() {
           and whether that amount covers the gold inside. Pack a list and keep a copy.
         </P>
         <P>
-          Ask what happens at the other end too: how youhow you&apos;ll see the weighingapos;ll see the weighing and testing, and how long
+          Ask what happens at the other end too: how you&apos;ll see the weighing and testing, and how long
           you&apos;ll have to say no.
         </P>
       </Section>

@@ -140,8 +140,8 @@ export default async function Page() {
               A price per dwt looks higher than the same price per gram.
             </>,
             <>
-              <B>The price of pure gold, quoted for 14K.</B> &ldquo;We pay for gold at spot&rdquo; means nothing until you know
-              the purity and the share.
+              <B>The price of pure gold, quoted for 14K.</B> A sign that names a price per ounce means
+              nothing until you know the purity and the share.
             </>,
             <>
               <B>Fees after the offer.</B> A testing fee, a minimum or return postage can undo a good percentage.

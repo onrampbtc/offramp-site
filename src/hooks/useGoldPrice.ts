@@ -59,12 +59,15 @@ export function useGoldPrice(): UseGoldPriceReturn {
   }, []);
 
   useEffect(() => {
-    // Fetch immediately on mount
-    fetchPrices();
+    // Fetch right after mount
+    const first = setTimeout(fetchPrices, 0);
 
     // Then every 60 seconds
     const id = setInterval(fetchPrices, 60_000);
-    return () => clearInterval(id);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
   }, [fetchPrices]);
 
   return {
